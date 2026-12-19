@@ -6,7 +6,7 @@
 # belongs to the template, and a take-up replaces it.
 
 1874 .agents/skills/design-revision/
-1769 .agents/skills/normalize/
+1767 .agents/skills/normalize/
 1360 .agents/skills/plan-feature/
 8020 .agents/skills/propose-adr/
 2007 .agents/skills/review/
