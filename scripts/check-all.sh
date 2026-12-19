@@ -190,12 +190,13 @@ lock_held=0
 # stop — on every exit, a signal's included: stop every job the runner still has, the one started
 # an instant before included, wait for them, and remove their files. A TERM to a job can be lost,
 # just after the fork or as its wait begins, so each is sent one again until it has ended. That is
-# when the TERM fails: a TERM that met bash in a wait can leave an ended job listed as running. A
-# process just forked still holds this trap, and a TERM to the whole process group would have it
-# remove the files of the others: only the runner itself stops. It ignores a second TERM meanwhile.
-# One that follows the first at once can still end it before it does: checks may then run on, and the
-# lock stays, which the next run takes over. A trap on TERM for the whole run would close that gap,
-# but under load bash 5.2 then hangs now and then in a wait or a sleep.
+# when the TERM fails: a TERM that met bash in a wait can leave an ended job listed as running,
+# and on such a job the builtin wait of bash 5.3 never returns, so there is none here. A process
+# just forked still holds this trap, and a TERM to the whole process group would have it remove
+# the files of the others: only the runner itself stops. It ignores a second TERM meanwhile. One
+# that follows the first at once can still end it before it does: checks may then run on, and the
+# lock stays, which the next run takes over. A trap on TERM for the whole run would close that
+# gap, but under load bash 5.2 then hangs now and then in a wait or a sleep.
 # shellcheck disable=SC2317 # run by the trap
 stop() {
   local job left=1
@@ -206,7 +207,6 @@ stop() {
     for job in $(jobs -pr); do kill "$job" 2>/dev/null && left=1; done
     sleep 0.05
   done
-  wait
   rm -rf "$out"
   if ((lock_held)); then rm -rf "$lock"; fi
 }
