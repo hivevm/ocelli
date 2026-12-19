@@ -7,7 +7,7 @@
 # refs_digest in crates/git/src/refs.rs), which the remote server's tests decide too, so the web
 # interface must be built first: each mutant changes one guard, and the suites of the git adapter
 # and the server must fail on it. A mutant the suite lets through is a guard no test decides
-# (ARCH-rust-core-typescript-web). The surviving mutants are
+# (ARCH-one-check-job-rust-typescript). The surviving mutants are
 # listed, and appended to the job summary when GITHUB_STEP_SUMMARY is set.
 #
 # Usage:
@@ -27,7 +27,7 @@ rest_args "${BASH_SOURCE[0]}" "$usage" 0 ${ARGS[@]+"${ARGS[@]}"}
 # A measurement takes minutes, and scripts/check-all.sh runs every script a workflow runs, so it
 # skips itself unless OCELLI_MEASURE_ALL=1, which .github/workflows/measure.yml sets.
 if [[ "${OCELLI_MEASURE_ALL:-}" != 1 ]]; then
-  echo "Mutants of the git adapter's guards: skipped — measured weekly by .github/workflows/measure.yml; OCELLI_MEASURE_ALL=1 measures here."
+  echo "Mutants of the git adapter's guards: skipped — measured weekly by the Measure workflow; OCELLI_MEASURE_ALL=1 measures here."
   exit 0
 fi
 VERSION="27.1.0"

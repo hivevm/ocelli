@@ -8,7 +8,8 @@
 >
 > **Last design revision:** 2026-11-03, due after 20 changes. The revision that took the count
 > moves the date; the number is this project's to set; a sensor counts the changes outside
-> `docs/` since the commit that set the date and says when the next is due
+> `docs/` since the commit that set the date, leaves out those a closed spec covers, and says when
+> the next is due
 > ([NUC-design-is-revised §4](adr/NUC-design-is-revised.md)).
 
 ## Context
@@ -46,6 +47,11 @@ with `--allow-writes`, and then writes as the user it runs as
 ([API-websocket-per-tab](adr/API-websocket-per-tab.md)). The measurement of the quality goals, which
 ships to nobody, is the one part that runs the git binary and fetches over the network: the corpus
 of public repositories, in the Measure workflow.
+
+The host crosses the boundary through its adapter alone: what the host reads and the scripts
+that call it, on GitHub `.github/` and `scripts/host/github/`. The core of the template, its
+scripts and their library, the git hooks, and the scripts of the skills, needs git and bash, and
+`nuc` for its hooks ([NUC-host-is-an-adapter](adr/NUC-host-is-an-adapter.md)).
 
 ## Building blocks
 
@@ -164,8 +170,8 @@ golden path and the test pattern an agent copies from are named here.
   in `guard.rs`, `remote.rs`, and `confine.rs`, and the turns' `common_dir` and `refs_digest` in
   `refs.rs`, one mutant at a time and lists each one the suites of the git adapter and the remote
   server let through. All four run weekly and on demand in `.github/workflows/measure.yml`, not in
-  the checks ([ARCH-rust-core-typescript-web](adr/ARCH-rust-core-typescript-web.md)); the checks run
-  only their self-tests.
+  the checks ([ARCH-one-check-job-rust-typescript](adr/ARCH-one-check-job-rust-typescript.md)); the
+  checks run only their self-tests.
 - **Host commands** (`crates/commands`, `ocelli-commands`) — the commands and events of a host of
   the web interface, once for the desktop host and the remote server, free of any transport
   ([API-websocket-per-tab](adr/API-websocket-per-tab.md)). A `Host` holds what one window or tab has

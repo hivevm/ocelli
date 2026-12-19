@@ -45,7 +45,7 @@ fi
 # skips itself unless OCELLI_MEASURE_ALL=1, which .github/workflows/measure.yml sets; the verdict
 # alone always runs.
 if [[ "${OCELLI_MEASURE_ALL:-}" != 1 && "${1:-}" != --verdict ]]; then
-  echo "Desktop memory (Q-3): skipped — measured weekly by .github/workflows/measure.yml; OCELLI_MEASURE_ALL=1 measures here."
+  echo "Desktop memory (Q-3): skipped — measured weekly by the Measure workflow; OCELLI_MEASURE_ALL=1 measures here."
   exit 0
 fi
 commits="${OCELLI_MEMORY_COMMITS:-100000}"

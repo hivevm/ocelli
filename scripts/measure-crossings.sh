@@ -35,7 +35,7 @@ rest_args "${BASH_SOURCE[0]}" "$usage" 1 "$@"
 # A measurement takes minutes, and scripts/check-all.sh runs every script a workflow runs, so it
 # skips itself unless OCELLI_MEASURE_ALL=1, which .github/workflows/measure.yml sets.
 if [[ "${OCELLI_MEASURE_ALL:-}" != 1 ]]; then
-  echo "Edge crossings (Q-1): skipped — measured weekly by .github/workflows/measure.yml; OCELLI_MEASURE_ALL=1 measures here."
+  echo "Edge crossings (Q-1): skipped — measured weekly by the Measure workflow; OCELLI_MEASURE_ALL=1 measures here."
   exit 0
 fi
 

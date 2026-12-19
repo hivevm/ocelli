@@ -3,13 +3,14 @@
 # Build, test, and lint gate for this repository.
 #
 # AGENTS.md §5 makes a change done only when it builds, its tests pass, and linters and formatters
-# are clean. The commands below are the ones ARCH-rust-core-typescript-web names and README.md → "Build, Test & Run"
+# are clean. The commands below are the ones ARCH-one-check-job-rust-typescript names and README.md → "Build, Test & Run"
 # lists; a command changed there is changed here in the same change.
 #
-# This script exists so that the local gate and CI run one list instead of two. The build job of
-# .github/workflows/checks.yml sets up the toolchain and then calls this script, and
-# scripts/check-all.sh calls it too — commands written inline in the workflow would run in CI and
-# never before a push, which is what the rule docs/check-lists of scripts/check-docs.sh refuses.
+# This script exists so that the local gate and CI run one list instead of two. The job of
+# .github/workflows/checks.yml calls it on Linux through scripts/check-all.sh, and the build job of
+# .github/workflows/platforms.yml on macOS and Windows — commands written inline in a workflow would
+# run in CI and never before a push, which is what the rule github/check-lists of
+# scripts/host/github/check-github.sh refuses in checks.yml.
 #
 # The full desktop bundle ('bun run tauri build') is deliberately not here: it is a release step,
 # needs the bundler toolchain of every target platform, and says nothing a per-change gate needs.

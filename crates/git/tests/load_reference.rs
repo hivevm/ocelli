@@ -1,4 +1,4 @@
-//! Verifies: ARCH-rust-core-typescript-web, GIT-git2-reads-repositories, GRAPH-synthetic-nodes-first-chunk, VIEW-repository-sidebar, G-6, G-9
+//! Verifies: ARCH-one-check-job-rust-typescript, GIT-git2-reads-repositories, GRAPH-synthetic-nodes-first-chunk, VIEW-repository-sidebar, G-6, G-9
 //!
 //! Loading matches the reference: a repository built the same way each time, with a merge,
 //! branches, a remote branch, an annotated and a lightweight tag, and a stash, loads, lays out,

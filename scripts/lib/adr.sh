@@ -26,7 +26,7 @@ ADR_WORD_CHARS='A-Za-z0-9_-'
 adr_categories() {
   local key
   ADR_CATEGORIES=("${ADR_FIXED_CATEGORIES[@]}")
-  if [[ -f "$1" ]]; then
+  if [[ -n "$1" && -r "$1" && ! -d "$1" ]]; then
     while IFS= read -r key; do ADR_CATEGORIES+=("$key"); done < <(awk '
       /^#+ / { p = ($0 ~ /^#+ Categories[[:space:]]*$/); next }
       p && match($0, /^- [*][*][A-Z]+[*][*]/) { print substr($0, 5, RLENGTH - 6) }' "$1")
@@ -51,6 +51,31 @@ ADR_FIELD_MARK_RE="[*][*]($ADR_FIELDS):[*][*]"
 adr_field_line() { grep -m1 -E "$ADR_ITEM_RE$2:[*][*]" "$1"; }
 # adr_field_value <line> <name> — sets ADR_VALUE to what follows the field's name on the line.
 adr_field_value() { ADR_VALUE="${1##*\*\*"$2":\*\*}"; }
+# A continuation line of a header field: indented text below the field's item, since a field wraps
+# at the line width (awk-safe).
+ADR_CONT_RE='^[[:space:]]+[^[:space:]]'
+# adr_field_block <file, or - for stdin> <name> — the first line of the header field and the
+# continuation lines below it, or nothing. The header ends at the first '## ' heading.
+adr_field_block() {
+  awk -v item="$ADR_ITEM_RE$2:[*][*]" -v cont="$ADR_CONT_RE" '
+    /^## / { exit }
+    s && $0 ~ cont { print; next }
+    { s = 0 }
+    !done && $0 ~ item { s = 1; done = 1; print }' "$1"
+}
+# adr_refs <text> — sets REFS to every ADR identifier the text cites as a word, in order: linked,
+# bare, or the target of a link of other text. It reads the categories adr_categories set. Every
+# script reads the identifiers of a Supersedes field with it: the binding ADRs sensor from
+# adr_field_block, the docs check from its one pass over the record, both by ADR_CONT_RE.
+REFS=()
+adr_refs() {
+  local rest="$1"
+  REFS=()
+  while [[ "$rest" =~ $ADR_REF_WORD_RE ]]; do
+    REFS+=("${BASH_REMATCH[2]}")
+    rest="${rest#*"${BASH_REMATCH[0]}"}"
+  done
+}
 
 # The names of ADR files: any name of letters before its first hyphen, so that the rule
 # docs/adr-identifiers of check-docs.sh sees a misnamed ADR, such as 'Sec-x.md'. ADR_FILE_RE
@@ -79,8 +104,9 @@ adr_files() { LC_ALL=C find "$1" -maxdepth 1 -type f -name "$ADR_GLOB" | LC_ALL=
 
 # adr_blobs <dir> — the blob list (NUC-base-is-fixed §2), '<blob> <file name>' a line:
 # the 'NUC-' files in the directory, in the order adr_files gives, then the rule file
-# AGENTS.md two levels up; nothing without a 'NUC-' file. git reads each file as it would store it, its line endings
-# converted, so the list holds on every platform. Fails, saying so, when git cannot hash a file.
+# AGENTS.md two levels up; nothing without a 'NUC-' file. git reads each file as it would store
+# it, its line endings converted, so the list holds on every platform. Fails, saying so, when git
+# cannot hash a file.
 adr_blobs() {
   local names=() f blobs
   while IFS= read -r f; do [[ "${f##*/}" == NUC-* ]] && names+=("${f##*/}"); done < <(adr_files "$1")
@@ -98,7 +124,8 @@ adr_is_file() { [[ "${1##*/}" =~ ^$ADR_FILE_RE$ ]]; }
 adr_key_of() { ADR_ID="${1##*/}" ADR_ID="${ADR_ID%.md}"; }
 adr_id() { adr_key_of "$1"; printf '%s\n' "$ADR_ID"; }
 
-# The sections of an ADR a session reads, in order, and the writing rule of AGENTS.md section 4 covers.
+# The sections of an ADR a session reads, in order, and the writing rule of AGENTS.md section 4
+# covers.
 ADR_RULE_SECTIONS='Decision|Enforcement'
 # ADR_FENCE_AWK — the awk function fenced(<line>), which reads fenced code as Markdown does: 2 on
 # the line that opens a fence, three or more backticks or tildes, 1 on each line inside it and on

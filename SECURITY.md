@@ -76,13 +76,13 @@ the built-in patterns miss.
 
 ## Actions in the workflows
 
-The workflows run first-party actions referenced by major version tag, and
-[`.github/dependabot.yml`](.github/dependabot.yml) raises a pull request when one publishes a new
-major. A tag is mutable: whoever controls the action's repository can repoint it. Whether to pin
-by commit SHA instead is the project's decision;
-[`scripts/sensor-action-refs.sh`](scripts/sensor-action-refs.sh) reports the forms in use and a
-mix of them to the reviewer. Once the project has decided, the same script run with `--require`
-fails on every reference outside the decided form.
+The workflows reference every action by its full commit SHA, with its version as a comment
+([SEC-actions-pinned-to-sha](docs/adr/SEC-actions-pinned-to-sha.md)). A tag is mutable: whoever
+controls the action's repository can repoint it.
+[`.github/dependabot.yml`](.github/dependabot.yml) raises a pull request that moves the pin when an
+action publishes a new release, and
+[`scripts/host/github/check-action-refs.sh`](scripts/host/github/check-action-refs.sh) fails on
+every other form.
 
 ## Supported versions
 
