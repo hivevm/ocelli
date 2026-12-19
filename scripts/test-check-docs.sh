@@ -139,7 +139,7 @@ repo() {
     echo "jobs:"
     echo "  docs:"
     echo "    steps:"
-    echo "      - run: bash scripts/check-docs.sh"
+    echo "      - run: bash scripts/check-all.sh"
   } > "$dir/.github/workflows/checks.yml"
 
   echo 'run "Documentation consistency" scripts/check-docs.sh' > "$dir/scripts/check-all.sh"
@@ -207,7 +207,7 @@ expect fail "a reference in words in a JSON file" "$d" "[docs/section-refs:unmat
 TABLE="$ROOT/scripts/fixtures/check-docs-record.txt"
 
 # Verifies: NUC-adrs-are-named-by-category NUC-base-is-fixed NUC-checks-are-bash
-# Verifies: NUC-releases-are-semver-tags NUC-template-learns-from-projects
+# Verifies: NUC-releases-are-semver-tags NUC-template-learns-from-projects NUC-host-is-an-adapter
 # adr_file <id> — the file of an identifier; status_of <status> — the status line it reads.
 adr_file() { echo "$1.md"; }
 status_of() {
@@ -301,7 +301,7 @@ g() { local dir="$1"; shift; fixture "$dir"; git -C "$dir" -c user.name=t -c use
 
 n=0
 while IFS= read -r line; do
-  [[ "$line" =~ ^(docs/[a-z0-9-]+|all)\ \| ]] || continue
+  table_row "$line" "^(docs/[a-z0-9-]+|all) \\| " || continue
   n=$((n + 1))
   line="$(table_hyphens "$line")"
   IFS=$'\x1f' read -r rule want needle name tree <<< "${line// | /$'\x1f'}"

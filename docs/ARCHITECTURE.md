@@ -8,7 +8,8 @@
 >
 > **Last design revision:** 2026-11-03, due after 20 changes. The revision that took the count
 > moves the date; the number is this project's to set; a sensor counts the changes outside
-> `docs/` since the commit that set the date and says when the next is due
+> `docs/` since the commit that set the date, leaves out those a closed spec covers, and says when
+> the next is due
 > ([NUC-design-is-revised §4](adr/NUC-design-is-revised.md)).
 
 ## Context
@@ -46,6 +47,11 @@ with `--allow-writes`, and then writes as the user it runs as
 ([API-websocket-per-tab](adr/API-websocket-per-tab.md)). The measurement of the quality goals, which
 ships to nobody, is the one part that runs the git binary and fetches over the network: the corpus
 of public repositories, in the Measure workflow.
+
+The host crosses the boundary through its adapter alone: what the host reads and the scripts
+that call it, on GitHub `.github/` and `scripts/host/github/`. The core of the template, its
+scripts and their library, the git hooks, and the scripts of the skills, needs git and bash, and
+`nuc` for its hooks ([NUC-host-is-an-adapter](adr/NUC-host-is-an-adapter.md)).
 
 ## Building blocks
 

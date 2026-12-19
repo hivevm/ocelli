@@ -41,7 +41,7 @@ fi
 # skips itself unless OCELLI_MEASURE_ALL=1, which .github/workflows/measure.yml sets; the verdict
 # alone always runs.
 if [[ "${OCELLI_MEASURE_ALL:-}" != 1 && "${1:-}" != --verdict ]]; then
-  echo "Waits on a large history (Q-2): skipped — measured weekly by .github/workflows/measure.yml; OCELLI_MEASURE_ALL=1 measures here."
+  echo "Waits on a large history (Q-2): skipped — measured weekly by the Measure workflow; OCELLI_MEASURE_ALL=1 measures here."
   exit 0
 fi
 commits="${OCELLI_WINDOWS_COMMITS:-1000000}"

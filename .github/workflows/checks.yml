@@ -1,32 +1,39 @@
 name: Checks
 
-# Enforces the repository's rules as CI. Pure bash + coreutils — nothing is installed
-# (ShellCheck, used by the shell job, ships preinstalled on the GitHub-hosted runner
-# image). scripts/check-all.sh is the local equivalent; the rule docs/check-lists of
-# scripts/check-docs.sh holds its list, the jobs of this workflow, and the required checks
-# named in CONTRIBUTING.md together. Each job runs a check after its own self-test, and each
-# script's header says what it checks and which ADR it holds.
+# Enforces the repository's rules as CI, in one job that calls scripts/check-all.sh, the same
+# runner the git hooks run locally (NUC-host-is-an-adapter §4). The runner holds the one list of
+# checks, sensors, and self-tests; the rule github/check-lists of
+# scripts/host/github/check-github.sh holds that each job of a workflow calls it and runs no script
+# itself, and that the required checks named in CONTRIBUTING.md name this job. On a pull request
+# that changes a path under scripts/, .agents/skills/, or .githooks/, and on main, the runner
+# runs every self-test; on any other pull request it runs a self-test by its inputs
+# (NUC-checks-are-bash §6). It shows all each check and sensor printed, with --verbose, for the
+# reviewer. Each script's header says what it checks
+# and which ADR it holds.
 #
-# The sensors report for the reviewer and fail on nothing they count, except the plain rules,
-# which this workflow runs with --require, and the action references once a project runs that
-# sensor with --require; their self-tests fail like any check's. The sensors job checks out the
-# full history because five sensors read it. The review binding sensor runs in
-# review-binding.yml, the repository settings sensor on a human's instruction
-# (NUC-checks-are-bash §7); this workflow runs the self-test of each.
+# ShellCheck, which the shell lint needs, ships preinstalled on the GitHub-hosted runner image. The
+# git hooks hand their work to nuc, and the runner runs the self-test of the hooks, so the job
+# installs nuc first, verified against the checksums of its release (NUC-hooks-run-nuc §4).
 #
-# The build, test, and lint job runs scripts/check-devcontainer-toolchain.sh (DEV-container-from-dockerfile), the Dev
-# Container's share of the toolchain, then scripts/check-build.sh (ARCH-rust-core-typescript-web), on Linux, macOS, and
-# Windows, so that code gated to one platform is compiled where it runs; then the self-tests of
-# scripts/measure-crossings.sh and scripts/measure-memory.sh, which the Measure workflow runs; the
-# memory self-test skips itself off Linux, in CI as in check-all.sh on such a host. It is the one
-# job of this workflow that installs something: the desktop host's Linux libraries, the pinned Rust
-# toolchain, and Bun.
+# The job sets up Ocelli's toolchain first, the desktop host's Linux libraries, the pinned Rust
+# toolchain, and Bun, since the runner runs scripts/check-build.sh, the build, test, and lint gate
+# (ARCH-one-check-job-rust-typescript). macOS and Windows build in platforms.yml beside it.
 #
 # Every action is pinned to a full commit SHA with its version as a comment, and Dependabot keeps
-# the pins current (SEC-actions-pinned-to-sha).
+# the pins current (SEC-actions-pinned-to-sha). So nuc comes by the installer of its release, with
+# the checksums committed under .github/nuc/, and not by the Action of hivevm/nuc-tools: a pin of
+# that Action moves to a source commit, which installs nothing (NUC-hooks-run-nuc, Latitude).
 #
-# Every job is bounded by a timeout — a hung step would otherwise occupy a runner until the
-# platform's own six-hour limit — and every checkout runs with 'persist-credentials: false': the
+# On a pull request the runner gets its range with --ci: the branch it goes into, its base, and
+# its head. The tests-kept, binding ADRs, plain rules, and review binding sensors read it, and the
+# fixups check fails a pull request into main that carries a fixup commit. The review binding
+# sensor reads the hand-off commit at the head (AGENTS.md, section 5) and reports for the reviewer.
+# A push to main, the weekly run, and a run started by hand name no pull request, and the runner
+# reads as it does locally. The scripts that run on a human's instruction run here only as their
+# self-tests (NUC-checks-are-bash §7).
+#
+# The job is bounded by a timeout — a hung step would otherwise occupy a runner until the
+# platform's own six-hour limit — and the checkout runs with 'persist-credentials: false': the
 # workflow token is needed to fetch the code, not afterwards, and leaving it in .git/config makes
 # it readable to every later step and to anything they invoke.
 
@@ -56,171 +63,30 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  docs:
+  checks:
     runs-on: ubuntu-latest
-    # The normalize self-test runs every other self-test again, the measurements' among them,
-    # which build ocelli-measure.
-    timeout-minutes: 20
+    # The one job builds and tests the workspace as well as running every check and self-test.
+    timeout-minutes: 60
     steps:
       # Submodules are checked out because the link check resolves relative targets against the
       # working tree: a documentation link into a submodule would otherwise break in CI while
       # working locally. Their *contents* are never read — check-docs.sh enumerates via
       # `git ls-files`, which lists a submodule as one gitlink entry, not as its files. The whole
-      # history is fetched: the rule docs/adr-identifiers reads the identifiers of deleted ADRs
-      # off it, and the rule docs/template-release the release line at the merge base with main.
+      # history is fetched: the sensors and the fixups check read the commits of the range, the
+      # rule docs/adr-identifiers the identifiers of deleted ADRs, and the rule
+      # docs/template-release the release line at the merge base with main.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           submodules: recursive
           fetch-depth: 0
-      # The check's own tests run first: a check that is wrong passes nothing worth trusting.
-      - name: Self-test the documentation checks
-        run: bash scripts/test-check-docs.sh
-      - name: Check documentation consistency
-        run: bash scripts/check-docs.sh
-      # That self-test runs the others in parallel, three of which call cargo: rustup installs the
-      # toolchain rust-toolchain.toml pins once here, or they race to install it.
-      - name: Set up the pinned Rust toolchain
-        run: rustup show active-toolchain
-      - name: Self-test the map script of the normalize skill
-        run: bash scripts/test-normalize-remap.sh
-      - name: Self-test the readiness script of the pull request into main
-        run: bash scripts/test-ready-for-main.sh
-      - name: Self-test the drop script of a merged branch
-        run: bash scripts/test-drop-merged-branch.sh
-
-  traceability:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      # The check's own tests run first: a check that is wrong passes nothing worth trusting.
-      - name: Self-test the traceability check
-        run: bash scripts/test-check-traceability.sh
-      - name: Check that accepted decisions and criteria are verified by tests
-        run: bash scripts/check-traceability.sh
-
-  devcontainer:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      # The check's own tests run first: a check that is wrong passes nothing worth trusting.
-      - name: Self-test the Dev Container check
-        run: bash scripts/test-check-devcontainer.sh
-      - name: Check that the Dev Container keeps the host engine out of reach
-        run: bash scripts/check-devcontainer.sh
-
-  sensors:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      # The sensor's own tests run first: a sensor that is wrong reports nothing worth reading.
-      - name: Self-test the tests-kept sensor
-        run: bash scripts/test-sensor-tests-kept.sh
-      # The base is the pull request's base branch, or the previous tip on a push to main.
-      - name: Report test files deleted and skip markers added since the base
-        run: bash scripts/sensor-tests-kept.sh "$BASE"
-        env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-      - name: Self-test the binding ADRs sensor
-        run: bash scripts/test-sensor-binding-adrs.sh
-      - name: Report the ADRs in force whose Applies to names a path the change touches
-        run: bash scripts/sensor-binding-adrs.sh "$BASE"
-        env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-      - name: Self-test the plain rules sensor
-        run: bash scripts/test-sensor-plain-rules.sh
-      - name: Check the rules the change adds to a project ADR, and report the rest
-        run: bash scripts/sensor-plain-rules.sh --require "$BASE"
-        env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-      - name: Self-test the revision-due sensor
-        run: bash scripts/test-sensor-revision-due.sh
-      - name: Report the changes since the last design revision
-        run: bash scripts/sensor-revision-due.sh
-      - name: Self-test the plan frontier sensor
-        run: bash scripts/test-sensor-plan-frontier.sh
-      - name: Report the tickets that may be claimed, the claimed, and the blocked
-        run: bash scripts/sensor-plan-frontier.sh
-      - name: Self-test the backlog sensor
-        run: bash scripts/test-sensor-backlog.sh
-      - name: Report the backlog entries on main and on unmerged local branches
-        run: bash scripts/sensor-backlog.sh
-      - name: Self-test the action references sensor
-        run: bash scripts/test-sensor-action-refs.sh
-      # Verifies: SEC-actions-pinned-to-sha — the sensor fails on any action not pinned to a full commit SHA.
-      - name: Require every action to be pinned to a full commit SHA
-        run: bash scripts/sensor-action-refs.sh --require sha
-      - name: Self-test the review binding sensor
-        run: bash scripts/test-sensor-review-binding.sh
-      - name: Self-test the accepted ADR text check
-        run: bash scripts/test-check-adr-text.sh
-      # Verifies: NUC-decisions-are-proposed-then-accepted — an accepted ADR's text changes only in a
-      # normalization (§6). A force push leaves the previous tip unknown to the clone: the check
-      # then reads from main's merge base.
-      - name: Refuse a change to the text of an accepted ADR outside a normalization
-        run: bash scripts/check-adr-text.sh "$BASE"
-        env:
-          BASE: ${{ github.event.forced != true && (github.event.pull_request.base.sha || github.event.before) || '' }}
-      # The repository settings sensor itself runs on a human's instruction
-      # (NUC-checks-are-bash §7).
-      - name: Self-test the repository settings sensor
-        run: bash scripts/test-sensor-repo-settings.sh
-      # The work measures sensor itself runs on a human's instruction (NUC-checks-are-bash §7).
-      - name: Self-test the work measures sensor
-        run: bash scripts/test-sensor-work-measures.sh
-      # The release notes sensor itself runs on a human's instruction (NUC-checks-are-bash §7).
-      - name: Self-test the release notes sensor
-        run: bash scripts/test-sensor-release-notes.sh
-      # The red commits sensor itself runs on a human's instruction, for its cost.
-      - name: Self-test the red commits sensor
-        run: bash scripts/test-sensor-red-commits.sh
-
-  shell:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Self-test the check runner
-        run: bash scripts/test-check-all.sh
-      - name: Self-test the git hooks
-        run: bash scripts/test-git-hooks.sh
-      - name: Self-test the shell lint
-        run: bash scripts/test-check-shell.sh
-      - name: Self-test the build gate's look at the web interface's dependencies
-        run: bash scripts/test-check-build.sh
-      - name: Lint shell scripts with ShellCheck
-        run: bash scripts/check-shell.sh
-
-  build:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+      - name: Install nuc, which the git hooks hand their work to
+        run: |
+          sh .github/nuc/install-nuc.sh .github/nuc/SHA256SUMS .github/nuc/VERSION "$RUNNER_TEMP/nuc-bin"
+          echo "$RUNNER_TEMP/nuc-bin" >> "$GITHUB_PATH"
       # The desktop host links against WebKitGTK on Linux; the workspace does not compile
       # without these libraries (ARCH-tauri-desktop-host).
       - name: Install the desktop host's Linux libraries
-        if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
@@ -232,34 +98,12 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
       - name: Install the web interface's dependencies from the lockfile
         run: bun install --frozen-lockfile
-      # The Dev Container carries the same toolchain this job sets up (DEV-container-from-dockerfile).
-      - name: Self-test the Dev Container toolchain check
-        run: bash scripts/test-check-devcontainer-toolchain.sh
-      - name: Check the Dev Container's toolchain
-        run: bash scripts/check-devcontainer-toolchain.sh
-      - name: Build, test, and lint
-        run: bash scripts/check-build.sh
-      # Verifies: OPS-openssl-vendored-on-macos — no macOS binary loads a library outside the system, such as the
-      # build machine's Homebrew OpenSSL, which a Mac without Homebrew does not have.
-      - name: Check that the macOS binaries load only the system's libraries
-        if: runner.os == 'macOS'
-        run: |
-          status=0
-          for bin in target/debug/ocelli target/debug/ocelli-cli target/debug/ocelli-server; do
-            foreign="$(otool -L "$bin" | tail -n +2 | awk '{ print $1 }' |
-              grep -v -E '^(/usr/lib/|/System/Library/)' || true)"
-            if [ -n "$foreign" ]; then
-              echo "::error::$bin loads libraries outside the system: $(echo $foreign)"
-              status=1
-            fi
-          done
-          exit "$status"
-      # The weekly measurement's script, tried on two small repositories (feature spec #11).
-      - name: Self-test the measurement of edge crossings
-        run: bash scripts/test-measure-crossings.sh
-      # Off Linux it skips with a notice: the measurement reads /proc (#11).
-      - name: Self-test the measurement of the desktop application's memory
-        run: bash scripts/test-measure-memory.sh
-      # The weekly measurement of Q-2, tried on a small generated repository (feature spec #27).
-      - name: Self-test the measurement of the waits on a large history
-        run: bash scripts/test-measure-windows.sh
+      # The checkout of a pull request is the merge of its head into the target, which the
+      # sensors read as their head; the review binding sensor and the fixups check read the
+      # pull request's own head.
+      - name: Run the checks, the sensors, and the self-tests
+        run: bash scripts/check-all.sh --verbose --ci "$INTO" "$BASE" "$HEAD_SHA"
+        env:
+          INTO: ${{ github.base_ref }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}

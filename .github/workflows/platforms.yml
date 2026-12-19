@@ -1,0 +1,87 @@
+name: Platforms
+
+# Builds, tests, and lints Ocelli on macOS and Windows, so that code gated to one platform is
+# compiled where it runs (ARCH-one-check-job-rust-typescript). Linux is built by the one job of
+# checks.yml, which runs scripts/check-all.sh. That runner needs bash 4.4, ShellCheck, and nuc,
+# so this workflow calls only the build's scripts. scripts/check-all.sh runs each of them too and
+# names this workflow on a '# Not a gate:' line, which exempts it from the rule github/check-lists.
+# It gates a merge all the same: the ruleset on main requires both of its check runs
+# (CONTRIBUTING.md, Repository settings).
+#
+# Every action is pinned to a full commit SHA with its version as a comment, and Dependabot keeps
+# the pins current (SEC-actions-pinned-to-sha).
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  # Started by hand on a pushed branch that has no pull request yet, such as a feat/ branch
+  # under rework (NUC-main-only-via-pr §5): gh workflow run platforms.yml --ref <branch>. GitHub offers
+  # it only once this trigger is on the default branch.
+  workflow_dispatch:
+  # Once a week against main without a change: catches what moves without a commit, the runner
+  # image, a retagged action, a toolchain download. GitHub disables a schedule after 60 days
+  # without activity in a public repository.
+  schedule:
+    - cron: "17 5 * * 1"
+
+permissions:
+  contents: read
+
+# Cancel a pull request's superseded runs: a new push makes the previous run's verdict irrelevant,
+# while a queued run keeps a required check pending. Runs on 'main' are never cancelled — every
+# commit there keeps a result of its own, and the event name keeps a scheduled run out of the group
+# of the pushes.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # rust-toolchain.toml pins the version and the components; rustup materialises it.
+      - name: Set up the pinned Rust toolchain
+        run: rustup show active-toolchain
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - name: Install the web interface's dependencies from the lockfile
+        run: bun install --frozen-lockfile
+      # The Dev Container carries the same toolchain this job sets up (DEV-container-from-dockerfile).
+      - name: Self-test the Dev Container toolchain check
+        run: bash scripts/test-check-devcontainer-toolchain.sh
+      - name: Check the Dev Container's toolchain
+        run: bash scripts/check-devcontainer-toolchain.sh
+      - name: Build, test, and lint
+        run: bash scripts/check-build.sh
+      # Verifies: OPS-openssl-vendored-on-macos — no macOS binary loads a library outside the system, such as the
+      # build machine's Homebrew OpenSSL, which a Mac without Homebrew does not have.
+      - name: Check that the macOS binaries load only the system's libraries
+        if: runner.os == 'macOS'
+        run: |
+          status=0
+          for bin in target/debug/ocelli target/debug/ocelli-cli target/debug/ocelli-server; do
+            foreign="$(otool -L "$bin" | tail -n +2 | awk '{ print $1 }' |
+              grep -v -E '^(/usr/lib/|/System/Library/)' || true)"
+            if [ -n "$foreign" ]; then
+              echo "::error::$bin loads libraries outside the system: $(echo $foreign)"
+              status=1
+            fi
+          done
+          exit "$status"
+      # The weekly measurement's script, tried on two small repositories (feature spec #11).
+      - name: Self-test the measurement of edge crossings
+        run: bash scripts/test-measure-crossings.sh
+      # The weekly measurement of Q-2, tried on a small generated repository (feature spec #27).
+      - name: Self-test the measurement of the waits on a large history
+        run: bash scripts/test-measure-windows.sh
