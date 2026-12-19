@@ -6,7 +6,7 @@
 > is updated in the same change as the structure it describes
 > ([NUC-documents-are-fixed](adr/NUC-documents-are-fixed.md)).
 >
-> **Last design revision:** 2026-11-03, due after 20 changes. The revision that took the count
+> **Last design revision:** 2026-12-19, due after 20 changes. The revision that took the count
 > moves the date; the number is this project's to set; a sensor counts the changes outside
 > `docs/` since the commit that set the date, leaves out those a closed spec covers, and says when
 > the next is due
@@ -275,6 +275,13 @@ golden path and the test pattern an agent copies from are named here.
   [VIEW-diff-overlay-and-file-list](adr/VIEW-diff-overlay-and-file-list.md),
   [VIEW-themes-tokens-and-palettes](adr/VIEW-themes-tokens-and-palettes.md),
   [VIEW-repository-sidebar](adr/VIEW-repository-sidebar.md)).
+- **Build and release** (`.github/workflows`) — `checks.yml` builds, tests, and lints on Linux in
+  the one job that runs `scripts/check-all.sh`, and `platforms.yml` does the same through
+  `scripts/check-build.sh` on macOS and Windows
+  ([ARCH-one-check-job-rust-typescript](adr/ARCH-one-check-job-rust-typescript.md)). A `v*` tag
+  starts `release.yml`, which attaches the desktop application's installers for the three systems
+  and a Flatpak bundle, from the manifest in `flatpak/`, to a draft release the maintainer
+  publishes ([OPS-tag-builds-draft-release](adr/OPS-tag-builds-draft-release.md)).
 
 **The golden path** is the core's chunked layout and its `History` behind the git adapter's
 chunked load: `crates/core/src/graph.rs` and `crates/core/src/history.rs`, fed by `load_chunks`
