@@ -645,7 +645,7 @@ for signal in TERM INT; do
   if [[ "$signal" == INT ]]; then
     heeds=(--default-signal=INT)
     if ! env "${heeds[@]}" true 2>/dev/null; then
-      echo "check-all self-test: left out a run stopped by INT; this env has no --default-signal"
+      echo "check-all self-test: skipped a run stopped by INT, since this env has no --default-signal"
       continue
     fi
   fi
