@@ -532,7 +532,7 @@ stopped "a runner stopped by TERM before a job has its trap" "$d"
 # A TERM to the runner's whole process group, as timeout sends it, reaches a check's process too. In
 # a copy of the runner every check but the first takes three seconds to say that a TERM reaches it,
 # so it dies before it has, and the runner does not wait for it to say so. The bound of a minute only
-# ends a run that hangs.
+# ends a run that hangs, and a run that ends otherwise than by the TERM says what was left of it.
 d="$(repo stopped-group)"
 sed "$(held -)" "$RUNNER" > "$d/scripts/check-all.sh"
 check "a copy of the runner lets a check's process die before it says that a TERM reaches it" \
@@ -545,8 +545,10 @@ set +m
 for _ in $(seq 100); do [[ -e "$d/started" ]] && break; sleep 0.1; done
 kill -TERM -- "-$runner"
 for _ in $(seq 600); do kill -0 "$runner" 2>/dev/null || break; sleep 0.1; done
+left="$(ps -eo pid,ppid,pgid,stat,args 2>/dev/null | awk -v group="$runner" '$3 == group')"
 kill -KILL -- "-$runner" 2>/dev/null
 wait "$runner" 2>/dev/null; rc=$?
+((rc == 143)) || printf 'the runner exited %s; its process group held, at its end or a minute after the TERM:\n%s\n' "$rc" "${left:-nothing}" >&2
 check "a runner whose process group is stopped by TERM had started a check" test -e "$d/started"
 check "a runner whose process group is stopped by TERM ends with 143" test "$rc" -eq 143
 
