@@ -503,6 +503,27 @@ check "a copy of the runner lets a check's process take a TERM at first" \
   grep -q '^    { trap : TERM; ((i == 0)) || sleep 3; trap - TERM; ' "$d/scripts/check-all.sh"
 stopped "a runner stopped by TERM before a check's process has dropped the trap" "$d"
 
+# A TERM to the runner's whole process group, as timeout sends it, reaches a check's process too. In
+# a copy of the runner every check but the first takes three seconds to say that a TERM reaches it,
+# so it dies before it has, and the runner does not wait for it to say so. The bound of a minute only
+# ends a run that hangs.
+d="$(repo stopped-group)"
+sed 's|^    { trap - TERM; |    { trap - TERM; ((i == 0)) \|\| sleep 3; |' "$RUNNER" > "$d/scripts/check-all.sh"
+check "a copy of the runner lets a check's process die before it says that a TERM reaches it" \
+  grep -q '^    { trap - TERM; ((i == 0)) || sleep 3; ' "$d/scripts/check-all.sh"
+printf 'touch "%s/started"; exec sleep 60\n' "$d" >> "$d/${scripts[0]}"
+set -m
+bash "$d/scripts/check-all.sh" > /dev/null 2>&1 &
+runner=$!
+set +m
+for _ in $(seq 100); do [[ -e "$d/started" ]] && break; sleep 0.1; done
+kill -TERM -- "-$runner"
+for _ in $(seq 600); do kill -0 "$runner" 2>/dev/null || break; sleep 0.1; done
+kill -KILL -- "-$runner" 2>/dev/null
+wait "$runner" 2>/dev/null; rc=$?
+check "a runner whose process group is stopped by TERM had started a check" test -e "$d/started"
+check "a runner whose process group is stopped by TERM ends with 143" test "$rc" -eq 143
+
 # A runner stopped while checks still run keeps the blocks it showed and shows nothing more: the
 # first check ends at once, every other sleeps, and the TERM comes once its block stands.
 d="$(repo stopped-shown)"

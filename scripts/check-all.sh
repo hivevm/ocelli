@@ -234,7 +234,8 @@ fi
 # check's process id, between the fork and '$!' included, is noted, and the subshell stops the
 # check as soon as it holds the id: an exit there would leave the check running, orphaned. A TERM
 # that reaches the check's process before it has dropped the subshell's trap is lost, so the process
-# leaves the file <i>.up once it has, and the subshell sends the TERM only then, and once. A check
+# leaves the file <i>.up once it has, and the subshell sends the TERM only then, and once. A process
+# that died before, as of a TERM sent to the runner's whole process group, is not waited for. A check
 # that has ended leaves the file <i>.done last, and each time the runner waits for a free job it
 # shows what has ended (flush).
 run() {
@@ -253,7 +254,7 @@ run() {
   {
     check="" stopped=0 start=$SECONDS
     end_check() {
-      until [[ -e "$out/$i.up" ]]; do sleep 0.05; done
+      until [[ -e "$out/$i.up" ]] || ! kill -0 "$check" 2>/dev/null; do sleep 0.05; done
       kill "$check" 2>/dev/null
       wait "$check"
       exit 143
