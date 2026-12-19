@@ -212,6 +212,18 @@ stop() {
 }
 trap stop EXIT
 
+# take_lock — make the lock and write the process id into it. A run stopped between the two would
+# leave a lock that names no run, which no later run takes over, so a subshell that a signal to
+# stop does not end does both. A lock it made is taken, its id written or not.
+take_lock() {
+  (
+    trap '' HUP INT TERM
+    mkdir "$lock" 2>/dev/null || exit 1
+    echo "$$" > "$lock/pid"
+    exit 0
+  )
+}
+
 # One run at a time per user and machine: a second run, such as a reviewer's beside an
 # implementer's in another worktree, waits for the lock and says so, since two at once overload the
 # machine until timed tests fail. The lock is a directory, which mkdir creates or refuses at once,
@@ -221,7 +233,9 @@ trap stop EXIT
 lock="${CHECK_ALL_LOCK:-/tmp/check-all-$(id -u).lock}"
 lock_said=0
 if [[ -z "${CHECK_ALL_LOCK_HOLDER:-}" ]]; then
-  until mkdir "$lock" 2>/dev/null; do
+  # Bash drops an INT that its foreground child outlives, as take_lock does, unless it is trapped.
+  trap 'exit 130' INT
+  until take_lock; do
     holder="$(cat "$lock/pid" 2>/dev/null)"
     if [[ "$holder" =~ ^[0-9]+$ ]] && ! kill -0 "$holder" 2>/dev/null; then
       echo "check-all: takes over the lock $lock of run $holder, which has ended" >&2
@@ -235,7 +249,9 @@ if [[ -z "${CHECK_ALL_LOCK_HOLDER:-}" ]]; then
     sleep 1
   done
   lock_held=1
-  echo "$$" > "$lock/pid"
+  # A run started with INT ignored, as in the background of a script, has no trap to take back, and
+  # taking one back would have an INT end it.
+  if [[ "$(trap -p INT)" == *'exit 130'* ]]; then trap - INT; fi
   export CHECK_ALL_LOCK_HOLDER="$$"
 fi
 
