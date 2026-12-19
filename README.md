@@ -79,7 +79,7 @@ vocabulary in [`docs/GLOSSARY.md`](docs/GLOSSARY.md).
 1. Open the repository in VS Code and choose **Reopen in Container**. The Dev Container and the
    preconfigured agent extensions build automatically, and the container enables the repository's
    git hooks with the merge settings they rely on ([Git hooks](CONTRIBUTING.md#git-hooks)). Working
-   outside the container? Run the three commands listed there yourself, once per clone.
+   outside the container? Run the commands listed there yourself, once per clone.
 2. Authenticate your coding agent inside the container (for Claude Code: `claude login`).
 3. Start working with the agent. Drive the work from the specification and the ADRs.
 
@@ -87,7 +87,8 @@ vocabulary in [`docs/GLOSSARY.md`](docs/GLOSSARY.md).
 
 <!-- This section is the single source for build/test/lint/run commands; both humans and agents
      rely on it, and the rule file names it. scripts/check-build.sh runs the build, test, and lint
-     commands, locally through scripts/check-all.sh and in CI through the build job. -->
+     commands, locally through scripts/check-all.sh and in CI: on Linux through the same
+     script, on macOS and Windows through the build job of platforms.yml. -->
 
 Install the dependencies from the lockfile first, in each clone and worktree, and again after a
 dependency changes:
