@@ -2,8 +2,8 @@ name: Platforms
 
 # Builds, tests, and lints Ocelli on macOS and Windows, so that code gated to one platform is
 # compiled where it runs (ARCH-one-check-job-rust-typescript). Linux is built by the one job of
-# checks.yml, which runs scripts/check-all.sh. That runner needs bash 4.4, ShellCheck, and nuc,
-# so this workflow calls only the build's scripts. scripts/check-all.sh runs each of them too and
+# checks.yml, which runs scripts/check-all.sh. That runner needs ShellCheck and nuc, so this
+# workflow calls only the build's scripts. scripts/check-all.sh runs each of them too and
 # names this workflow on a '# Not a gate:' line, which exempts it from the rule github/check-lists.
 # It gates a merge all the same: the ruleset on main requires both of its check runs
 # (CONTRIBUTING.md, Repository settings).
@@ -51,6 +51,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # macOS ships bash 3.2, and the scripts stop below 4.4 (NUC-checks-are-bash §1,
+      # scripts/lib/bash.sh).
+      - name: Install a current bash
+        if: runner.os == 'macOS'
+        run: |
+          brew install bash
+          echo "$(brew --prefix)/bin" >> "$GITHUB_PATH"
       # rust-toolchain.toml pins the version and the components; rustup materialises it.
       - name: Set up the pinned Rust toolchain
         run: rustup show active-toolchain

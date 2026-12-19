@@ -32,8 +32,8 @@ verifies.
 - **Normalization.** The rules are
   [NUC-decisions-are-proposed-then-accepted §8](NUC-decisions-are-proposed-then-accepted.md), and
   the order of work is the `normalize` skill. Its map script moves the references.
-  Each commit of a normalization that changes an accepted ADR carries the trailer
-  `Normalization: <date>`, kept through any later rewrite of the branch: it is the one mark by
+  Each commit of a normalization that changes an accepted ADR carries its map under a line that
+  reads `ADR map:` alone, kept through any later rewrite of the branch: it is the one mark by
   which `scripts/check-adr-text.sh` lets a commit rewrite an accepted ADR.
 - **Citations.** What counts as a citation, and its form in Markdown, is
   [NUC-adrs-are-named-by-category §6](NUC-adrs-are-named-by-category.md).

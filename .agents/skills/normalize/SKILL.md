@@ -68,10 +68,9 @@ the criteria, and, for an adoption, each decision found outside a record with wh
    hand what it lists as left, and the citations noted in the step before.
 4. Name every accepted ADR whose basis the change moves, and why. The human judges that list.
 5. Run [`scripts/check-all.sh`](../../../scripts/check-all.sh), commit on the normalization's
-   branch, `chore/normalize`, with the map in the commit body and, where the commit changes an
-   accepted ADR, the trailer the [mechanics](../../../docs/adr/README.md#mechanics) name, and hand
-   the commit to the human. The supersessions and the record follow on the same branch once the
-   human has confirmed it.
+   branch, `chore/normalize`, and hand the commit to the human with the map, in its
+   body under a line that reads `ADR map:` alone. The supersessions and the record follow on the
+   same branch once the human has confirmed it.
 
 ## 3. The supersessions
 
@@ -129,10 +128,10 @@ human has agreed the cut.
 Hand the change to the [`review`](../review/SKILL.md) skill with the old record at the base
 commit, the map, and the clause table. The reviewer walks the table and reads each clause against
 the new ADR that carries it. It reports any decision that moved and any clause the table misses.
-Commit with the map in the commit body and the trailer the
-[mechanics](../../../docs/adr/README.md#mechanics) name, by which a check tells a normalization's
-commit from any other. A commit older than the normalization keeps the identifiers it cites. Hand
-the branch to the human with both maps, the cut, the clause table, and the review in its hand-off.
+Commit with the map in the commit body, under a line that reads `ADR map:` alone. By that line a
+check of the record's history tells a normalization's commit from one that changes the text of an
+accepted ADR. A commit older than the normalization keeps the identifiers it cites. Hand the
+branch to the human with both maps, the cut, the clause table, and the review in its hand-off.
 One pull request lands the branch
 ([NUC-main-only-via-pr §4](../../../docs/adr/NUC-main-only-via-pr.md)).
 
@@ -174,7 +173,7 @@ own ADRs stay as they are; no inherited ADR is merged into its record. Work on a
    ([NUC-decisions-are-proposed-then-accepted §6](../../../docs/adr/NUC-decisions-are-proposed-then-accepted.md)).
    Split a line the move pushed past the width and compare the counts as steps 3 and 4 of
    [`propose-adr` section 5](../propose-adr/SKILL.md#5-the-acceptance-of-a-superseding-adr) say.
-   The commit that moves them carries the map and the trailer, as in
+   The commit that moves them carries the map under a line that reads `ADR map:` alone, as in
    [section 6](#6-review-and-hand-off).
    Where the cited clause changed its meaning, hand the ADR to the human for a supersession instead.
 6. **Hand-off.** Hand the branch to the human with the two tags and, for a re-cut, the citations

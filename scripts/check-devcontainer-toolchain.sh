@@ -15,13 +15,13 @@
 
 set -uo pipefail
 
+# shellcheck source-path=SCRIPTDIR source=lib/bash.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib/bash.sh"
 # shellcheck source-path=SCRIPTDIR source=lib/root.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/root.sh"
 usage="scripts/check-devcontainer-toolchain.sh [--root <dir>]"
 enter_root "${BASH_SOURCE[0]}" "$usage" "$@"
-# The build job runs this script on macOS with the bash the system ships, 3.2, where an empty array
-# expanded whole is unbound under set -u; the form below expands to nothing there.
-rest_args "${BASH_SOURCE[0]}" "$usage" 0 ${ARGS[@]+"${ARGS[@]}"}
+rest_args "${BASH_SOURCE[0]}" "$usage" 0 "${ARGS[@]}"
 CONFIG="$ROOT/.devcontainer/devcontainer.json"
 DOCKERFILE="$ROOT/.devcontainer/Dockerfile"
 TOOLCHAIN="$ROOT/rust-toolchain.toml"

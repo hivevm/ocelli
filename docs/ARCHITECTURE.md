@@ -169,9 +169,10 @@ golden path and the test pattern an agent copies from are named here.
   generated histories of Q-2 and Q-3. `scripts/measure-mutants.sh` changes the git adapter's guards
   in `guard.rs`, `remote.rs`, and `confine.rs`, and the turns' `common_dir` and `refs_digest` in
   `refs.rs`, one mutant at a time and lists each one the suites of the git adapter and the remote
-  server let through. All four run weekly and on demand in `.github/workflows/measure.yml`, not in
-  the checks ([ARCH-one-check-job-rust-typescript](adr/ARCH-one-check-job-rust-typescript.md)); the
-  checks run only their self-tests.
+  server let through or do not end on in time. All four run weekly and on demand in
+  `.github/workflows/measure.yml`, not in the checks
+  ([ARCH-one-check-job-rust-typescript](adr/ARCH-one-check-job-rust-typescript.md)); the checks run
+  only their self-tests.
 - **Host commands** (`crates/commands`, `ocelli-commands`) — the commands and events of a host of
   the web interface, once for the desktop host and the remote server, free of any transport
   ([API-websocket-per-tab](adr/API-websocket-per-tab.md)). A `Host` holds what one window or tab has

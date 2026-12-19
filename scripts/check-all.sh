@@ -188,14 +188,25 @@ out="$(mktemp -d)"
 labels=() kinds=() pids=() running=0 shown=0
 lock_held=0
 # stop — on every exit, a signal's included: stop every job the runner still has, the one started
-# an instant before included, wait for them, and remove their files.
+# an instant before included, wait for them, and remove their files. A TERM to a job can be lost,
+# just after the fork or as its wait begins, so each is sent one again until it has ended. That is
+# when the TERM fails: a TERM that met bash in a wait can leave an ended job listed as running,
+# and on such a job the builtin wait of bash 5.3 never returns, so there is none here. A process
+# just forked still holds this trap, and a TERM to the whole process group would have it remove
+# the files of the others: only the runner itself stops. It ignores a second TERM meanwhile. One
+# that follows the first at once can still end it before it does: checks may then run on, and the
+# lock stays, which the next run takes over. A trap on TERM for the whole run would close that
+# gap, but under load bash 5.2 then hangs now and then in a wait or a sleep.
 # shellcheck disable=SC2317 # run by the trap
 stop() {
-  local running_jobs
-  running_jobs="$(jobs -p)"
-  # shellcheck disable=SC2086 # one process id per word
-  [[ -n "$running_jobs" ]] && kill $running_jobs 2>/dev/null
-  wait
+  local job left=1
+  [[ "$BASHPID" == "$$" ]] || return
+  trap '' TERM
+  while ((left)); do
+    left=0
+    for job in $(jobs -pr); do kill "$job" 2>/dev/null && left=1; done
+    sleep 0.05
+  done
   rm -rf "$out"
   if ((lock_held)); then rm -rf "$lock"; fi
 }
@@ -230,11 +241,14 @@ fi
 
 # run <label> <script> [args...] — start one check, its output and exit code kept under $out. The
 # subshell passes a TERM on to the check and waits for it, so stop() returns once each has ended.
-# Its trap stands before the check starts. A TERM that comes before the subshell holds the
-# check's process id, between the fork and '$!' included, is noted, and the subshell stops the
-# check as soon as it holds the id: an exit there would leave the check running, orphaned. A check
-# that has ended leaves the file <i>.done last, and each time the runner waits for a free job it
-# shows what has ended (flush).
+# Its trap stands before the check starts. A TERM that comes before the subshell holds the check's
+# process id, between the fork and '$!' included, changes nothing, and stop() sends the next: an
+# exit there would leave the check running, orphaned. A check may clean up on a TERM, so the
+# subshell sends it one only, and not before its process leaves the file <i>.on: the process first
+# has what it inherited from the subshell, and a TERM is lost until a bash of its own runs in it,
+# which leaves the file and gives way to the check. A process that died before is not waited for.
+# A check that has ended leaves the file <i>.done last, and each time the runner waits for a free
+# job it shows what has ended (flush).
 run() {
   local label="$1" script="$2" i="${#labels[@]}"
   shift 2
@@ -249,11 +263,19 @@ run() {
   fi
   while ((running >= max_jobs)); do wait -n; running=$((running - 1)); flush; done
   {
-    check="" stopped=0 start=$SECONDS
-    trap 'stopped=1; [[ -z "$check" ]] || { kill "$check" 2>/dev/null; wait "$check"; exit 143; }' TERM
-    bash "$ROOT/$script" "$@" > "$out/$i" 2>&1 &
+    check="" start=$SECONDS
+    # shellcheck disable=SC2317,SC2329 # run by the trap
+    end_check() {
+      trap '' TERM
+      until [[ -e "$out/$i.on" ]] || ! kill -0 "$check" 2>/dev/null; do sleep 0.05; done
+      kill "$check" 2>/dev/null
+      wait "$check"
+      exit 143
+    }
+    trap '[[ -z "$check" ]] || end_check' TERM
+    # shellcheck disable=SC2016 # expanded by the bash it starts
+    bash -c ': > "$1"; shift; exec bash "$@"' check "$out/$i.on" "$ROOT/$script" "$@" > "$out/$i" 2>&1 &
     check=$!
-    if ((stopped)); then kill "$check" 2>/dev/null; wait "$check"; exit 143; fi
     wait "$check"
     echo $? > "$out/$i.rc"
     echo $((SECONDS - start)) > "$out/$i.s"
@@ -363,6 +385,7 @@ run "Build, test, lint" scripts/check-build.sh
 run "Measurement self-test" scripts/test-measure-crossings.sh
 run "Memory measurement self-test" scripts/test-measure-memory.sh
 run "Window measurement self-test" scripts/test-measure-windows.sh
+run "Mutants measurement self-test" scripts/test-measure-mutants.sh
 # The release pipeline builds and publishes the installers on a tag (OPS-tag-builds-draft-release) and checks nothing.
 # Not a gate: .github/workflows/release.yml
 # macOS and Windows build in a workflow of their own, which runs the build's scripts and not this

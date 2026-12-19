@@ -878,6 +878,27 @@ fn read_pkt(stream: &mut impl std::io::Read) -> Option<Vec<u8>> {
     Some(data)
 }
 
+/// A remote [`remote_holding`] serves.
+struct Served {
+    address: std::net::SocketAddr,
+    thread: std::thread::JoinHandle<()>,
+}
+
+impl Served {
+    /// Waits until the remote has served its connections. One it still waits for is made here and
+    /// hung up at once, on which it panics: a push that asks the remote less often than the test
+    /// expects fails the test instead of hanging it.
+    fn join(self) {
+        // Once the remote has served them all, its port may be another test's.
+        if !self.thread.is_finished() {
+            let _ = std::net::TcpStream::connect(self.address);
+        }
+        self.thread
+            .join()
+            .expect("the remote served every connection the test expects");
+    }
+}
+
 /// A remote served over the git protocol on a port of this machine, for `connections`
 /// connections one after another, starting empty. It takes a push of `refs/heads/main` and
 /// answers `report`, its status, after `told` on the side band where there is one; once it
@@ -888,7 +909,7 @@ fn remote_answering(
     told: Option<&'static [u8]>,
     connections: usize,
     moved_to: Option<String>,
-) -> (String, std::thread::JoinHandle<()>) {
+) -> (String, Served) {
     remote_holding(None, report, told, connections, moved_to)
 }
 
@@ -900,11 +921,12 @@ fn remote_holding(
     told: Option<&'static [u8]>,
     connections: usize,
     moved_to: Option<String>,
-) -> (String, std::thread::JoinHandle<()>) {
+) -> (String, Served) {
     use std::io::{Read, Write};
     let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
-    let url = format!("git://{}/repo", listener.local_addr().unwrap());
-    let served = std::thread::spawn(move || {
+    let address = listener.local_addr().unwrap();
+    let url = format!("git://{address}/repo");
+    let thread = std::thread::spawn(move || {
         let mut holds: Option<String> = initially;
         for _ in 0..connections {
             let (mut stream, _) = listener.accept().unwrap();
@@ -962,7 +984,7 @@ fn remote_holding(
             let _ = stream.read_to_end(&mut Vec::new());
         }
     });
-    (url, served)
+    (url, Served { address, thread })
 }
 
 /// A repository with one commit on `main`, which has no upstream, and the remote `origin` at `url`.
@@ -977,13 +999,13 @@ fn pushing_to(dir: &Path, url: &str) {
 }
 
 /// Pushes `main` of `dir`, served by `served`, and what the writer answered, with no panic.
-fn push_main(dir: &Path, served: std::thread::JoinHandle<()>) -> anyhow::Result<Option<String>> {
+fn push_main(dir: &Path, served: Served) -> anyhow::Result<Option<String>> {
     let push = Write::Push {
         branch: "main".into(),
         tip: git(dir, &["rev-parse", "main"]),
     };
     let pushed = panics_in(|| GitWriter.write(dir, &push)).expect("no panic");
-    served.join().unwrap();
+    served.join();
     assert!(
         !git(dir, &["for-each-ref"]).contains("refs/ocelli/"),
         "the scratch reference is gone"
