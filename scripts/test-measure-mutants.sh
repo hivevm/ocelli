@@ -41,9 +41,9 @@ measure() {
   summed="$(cat "$work/summary")"
   check "$name exits $want" test "$rc" -eq "$want"
 }
-# shellcheck disable=SC2317 # run through check
+# shellcheck disable=SC2317,SC2329 # run by check
 has() { [[ "$1" == *"$2"* ]]; }
-# shellcheck disable=SC2317
+# shellcheck disable=SC2317,SC2329 # run by check
 lacks() { ! has "$@"; }
 
 measure 0 "every mutant caught"
