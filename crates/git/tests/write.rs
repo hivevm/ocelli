@@ -821,6 +821,48 @@ fn a_stash_no_longer_at_its_place_is_neither_applied_nor_dropped() {
     );
 }
 
+#[test]
+// Verifies: GIT-writes-what-git-writes, G-16
+fn a_stash_shown_is_refused_where_none_is_left_and_told_apart_from_one_that_cannot_be_read() {
+    let scratch = with_file("no-stash-left");
+    std::fs::write(scratch.0.join("f"), "changed\n").unwrap();
+    git(&scratch.0, &["stash", "push", "--quiet"]);
+    let seen = stash_at(&scratch.0, 0);
+    git(&scratch.0, &["stash", "drop", "--quiet"]);
+    let writes = [
+        apply(0, &seen, false),
+        Write::DropStash {
+            index: 0,
+            commit: seen.clone(),
+        },
+    ];
+    for write in &writes {
+        refused(&scratch.0, write, "no longer the stash shown");
+    }
+
+    // A reference that cannot be read is no absence: the refusal says what is wrong with it.
+    write_file(&scratch.0, ".git/refs/stash", "no commit\n");
+    for write in &writes {
+        refused(&scratch.0, write, "corrupted");
+    }
+}
+
+#[test]
+// Verifies: GIT-writes-what-git-writes
+fn a_name_that_holds_the_replacement_character_itself_is_staged_as_any_other() {
+    let scratch = with_file("replacement-character");
+    let name = "caf\u{fffd}.txt";
+    write_file(&scratch.0, name, "one\n");
+    GitWriter
+        .write(&scratch.0, &stage_in(&scratch.0, name))
+        .unwrap();
+    assert_eq!(
+        git(&scratch.0, &["show", &format!(":{name}")]),
+        "one",
+        "{name}"
+    );
+}
+
 /// Stashes everything with the untracked files, then sets the working directory up with `then`,
 /// and expects applying and popping the stash to be [`refused`] with `why`.
 fn a_stash_refused_over(name: &str, set_up: impl Fn(&Path), then: impl Fn(&Path), why: &str) {

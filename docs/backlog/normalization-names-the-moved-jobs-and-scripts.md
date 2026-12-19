@@ -13,6 +13,8 @@ correct their text, so this entry keeps the list until one runs:
   is the `build` job of `platforms.yml`.
 - DEV-container-from-dockerfile, *Out of scope* and *Enforcement*: the `build` job of `checks.yml`.
   It is the `build` job of `platforms.yml`, and the `checks` job on Linux.
+- GIT-remotes-through-libgit2-transports, *Enforcement*: it names no test against a real SSH server.
+  `crates/git/tests/revoked_host_key.rs` is one, for a revoked host key.
 - ARCH-rust-core-typescript-web, superseded by ARCH-one-check-job-rust-typescript. The normalization
   deletes it and moves its choice into the successor's *Alternatives considered*.
 

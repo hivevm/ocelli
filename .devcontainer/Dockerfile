@@ -6,7 +6,8 @@ FROM mcr.microsoft.com/devcontainers/base:debian
 # Includes the Tauri 2 Linux build dependencies (webkit2gtk 4.1).
 # Building bundles (deb/AppImage) works in-container; running the GUI via
 # `bun tauri dev` needs host display forwarding. ShellCheck lets the pre-push hook run the shell
-# lint CI runs; without it the lint skips itself locally.
+# lint CI runs; without it the lint skips itself locally. A test of the git adapter starts sshd for
+# one connection of its own; the container runs no SSH service.
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libwebkit2gtk-4.1-dev \
     libgtk-3-dev \
@@ -19,6 +20,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     xdg-utils \
     pkg-config \
     file \
+    openssh-server \
     shellcheck \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*

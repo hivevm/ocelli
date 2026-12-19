@@ -1068,6 +1068,9 @@ fn a_push_no_fetch_refspec_maps_is_confirmed_by_reading_the_remote_again() {
         &scratch.0,
         &["config", "--unset-all", "remote.origin.fetch"],
     );
+    // What a read-back that ended mid-way left behind in 1970 goes with this one's own.
+    let stale = "refs/ocelli/pushed-1-0-0-00000000000000aa";
+    git(&scratch.0, &["update-ref", stale, "main"]);
     push_main(&scratch.0, served).unwrap();
     assert_eq!(git(&scratch.0, &["config", "branch.main.remote"]), "origin");
     assert_eq!(
@@ -1726,4 +1729,35 @@ fn a_link_whose_target_is_not_utf8_is_hashed_as_git_hashes_it() {
     };
     let refused = GitWriter.write(&dir, &stage).unwrap_err().to_string();
     assert!(refused.contains("no change to stage"), "{refused}");
+}
+
+#[test]
+// Verifies: GIT-writes-what-git-writes
+fn the_lossy_reading_of_a_name_is_refused_untracked_and_committed_alike() {
+    let scratch = Scratch::new("lossy-either");
+    let dir = scratch.0.join("repo");
+    std::fs::create_dir_all(&dir).unwrap();
+    pushing_to(&dir, "git://127.0.0.1:9/repo");
+    let stage = Write::StageFile {
+        path: String::from_utf8_lossy(NOT_UTF8).into_owned(),
+        shown: None,
+    };
+    // Where no file can have the name, neither half can be set up.
+    let Some(odd) = not_utf8_in(&dir).filter(|_| takes_a_name_not_utf8(&scratch.0)) else {
+        return;
+    };
+    let refuses = || {
+        let before = staged(&dir);
+        let refused = GitWriter.write(&dir, &stage).unwrap_err().to_string();
+        assert!(refused.contains("cannot be shown exactly"), "{refused}");
+        assert_eq!(staged(&dir), before);
+        assert_eq!(std::fs::read_to_string(&odd).unwrap(), "odd\n");
+    };
+    // Untracked, only the status holds the name; committed and unchanged, only the index does.
+    std::fs::write(&odd, "odd\n").unwrap();
+    refuses();
+    git(&dir, &["add", "--all"]);
+    git(&dir, &["commit", "--quiet", "-m", "odd"]);
+    assert_eq!(git(&dir, &["status", "--porcelain"]), "");
+    refuses();
 }

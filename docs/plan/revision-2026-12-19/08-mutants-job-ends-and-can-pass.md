@@ -21,7 +21,7 @@ Three causes lie in the job itself:
 
 Exclude the Windows code with its reason, and split the rest over parallel jobs with the `--shard`
 option of cargo-mutants. Find out why the three run so long, and let the script list such changes
-beside the missed ones. Ticket 07 writes the tests for what is left.
+beside the missed ones. The tests for what is left landed with ticket 07.
 
 ## Acceptance criteria
 

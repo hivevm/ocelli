@@ -30,12 +30,13 @@ Authority runs **specification → accepted ADRs → task**
    need bash 4.4 or later and coreutils, already in the Dev Container, and the hooks need `nuc`
    ([Git hooks](#git-hooks)). Only the shell lint
    additionally needs [ShellCheck](https://www.shellcheck.net), which the Dev Container installs;
-   elsewhere it skips itself where that is missing, and CI runs it always. On macOS, whose bash
-   is 3.2, install a current one, such as Homebrew's. On Windows they run under Git Bash in a
-   clone made with `git clone -c core.symlinks=true`, so that `.claude/skills/` holds links and
-   not copies; links need the Developer Mode of Windows. `ln -s` makes a link there under
-   `MSYS=winsymlinks:nativestrict`; without such a setting it copies, and the documentation check
-   refuses the copy.
+   elsewhere it skips itself where that is missing, and CI runs it always. On Linux a test of the
+   git adapter starts OpenSSH's `sshd`, which the Dev Container installs too, and fails without it.
+   On macOS, whose bash is 3.2, install a current one, such as Homebrew's. On Windows they run
+   under Git Bash in a clone made with `git clone -c core.symlinks=true`, so that
+   `.claude/skills/` holds links and not copies; links need the Developer Mode of Windows. `ln -s`
+   makes a link there under `MSYS=winsymlinks:nativestrict`; without such a setting it copies, and
+   the documentation check refuses the copy.
 3. **Open a pull request** against `main` and fill in the PR template.
 
 ## Project Layout
@@ -253,8 +254,9 @@ A hook needs `nuc` on the `PATH`, no older than the `minimum` of [`nuc.toml`](nu
 `rules` turn on every `hook/` rule; a project removes none of them. The Dev Container installs
 `nuc` by its Feature, and CI by the installer and checksums of its release under
 [`.github/nuc/`](.github/nuc/), since the project pins actions by commit SHA, as the ADR's latitude
-says. Both name one release; Dependabot moves the Feature alone, so its pull request takes the
-release's `VERSION` and `SHA256SUMS` along. Outside
+says. [`scripts/host/github/check-nuc-release.sh`](scripts/host/github/check-nuc-release.sh) fails
+where the two name different releases, or the hooks a newer one. Dependabot moves the Feature alone,
+so its pull request is red until it carries the release's `VERSION` and `SHA256SUMS` too. Outside
 the Dev Container, install it from the [releases](https://github.com/hivevm/nuc-tools/releases)
 before the first commit. Without it, or with one too old, every hook refuses in a key, such as
 `[shim/pre-commit:missing]` or `[config/toml:old]`, and falls back to nothing. A newer release

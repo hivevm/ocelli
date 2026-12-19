@@ -1221,6 +1221,39 @@ mod tests {
     }
 
     #[test]
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "a test removes a repository of its own"
+    )]
+    // Verifies: GIT-remotes-through-libgit2-transports
+    fn a_scratch_reference_goes_once_it_is_older_than_an_hour_and_no_other_reference_does() {
+        let dir = std::env::temp_dir().join(format!("ocelli-stale-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let repo = git2::Repository::init(&dir).unwrap();
+        let blob = repo.blob(b"x").unwrap();
+        let now = 1_000_000;
+        let an_hour_old = "refs/ocelli/pushed-7-996400-0-00000000000000aa";
+        let older = "refs/ocelli/pushed-7-996399-0-00000000000000aa";
+        let of_no_time = "refs/ocelli/pushed-7-x-0-00000000000000aa";
+        let of_the_developer = "refs/tags/pushed-7-996399-0-00000000000000aa";
+        for name in [an_hour_old, older, of_no_time, of_the_developer] {
+            repo.reference(name, blob, false, "").unwrap();
+        }
+        super::remove_stale_scratch(&repo, now);
+        let left: Vec<String> = repo
+            .references()
+            .unwrap()
+            .flatten()
+            .map(|r| String::from_utf8_lossy(r.name_bytes()).into_owned())
+            .collect();
+        std::fs::remove_dir_all(&dir).unwrap();
+        assert!(!left.iter().any(|name| name == older), "{left:?}");
+        for kept in [an_hour_old, of_no_time, of_the_developer] {
+            assert!(left.iter().any(|name| name == kept), "{kept}: {left:?}");
+        }
+    }
+
+    #[test]
     // Verifies: GIT-remotes-through-libgit2-transports
     fn what_a_remote_says_loses_escapes_and_every_invisible_character() {
         use super::cleaned;
