@@ -23,8 +23,9 @@ name: Checks
 # the pins current (SEC-actions-pinned-to-sha). So nuc comes by the installer of its release, with
 # the checksums committed under .github/nuc/, and not by the Action of hivevm/nuc-tools: a pin of
 # that Action moves to a source commit, which installs nothing (NUC-hooks-run-nuc, Latitude).
-# Dependabot does not move .github/nuc/: whoever merges its pull request for the nuc Feature of the
-# Dev Container copies that release's VERSION and SHA256SUMS there in the same pull request.
+# Dependabot does not move .github/nuc/: its pull request for the nuc Feature of the Dev Container
+# fails scripts/host/github/check-nuc-release.sh until it carries that release's VERSION and
+# SHA256SUMS too.
 #
 # On a pull request the runner gets its range with --ci: the branch it goes into, its base, and
 # its head. The tests-kept, binding ADRs, plain rules, and review binding sensors read it, and the

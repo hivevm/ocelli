@@ -253,8 +253,9 @@ A hook needs `nuc` on the `PATH`, no older than the `minimum` of [`nuc.toml`](nu
 `rules` turn on every `hook/` rule; a project removes none of them. The Dev Container installs
 `nuc` by its Feature, and CI by the installer and checksums of its release under
 [`.github/nuc/`](.github/nuc/), since the project pins actions by commit SHA, as the ADR's latitude
-says. Both name one release; Dependabot moves the Feature alone, so its pull request takes the
-release's `VERSION` and `SHA256SUMS` along. Outside
+says. [`scripts/host/github/check-nuc-release.sh`](scripts/host/github/check-nuc-release.sh) fails
+where the two name different releases, or the hooks a newer one. Dependabot moves the Feature alone,
+so its pull request is red until it carries the release's `VERSION` and `SHA256SUMS` too. Outside
 the Dev Container, install it from the [releases](https://github.com/hivevm/nuc-tools/releases)
 before the first commit. Without it, or with one too old, every hook refuses in a key, such as
 `[shim/pre-commit:missing]` or `[config/toml:old]`, and falls back to nothing. A newer release
