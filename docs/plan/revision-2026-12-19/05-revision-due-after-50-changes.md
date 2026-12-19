@@ -9,8 +9,7 @@ due by changes that are no work on the product.
 
 Evidence: of the 27 changes this revision counted, one changed the behaviour of the product,
 4eb197f. The rest are take-ups of template releases, moved identifiers, lockfiles, and the checks.
-The guards of ticket 07 were
-found by the weekly measurement, not by the count.
+The guards of ticket 07 were found by the weekly measurement, not by the count.
 
 Raise the number to 50. The revision that closes a feature spec is not touched by it, and that is
 the one that follows work on the product.

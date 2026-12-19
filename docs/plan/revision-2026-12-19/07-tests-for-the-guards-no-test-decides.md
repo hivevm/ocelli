@@ -10,8 +10,8 @@ stand in code under `cfg(windows)`, which ticket 08 takes out. These 11 are guar
 
 - `Transfer::check_host_key` of `remote.rs`: its whole body can go. It refuses an SSH host key that
   `known_hosts` lists as revoked. A test decides the lookup, and none that a transfer asks for it.
-- `remote_within_root` of `confine.rs`, the last condition: a remote on this machine outside the
-  server root, or an address with a `%` in it.
+- `remote_within_root` of `confine.rs`, the last condition: an absolute path below the server
+  root with a `%` in it, which libgit2 would decode. One outside the root is refused all the same.
 - `stashes` of `guard.rs`, the match on a missing `refs/stash`: three changes.
 - `named_exactly` of `guard.rs`, which refuses a path shown lossily: two changes.
 - `remove_stale_scratch` of `remote.rs`, which deletes old scratch references: four changes.
@@ -24,8 +24,8 @@ decide a change, exclude it in `scripts/measure-mutants.sh` with its reason, as 
 
 - [ ] Given a revoked SSH host key in `known_hosts`, when a transfer reaches its host, then it is
       refused as revoked, and the test fails with the body of `check_host_key` taken out.
-- [ ] Given a confined adapter, when a remote's path lies outside the root, is relative, or holds a
-      `%`, then each is refused by a case of its own.
+- [ ] Given a confined adapter, when a remote's absolute path lies below the root and holds a `%`,
+      then it is refused.
 - [ ] Given the five functions above, when `scripts/measure-mutants.sh` changes them, then every
       change is caught, or excluded there with a reason.
 - [ ] `scripts/check-all.sh` passes.
