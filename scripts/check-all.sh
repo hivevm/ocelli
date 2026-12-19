@@ -218,10 +218,21 @@ trap stop EXIT
 # on macOS too; it holds the process id of its run. A lock whose run has ended, killed before it
 # removed it, is taken over. A run started beneath the run that holds it, such as a copy a
 # self-test starts, inherits CHECK_ALL_LOCK_HOLDER and takes no lock.
+# take_lock — make the lock and write the process id into it. A run stopped between the two would
+# leave a lock that names no run, which no later run takes over, so a subshell that a signal to
+# stop does not end does both.
+take_lock() {
+  (
+    trap '' HUP INT TERM
+    mkdir "$lock" 2>/dev/null || exit 1
+    echo "$$" > "$lock/pid"
+    exit 0
+  )
+}
 lock="${CHECK_ALL_LOCK:-/tmp/check-all-$(id -u).lock}"
 lock_said=0
 if [[ -z "${CHECK_ALL_LOCK_HOLDER:-}" ]]; then
-  until mkdir "$lock" 2>/dev/null; do
+  until take_lock; do
     holder="$(cat "$lock/pid" 2>/dev/null)"
     if [[ "$holder" =~ ^[0-9]+$ ]] && ! kill -0 "$holder" 2>/dev/null; then
       echo "check-all: takes over the lock $lock of run $holder, which has ended" >&2
@@ -235,7 +246,6 @@ if [[ -z "${CHECK_ALL_LOCK_HOLDER:-}" ]]; then
     sleep 1
   done
   lock_held=1
-  echo "$$" > "$lock/pid"
   export CHECK_ALL_LOCK_HOLDER="$$"
 fi
 

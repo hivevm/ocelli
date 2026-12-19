@@ -627,6 +627,26 @@ mkdir "$work/lock-stale" && echo "$ended" > "$work/lock-stale/pid"
 out="$(locked "$work/lock-stale" "$d")"; rc=$?
 check "a run takes over a lock whose run has ended, says so, and passes" \
   test "$rc" -eq 0 -a -n "$(grep -F "takes over the lock $work/lock-stale of run $ended" <<< "$out")"
+# A run stopped between making its lock and writing its process id leaves no lock that names no run.
+# A copy of the runner sleeps a second there and the TERM to its process group comes meanwhile. The
+# lock may outlive the run, with its id, and that is written once the second is over.
+cp -R "$d" "$work/lock-stopped-tree"
+# shellcheck disable=SC2016 # the runner's variables, not this script's
+sed 's|^    echo "$$" > "$lock/pid"$|    sleep 1\n&|' "$RUNNER" > "$work/lock-stopped-tree/scripts/check-all.sh"
+# shellcheck disable=SC2016 # as above
+check "a copy of the runner waits between making its lock and writing its id" \
+  test "$(grep -A1 '^    sleep 1$' "$work/lock-stopped-tree/scripts/check-all.sh" | grep -c 'echo "$$" > "$lock/pid"')" -eq 1
+set -m
+locked "$work/lock-stopped" "$work/lock-stopped-tree" > /dev/null &
+stopped_run=$!
+set +m
+for _ in $(seq 300); do [[ -e "$work/lock-stopped" ]] && break; sleep 0.05; done
+check "a run to be stopped had made its lock" test -e "$work/lock-stopped"
+kill -TERM -- "-$stopped_run"
+wait "$stopped_run" 2>/dev/null
+for _ in $(seq 100); do [[ ! -e "$work/lock-stopped" || -s "$work/lock-stopped/pid" ]] && break; sleep 0.1; done
+check "a run stopped as it makes its lock leaves none without its id" \
+  test ! -e "$work/lock-stopped" -o -s "$work/lock-stopped/pid"
 # The run beneath says by its output that it did not wait, never by the clock, which a loaded
 # runner stretches. Its holder lives a few seconds: a run that waited wrongly would say so and then
 # take the lock over, rather than wait for the self-test itself.
