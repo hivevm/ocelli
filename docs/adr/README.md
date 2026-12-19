@@ -72,8 +72,7 @@ is the table a session reads.
 
 | ADR | Title | Applies to | Status |
 |-----|-------|------------|--------|
-| [ARCH-rust-core-typescript-web](ARCH-rust-core-typescript-web.md) | Rust for the core, the terminal application, and the servers, TypeScript on Bun for the one web interface | the workspace manifests, `rust-toolchain.toml`, `package.json` and `bun.lock`, `scripts/check-build.sh`, the build job of `.github/workflows/checks.yml`, and the Build, Test & Run section of `README.md` | 🟢 |
-| [ARCH-one-check-job-rust-typescript](ARCH-one-check-job-rust-typescript.md) | Rust for the core, the terminal application, and the servers, TypeScript on Bun for the one web interface, built on Linux in the one check job and on macOS and Windows beside it | the workspace manifests, `rust-toolchain.toml`, `package.json` and `bun.lock`, `scripts/check-build.sh`, the job of `.github/workflows/checks.yml`, `.github/workflows/platforms.yml`, and the Build, Test & Run section of `README.md` | 🟡 |
+| [ARCH-one-check-job-rust-typescript](ARCH-one-check-job-rust-typescript.md) | Rust for the core, the terminal application, and the servers, TypeScript on Bun for the one web interface, built on Linux in the one check job and on macOS and Windows beside it | the workspace manifests, `rust-toolchain.toml`, `package.json` and `bun.lock`, `scripts/check-build.sh`, the job of `.github/workflows/checks.yml`, `.github/workflows/platforms.yml`, and the Build, Test & Run section of `README.md` | 🟢 |
 | [ARCH-ports-and-adapters](ARCH-ports-and-adapters.md) | The code is structured as ports and adapters, with a core crate that depends on no technology | every crate of the Cargo workspace and the dependencies between them | 🟢 |
 | [ARCH-tauri-desktop-host](ARCH-tauri-desktop-host.md) | Tauri hosts the desktop application | `src-tauri/` (package `ocelli`), its `tauri.conf.json`, and the commands and events between it and `src-web/` | 🟢 |
 | [ARCH-svelte-web-interface](ARCH-svelte-web-interface.md) | The web interface is built with Svelte 5, and the commit graph stays imperative canvas drawing | the component framework and the build of `src-web/` | 🟢 |
@@ -112,4 +111,6 @@ The record of what was decided against or replaced: read one when a change touch
 governed, to learn why the current decision stands. A row moves here in the change that
 flips its status.
 
-None yet.
+| ADR | Title | Applies to | Status |
+|-----|-------|------------|--------|
+| [ARCH-rust-core-typescript-web](ARCH-rust-core-typescript-web.md) | Rust for the core, the terminal application, and the servers, TypeScript on Bun for the one web interface | the workspace manifests, `rust-toolchain.toml`, `package.json` and `bun.lock`, `scripts/check-build.sh`, the build job of `.github/workflows/checks.yml`, and the Build, Test & Run section of `README.md` | ⚪ |

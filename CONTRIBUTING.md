@@ -54,11 +54,11 @@ docs/ARCHITECTURE.md  # the system as it currently stands
 docs/adr/             # Architecture Decision Records (+ template): the template's NUC- base,
                       # held by its blob list NUC.blobs, and the project's own
 docs/plan/            # open work: feature specs and their tickets, deleted as they land
-Cargo.toml            # the Cargo workspace of the crates and the desktop host (ARCH-rust-core-typescript-web)
+Cargo.toml            # the Cargo workspace of the crates and the desktop host (ARCH-one-check-job-rust-typescript)
 Cargo.lock            # the locked Rust dependencies
-rust-toolchain.toml   # the pinned Rust toolchain and its components (ARCH-rust-core-typescript-web)
+rust-toolchain.toml   # the pinned Rust toolchain and its components (ARCH-one-check-job-rust-typescript)
 .cargo/               # Cargo's build configuration: linkers and the development profile
-package.json          # the web interface's dependencies and scripts, run by Bun (ARCH-rust-core-typescript-web)
+package.json          # the web interface's dependencies and scripts, run by Bun (ARCH-one-check-job-rust-typescript)
 bun.lock              # the locked JavaScript dependencies
 crates/commands/      # the commands both hosts of the web interface answer (API-websocket-per-tab)
 crates/core/          # the core: commit graph, layout, and the repository port (ARCH-ports-and-adapters)

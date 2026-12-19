@@ -1,4 +1,4 @@
-//! Verifies: ARCH-rust-core-typescript-web, GRAPH-layout-pure-functions-by-chunk, GRAPH-edges-take-own-tracks, G-2, G-4, G-5, G-8
+//! Verifies: ARCH-one-check-job-rust-typescript, GRAPH-layout-pure-functions-by-chunk, GRAPH-edges-take-own-tracks, G-2, G-4, G-5, G-8
 //!
 //! The layout matches the reference implementation: for 500 generated histories, with merges, octopus
 //! merges, several roots, equal commit times, parents outside the loaded set, and stash and
