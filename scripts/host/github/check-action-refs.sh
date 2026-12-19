@@ -4,8 +4,8 @@
 #
 # Verifies: SEC-actions-pinned-to-sha — the action references sensor, run as the check of that
 # decision, fails on any other form of a reference. The check runner finds this script by its
-# name (NUC-host-is-an-adapter §3); the sensor's own self-test, test-sensor-action-refs.sh beside
-# it, holds what '--require sha' fails on.
+# name (NUC-host-is-an-adapter §3). Its self-test, test-check-action-refs.sh, holds that it requires
+# the SHA; the sensor's own, test-sensor-action-refs.sh, holds what '--require sha' fails on.
 #
 # Usage:
 #     scripts/host/github/check-action-refs.sh [--root <dir>]
