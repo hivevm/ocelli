@@ -489,10 +489,19 @@ stopped "a runner stopped by TERM" "$(repo stopped)"
 # A TERM that reaches a job after it started its check and before it holds the check's id is not
 # lost. A copy of the runner sleeps a second at that point of each job, so the TERM lands there.
 d="$(repo stopped-early)"
-sed 's|^    bash "\$ROOT/\$script" "\$@" > "\$out/\$i" 2>&1 &$|&\n    sleep 1|' "$RUNNER" > "$d/scripts/check-all.sh"
+sed 's|^    { trap - TERM; .* > "\$out/\$i" 2>&1 &$|&\n    sleep 1|' "$RUNNER" > "$d/scripts/check-all.sh"
 check "a copy of the runner waits between starting a check and taking its id" \
   test "$(grep -c '^    sleep 1$' "$d/scripts/check-all.sh")" -eq "$(($(grep -c '^    sleep 1$' "$RUNNER") + 1))"
 stopped "a runner stopped by TERM before a job holds its check's id" "$d"
+
+# A TERM that would reach a check's process while it still has the job's trap is not lost. In a copy
+# of the runner that process takes a TERM without ending for three seconds, in every check but the
+# first, whose start is what the TERM waits for.
+d="$(repo stopped-trapped)"
+sed 's|^    { trap - TERM; |    { trap : TERM; ((i == 0)) \|\| sleep 3; trap - TERM; |' "$RUNNER" > "$d/scripts/check-all.sh"
+check "a copy of the runner lets a check's process take a TERM at first" \
+  grep -q '^    { trap : TERM; ((i == 0)) || sleep 3; trap - TERM; ' "$d/scripts/check-all.sh"
+stopped "a runner stopped by TERM before a check's process has dropped the trap" "$d"
 
 # A runner stopped while checks still run keeps the blocks it showed and shows nothing more: the
 # first check ends at once, every other sleeps, and the TERM comes once its block stands.

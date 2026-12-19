@@ -232,7 +232,9 @@ fi
 # subshell passes a TERM on to the check and waits for it, so stop() returns once each has ended.
 # Its trap stands before the check starts. A TERM that comes before the subshell holds the
 # check's process id, between the fork and '$!' included, is noted, and the subshell stops the
-# check as soon as it holds the id: an exit there would leave the check running, orphaned. A check
+# check as soon as it holds the id: an exit there would leave the check running, orphaned. A TERM
+# that reaches the check's process before it has dropped the subshell's trap is lost, so the process
+# leaves the file <i>.up once it has, and the subshell sends the TERM only then, and once. A check
 # that has ended leaves the file <i>.done last, and each time the runner waits for a free job it
 # shows what has ended (flush).
 run() {
@@ -250,10 +252,16 @@ run() {
   while ((running >= max_jobs)); do wait -n; running=$((running - 1)); flush; done
   {
     check="" stopped=0 start=$SECONDS
-    trap 'stopped=1; [[ -z "$check" ]] || { kill "$check" 2>/dev/null; wait "$check"; exit 143; }' TERM
-    bash "$ROOT/$script" "$@" > "$out/$i" 2>&1 &
+    end_check() {
+      until [[ -e "$out/$i.up" ]]; do sleep 0.05; done
+      kill "$check" 2>/dev/null
+      wait "$check"
+      exit 143
+    }
+    trap 'stopped=1; [[ -z "$check" ]] || end_check' TERM
+    { trap - TERM; : > "$out/$i.up"; exec bash "$ROOT/$script" "$@"; } > "$out/$i" 2>&1 &
     check=$!
-    if ((stopped)); then kill "$check" 2>/dev/null; wait "$check"; exit 143; fi
+    if ((stopped)); then end_check; fi
     wait "$check"
     echo $? > "$out/$i.rc"
     echo $((SECONDS - start)) > "$out/$i.s"
