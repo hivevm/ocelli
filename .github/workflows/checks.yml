@@ -89,13 +89,13 @@ jobs:
           sh .github/nuc/install-nuc.sh .github/nuc/SHA256SUMS .github/nuc/VERSION "$RUNNER_TEMP/nuc-bin"
           echo "$RUNNER_TEMP/nuc-bin" >> "$GITHUB_PATH"
       # The desktop host links against WebKitGTK on Linux; the workspace does not compile
-      # without these libraries (ARCH-tauri-desktop-host).
-      - name: Install the desktop host's Linux libraries
+      # without these libraries (ARCH-tauri-desktop-host). A test of the git adapter starts sshd.
+      - name: Install the desktop host's Linux libraries and an SSH server
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev \
-            librsvg2-dev libssl-dev libxdo-dev pkg-config
+            librsvg2-dev libssl-dev libxdo-dev pkg-config openssh-server
       # rust-toolchain.toml pins the version and the components; rustup materialises it.
       - name: Set up the pinned Rust toolchain
         run: rustup show active-toolchain
