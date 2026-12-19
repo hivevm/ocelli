@@ -16,60 +16,26 @@ base. This section carries only the mechanics of the record;
 verifies.
 
 - **File.** Copy [`template.md`](template.md) to `<CAT>-<slug>.md` and head it
-  `# <CAT>-<slug>: <title>`, the category from the [list](#categories). The author picks the
-  identifier when creating the file, and it never changes or returns
-  ([NUC-adrs-are-named-by-category §1](NUC-adrs-are-named-by-category.md)).
+  `# <CAT>-<slug>: <title>`, the category from the [list](#categories). The identifier follows
+  [NUC-adrs-are-named-by-category §1](NUC-adrs-are-named-by-category.md).
 - **Wording.** The *Decision* and the *Enforcement* follow the writing rule of
   [`AGENTS.md` §4](../../AGENTS.md#4-working-style).
-- **Index.** The tables below list the project's ADRs, grouped by category, and no `NUC-` ADR
-  ([NUC-adrs-are-named-by-category §5](NUC-adrs-are-named-by-category.md)). They change in the same
-  commit as the ADR they describe, for additions, supersessions, and status flips alike. The status
-  is shown via the legend's bullet and the ADR's `Applies to` header is mirrored verbatim in its own
-  column. The index routes a reader from a change to the decisions that bind it, so a row says what
-  its ADR governs without the file being opened. Two tables keep what a session reads apart from
-  what it looks up: an accepted or proposed ADR sits under **Binding**, a superseded or rejected one
-  under **Superseded and rejected**, and a status flip moves the row.
-- **Identifiers are permanent once on `main`.** A normalization keeps them, and only a merged or
-  split ADR takes a new one
-  ([NUC-decisions-are-proposed-then-accepted §8](NUC-decisions-are-proposed-then-accepted.md)).
-  Between two normalizations, never rename, delete, or merge an ADR there: other ADRs, commits
-  (`Implements <CAT>-<slug>`), and code cite it. A superseded ADR keeps its file and its body. The
-  superseding ADR's `Supersedes` field names it from the proposal on; its `Status` line flips to
-  `⚪ superseded by <CAT>-<slug>` in the change where a human accepts the successor
-  ([NUC-adrs-are-named-by-category §4](NUC-adrs-are-named-by-category.md)), its index row moving
-  with it.
-- **Between normalizations, sprawl is curbed by supersession, never by editing.** One ADR may
-  supersede several whose decisions have grown into one. Its `Supersedes` field names each, and
-  each flips its status when the superseding ADR is accepted, so the set an agent reads shrinks
-  while every identifier and every body stays.
-- **A normalization restates the record**
-  ([NUC-decisions-are-proposed-then-accepted §8](NUC-decisions-are-proposed-then-accepted.md)).
-  - **Start.** The tree has no proposed ADR, no feature spec or ticket under `docs/plan/`, and
-    green checks.
-  - **Steps.** Three, in this order on one branch, each handed to the human and confirmed
-    before the next begins: the restated specification, whose `G-n` and `Q-n` run from 1; the
-    supersessions it calls for; and the restated record. The record begins once the human has
-    decided each supersession. One pull request lands them, merged by a human.
-  - **Identifiers.** An ADR restated alone keeps its identifier; a merged or split one takes a
-    new one. The `NUC-` files stay as the release brought them.
-  - **Clauses.** Every clause of an old ADR lives on in one new ADR. The hand-off of the
-    record lists each clause with the new ADR that carries it.
-  - **Header.** A new ADR keeps the status of the ADRs it restates. Its `Deciders` name all of
-    theirs, its `Date` is the latest of theirs, and it has no `Supersedes` field. In an
-    adoption, an ADR the project had accepted stays accepted. A decision found outside any
-    record enters as proposed.
-  - **Dead ADRs.** Superseded and rejected ADRs are deleted. What one of them chose, and why it
-    did not stand, becomes an entry under *Alternatives considered* in the new ADR that governs
-    its topic.
-  - **References.** Each step moves its references with a map, old to new, applied by the map
-    script of the `normalize` skill. The map stands in the hand-off and the
-    commit body, and in no document. A commit older than the normalization cites the identifiers
-    it had then. Each commit of a normalization or of the migration that changes an accepted ADR
-    carries the trailer `Normalization: <date>`, kept through any later rewrite of the branch: it
-    is the one mark by which `scripts/check-adr-text.sh` lets a commit rewrite an accepted ADR.
-- **Cite only what exists.** Every citation, `<CAT>-<slug>` or a clause `<CAT>-<slug> §n`, names a
-  file already in this directory. An anticipated follow-up is described by topic ("a follow-up ADR
-  on session storage"). What counts as a citation, and its form in Markdown, is
+- **Index.** The tables below follow
+  [NUC-adrs-are-named-by-category §5](NUC-adrs-are-named-by-category.md). A row lets a reader
+  route a change to the decisions that bind it without opening the file.
+- **Supersession.** The successor's `Supersedes` field and the old ADR's status line
+  `⚪ superseded by <CAT>-<slug>` name each other, as
+  [NUC-adrs-are-named-by-category §4](NUC-adrs-are-named-by-category.md) says. One ADR that
+  supersedes several shrinks the set an agent reads, while the old files stay until a
+  normalization
+  ([NUC-decisions-are-proposed-then-accepted §6](NUC-decisions-are-proposed-then-accepted.md)).
+- **Normalization.** The rules are
+  [NUC-decisions-are-proposed-then-accepted §8](NUC-decisions-are-proposed-then-accepted.md), and
+  the order of work is the `normalize` skill. Its map script moves the references.
+  Each commit of a normalization that changes an accepted ADR carries the trailer
+  `Normalization: <date>`, kept through any later rewrite of the branch: it is the one mark by
+  which `scripts/check-adr-text.sh` lets a commit rewrite an accepted ADR.
+- **Citations.** What counts as a citation, and its form in Markdown, is
   [NUC-adrs-are-named-by-category §6](NUC-adrs-are-named-by-category.md).
 
 ## Index
@@ -107,6 +73,7 @@ is the table a session reads.
 | ADR | Title | Applies to | Status |
 |-----|-------|------------|--------|
 | [ARCH-rust-core-typescript-web](ARCH-rust-core-typescript-web.md) | Rust for the core, the terminal application, and the servers, TypeScript on Bun for the one web interface | the workspace manifests, `rust-toolchain.toml`, `package.json` and `bun.lock`, `scripts/check-build.sh`, the build job of `.github/workflows/checks.yml`, and the Build, Test & Run section of `README.md` | 🟢 |
+| [ARCH-one-check-job-rust-typescript](ARCH-one-check-job-rust-typescript.md) | Rust for the core, the terminal application, and the servers, TypeScript on Bun for the one web interface, built on Linux in the one check job and on macOS and Windows beside it | the workspace manifests, `rust-toolchain.toml`, `package.json` and `bun.lock`, `scripts/check-build.sh`, the job of `.github/workflows/checks.yml`, `.github/workflows/platforms.yml`, and the Build, Test & Run section of `README.md` | 🟡 |
 | [ARCH-ports-and-adapters](ARCH-ports-and-adapters.md) | The code is structured as ports and adapters, with a core crate that depends on no technology | every crate of the Cargo workspace and the dependencies between them | 🟢 |
 | [ARCH-tauri-desktop-host](ARCH-tauri-desktop-host.md) | Tauri hosts the desktop application | `src-tauri/` (package `ocelli`), its `tauri.conf.json`, and the commands and events between it and `src-web/` | 🟢 |
 | [ARCH-svelte-web-interface](ARCH-svelte-web-interface.md) | The web interface is built with Svelte 5, and the commit graph stays imperative canvas drawing | the component framework and the build of `src-web/` | 🟢 |
