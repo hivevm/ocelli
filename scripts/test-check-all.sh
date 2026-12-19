@@ -628,23 +628,36 @@ out="$(locked "$work/lock-stale" "$d")"; rc=$?
 check "a run takes over a lock whose run has ended, says so, and passes" \
   test "$rc" -eq 0 -a -n "$(grep -F "takes over the lock $work/lock-stale of run $ended" <<< "$out")"
 # A run stopped between making its lock and writing its process id ends, and leaves no lock that
-# names no run. A copy of the runner sleeps a second there and the signal to its process group comes
-# meanwhile. The lock may outlive the run, with its id, and that is written once the second is over.
+# names no run. A copy of the runner waits there until the signal to its process group is sent. The
+# lock may outlive the run, with its id, which is written after that.
+# The runner starts this self-test with INT ignored, as a shell does for each job it puts in the
+# background, and no bash beneath can undo that. The env of GNU coreutils can; where env cannot, as
+# on macOS, the case leaves INT out and says so.
 cp -R "$d" "$work/lock-stopped-tree"
 # shellcheck disable=SC2016 # the runner's variables, not this script's
-sed 's|^    echo "$$" > "$lock/pid"$|    sleep 1\n&|' "$RUNNER" > "$work/lock-stopped-tree/scripts/check-all.sh"
+sed 's|^    echo "$$" > "$lock/pid"$|    for _ in $(seq 600); do [[ -e "$lock.go" ]] \&\& break; sleep 0.05; done\n&|' "$RUNNER" > "$work/lock-stopped-tree/scripts/check-all.sh"
 # shellcheck disable=SC2016 # as above
 check "a copy of the runner waits between making its lock and writing its id" \
-  test "$(grep -A1 '^    sleep 1$' "$work/lock-stopped-tree/scripts/check-all.sh" | grep -c 'echo "$$" > "$lock/pid"')" -eq 1
+  test "$(grep -A1 '"$lock.go"' "$work/lock-stopped-tree/scripts/check-all.sh" | grep -c 'echo "$$" > "$lock/pid"')" -eq 1
 for signal in TERM INT; do
   lock="$work/lock-stopped-$signal"
+  heeds=()
+  if [[ "$signal" == INT ]]; then
+    heeds=(--default-signal=INT)
+    if ! env "${heeds[@]}" true 2>/dev/null; then
+      echo "check-all self-test: left out a run stopped by INT; this env has no --default-signal"
+      continue
+    fi
+  fi
   set -m
-  locked "$lock" "$work/lock-stopped-tree" > "$lock.out" &
+  env "${heeds[@]}" -u CHECK_ALL_LOCK_HOLDER CHECK_ALL_LOCK="$lock" \
+    bash "$work/lock-stopped-tree/scripts/check-all.sh" > "$lock.out" 2>&1 &
   stopped_run=$!
   set +m
   for _ in $(seq 300); do [[ -e "$lock" ]] && break; sleep 0.05; done
   check "a run to be stopped by $signal had made its lock" test -e "$lock"
   kill -s "$signal" -- "-$stopped_run"
+  touch "$lock.go"
   wait "$stopped_run" 2>/dev/null
   for _ in $(seq 100); do [[ ! -e "$lock" || -s "$lock/pid" ]] && break; sleep 0.1; done
   check "a run stopped by $signal as it makes its lock leaves none without its id" \
@@ -652,6 +665,21 @@ for signal in TERM INT; do
   check "a run stopped by $signal as it makes its lock runs no check" \
     test -z "$(grep -F 'RAN ' "$lock.out")"
 done
+# A run started with INT ignored, as a script starts one in the background, goes on after an INT once
+# it has its lock too. Its first check waits until the INT is sent.
+cp -R "$d" "$work/lock-ignores-tree"
+# shellcheck disable=SC2016 # the stub's variable, not this script's
+printf 'touch "%s.started"; for _ in $(seq 600); do [[ -e "%s.go" ]] && break; sleep 0.05; done\n' \
+  "$work/lock-ignores" "$work/lock-ignores" >> "$work/lock-ignores-tree/${scripts[0]}"
+set -m
+(trap '' INT; locked "$work/lock-ignores" "$work/lock-ignores-tree") > "$work/lock-ignores.out" &
+ignoring_run=$!
+set +m
+for _ in $(seq 600); do [[ -e "$work/lock-ignores.started" ]] && break; sleep 0.05; done
+kill -INT -- "-$ignoring_run"
+touch "$work/lock-ignores.go"
+wait "$ignoring_run"; rc=$?
+check "a run started with INT ignored goes on after an INT" test "$rc" -eq 0
 # The run beneath says by its output that it did not wait, never by the clock, which a loaded
 # runner stretches. Its holder lives a few seconds: a run that waited wrongly would say so and then
 # take the lock over, rather than wait for the self-test itself.

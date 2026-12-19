@@ -249,7 +249,9 @@ if [[ -z "${CHECK_ALL_LOCK_HOLDER:-}" ]]; then
     sleep 1
   done
   lock_held=1
-  trap - INT
+  # A run started with INT ignored, as in the background of a script, has no trap to take back, and
+  # taking one back would have an INT end it.
+  if [[ "$(trap -p INT)" == *'exit 130'* ]]; then trap - INT; fi
   export CHECK_ALL_LOCK_HOLDER="$$"
 fi
 
