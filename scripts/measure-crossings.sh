@@ -23,12 +23,13 @@ set -uo pipefail
 
 # A corpus file named relative is read from where the script was started.
 here="$PWD"
+# shellcheck source-path=SCRIPTDIR source=lib/bash.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib/bash.sh"
 # shellcheck source-path=SCRIPTDIR source=lib/root.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/root.sh"
 usage="scripts/measure-crossings.sh [--root <dir>] [<corpus>]"
 enter_root "${BASH_SOURCE[0]}" "$usage" "$@"
-# An empty list expanded so that bash 3.2, which the macOS build job runs, reads it under set -u.
-set -- ${ARGS[@]+"${ARGS[@]}"}
+set -- "${ARGS[@]}"
 rest_args "${BASH_SOURCE[0]}" "$usage" 1 "$@"
 [[ $# -eq 0 || "$1" == /* ]] || set -- "$here/$1"
 

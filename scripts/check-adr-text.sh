@@ -42,6 +42,8 @@
 
 set -uo pipefail
 
+# shellcheck source-path=SCRIPTDIR source=lib/bash.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib/bash.sh"
 # shellcheck source-path=SCRIPTDIR source=lib/git.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/git.sh"
 # shellcheck source-path=SCRIPTDIR source=lib/adr.sh
@@ -51,8 +53,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib/root.sh"
 
 usage="scripts/check-adr-text.sh [--root <dir>] [<base> [<head>]]"
 enter_root "${BASH_SOURCE[0]}" "$usage" "$@"
-# An empty list expanded so that bash 3.2 reads it under set -u, as in the scripts macOS runs.
-set -- ${ARGS[@]+"${ARGS[@]}"}
+set -- "${ARGS[@]}"
 rest_args "${BASH_SOURCE[0]}" "$usage" 2 "$@"
 
 base="${1:-${ADR_TEXT_BASE:-}}"
