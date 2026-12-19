@@ -11,14 +11,14 @@
       "integrity": "sha256:bd7ab48a832228f633239277552c30b353867fef2e5b037e064b4e64f0b843f2"
     },
     "ghcr.io/devcontainers/features/rust:1": {
-      "version": "1.6.0",
-      "resolved": "ghcr.io/devcontainers/features/rust@sha256:846c949f52c9dea98d4f90a11957cbf152fb3f6e8a70ddd7cb83014a7d1d0c98",
-      "integrity": "sha256:846c949f52c9dea98d4f90a11957cbf152fb3f6e8a70ddd7cb83014a7d1d0c98"
+      "version": "1.6.1",
+      "resolved": "ghcr.io/devcontainers/features/rust@sha256:c0ec86ca53160fc71bbf9810d9c87848bf57d235c926e02f56d86da9601928d2",
+      "integrity": "sha256:c0ec86ca53160fc71bbf9810d9c87848bf57d235c926e02f56d86da9601928d2"
     },
     "ghcr.io/hivevm/features/nuc:0": {
-      "version": "0.2.2",
-      "resolved": "ghcr.io/hivevm/features/nuc@sha256:4fbb25d14cb7f616c698e8f78394290cab9bea7cb3fe031a5bf513fa27539fff",
-      "integrity": "sha256:4fbb25d14cb7f616c698e8f78394290cab9bea7cb3fe031a5bf513fa27539fff"
+      "version": "0.4.0",
+      "resolved": "ghcr.io/hivevm/features/nuc@sha256:9996d848a8d79a9de82287142831d69251b3db7b756f732b6a1a139d9de97961",
+      "integrity": "sha256:9996d848a8d79a9de82287142831d69251b3db7b756f732b6a1a139d9de97961"
     }
   }
 }
