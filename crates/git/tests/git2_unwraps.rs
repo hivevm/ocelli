@@ -1068,6 +1068,9 @@ fn a_push_no_fetch_refspec_maps_is_confirmed_by_reading_the_remote_again() {
         &scratch.0,
         &["config", "--unset-all", "remote.origin.fetch"],
     );
+    // What a read-back that ended mid-way left behind in 1970 goes with this one's own.
+    let stale = "refs/ocelli/pushed-1-0-0-00000000000000aa";
+    git(&scratch.0, &["update-ref", stale, "main"]);
     push_main(&scratch.0, served).unwrap();
     assert_eq!(git(&scratch.0, &["config", "branch.main.remote"]), "origin");
     assert_eq!(

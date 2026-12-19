@@ -43,14 +43,14 @@ if ! grep -qx "cargo-mutants $VERSION" <<< "$(cargo mutants --version 2>/dev/nul
 fi
 
 # Mutants no test can decide, each for its reason: which words a failed transfer's refusal takes,
-# not whether it is refused; the server timeouts, the known_hosts files, and the local user name,
-# which a test would change for the whole process; and changes that leave a function as it was,
+# not whether it is refused; the server timeouts and the local user name, which a test would change
+# for the whole process; and changes that leave a function as it was,
 # a bit or-ed into zeros, a port that never reaches the check because the address does not parse,
 # and a comment or a marker line whose first field is never a host. The other reads of refs.rs,
 # beside the turns' two, are no guard: their tests decide what they read, not what they let in.
 exclude=(
   --exclude-re 'Transfer.*::refusal'
-  --exclude-re 'set_server_timeouts|known_hosts_files|local_user'
+  --exclude-re 'set_server_timeouts|local_user'
   --exclude-re 'replace \| with \^ in decode_base64'
   --exclude-re 'match guard port\.chars\(\)\.all.* in helper_may_answer_for'
   --exclude-re 'remote\.rs:[0-9]+:61: replace && with \|\| in vouched_elsewhere'

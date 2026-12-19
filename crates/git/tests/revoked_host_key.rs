@@ -19,7 +19,7 @@ use ocelli_git::GitWriter;
 use std::net::TcpListener;
 use std::os::fd::OwnedFd;
 use std::path::Path;
-use std::process::{Command, Stdio};
+use std::process::Command;
 use support::{Scratch, git};
 
 /// Names the repository to fetch in, in the process started for one fetch.
@@ -44,21 +44,25 @@ fn ssh_server(dir: &Path) -> (u16, String) {
     let config = dir.join("sshd_config");
     std::fs::write(
         &config,
-        format!("HostKey {}\nUsePAM no\nPidFile none\n", key.display()),
+        format!(
+            "HostKey {}\nUsePAM no\nPidFile none\nLogLevel ERROR\n",
+            key.display()
+        ),
     )
     .unwrap();
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let port = listener.local_addr().unwrap().port();
+    // What keeps it from starting it says on this test's standard error; its exit status says
+    // only that the client hung up.
     std::thread::spawn(move || {
         for stream in listener.incoming().flatten() {
             let out = stream.try_clone().unwrap();
             let _ = Command::new(sshd)
-                .arg("-i")
+                .args(["-i", "-e"])
                 .arg("-f")
                 .arg(&config)
                 .stdin(OwnedFd::from(stream))
                 .stdout(OwnedFd::from(out))
-                .stderr(Stdio::null())
                 .status();
         }
     });
