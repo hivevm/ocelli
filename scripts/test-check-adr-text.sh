@@ -12,9 +12,10 @@
 # merge whose resolution deletes an accepted ADR, an octopus merge that deletes one, a path with a
 # space, and a commit that names a normalization only in its text fail. The Status line flipped
 # to superseded, the Date line, a proposed ADR, a NUC- ADR of the base, a merge from main, a commit
-# carrying the normalization's trailer, a branch's normalization merged into main, the template
+# with a normalization's line 'ADR map:', a branch's normalization merged into main, the template
 # repository, and a base of zeros, with main and without, pass. An edit already on main, which the
 # merge base does not show, fails by the base ADR_TEXT_BASE names, and an argument goes before it.
+# A normalize skill whose step 5 of section 2 does not name the line fails, and one that does passes.
 #
 # Verifies: NUC-decisions-are-proposed-then-accepted
 # Inputs: scripts/check-adr-text.sh scripts/lib/
@@ -163,13 +164,14 @@ expect 0 "the text of a proposed ADR" "$d" "no accepted ADR's text changed"
 d="$(repo normalization)"
 g "$d" mv "$A" docs/adr/TST-decision-0004.md
 edit "$d" docs/adr/TST-decision-0004.md "s/$(adr_id 1)/$(adr_id 4)/" "docs: normalize the record" \
-  "Map: $(adr_id 1) -> $(adr_id 4)" "Normalization: 2026-11-04"
-expect 0 "a normalization's commit with its trailer" "$d" "no accepted ADR's text changed"
+  "ADR map:" "$(adr_id 1) $(adr_id 4)"
+expect 0 "a normalization's commit with the line 'ADR map:'" "$d" \
+  "by their line 'ADR map:':"$'\n'"  - $(g "$d" rev-parse --short HEAD) docs: normalize the record"
 
 d="$(repo prose)"
-edit "$d" "$A" 's/0001 takes/0001 takes now/' "docs: Normalization: 2026-11-04 in the subject" \
-  "Normalization: 2026-11-04" "A paragraph after it, so it is no trailer."
-expect 1 "a normalization named in the text, no trailer" "$d" "changes 2 lines of $(adr_id 1)"
+edit "$d" "$A" 's/0001 takes/0001 takes now/' "ADR map:" \
+  "The ADR map: $(adr_id 1) stays." "ADR map: none"
+expect 1 "the line only in the subject, within a sentence, and before other text" "$d" "changes 2 lines of $(adr_id 1)"
 
 d="$(repo flipped-then-edited)"
 edit "$d" docs/adr/TST-decision-0003.md 's/🟡 proposed/🟢 accepted/' "Accept"
@@ -224,7 +226,7 @@ expect 1 "an edit made while resolving a merge" "$d" "$(g "$d" rev-parse --short
 
 d="$(repo merged-normalization)"
 g "$d" switch -q main
-edit "$d" "$A" 's/0001 takes/0001 takes, restated/' "docs: normalize the record" "Normalization: 2026-11-04"
+edit "$d" "$A" 's/0001 takes/0001 takes, restated/' "docs: normalize the record" "ADR map:"
 g "$d" switch -q work
 edit "$d" docs/adr/TST-decision-0003.md 's/0003 takes/0003 takes now/' "Revise"
 g "$d" merge -q --no-edit main > /dev/null
@@ -234,10 +236,10 @@ expect 0 "a merge that brings main's normalization along" "$d" "no accepted ADR'
 
 d="$(repo normalization-merged)"
 g "$d" rm -q "$A"
-g "$d" commit -q -m "docs: normalize the record" -m "Normalization: 2026-11-11"
+g "$d" commit -q -m "docs: normalize the record" -m "ADR map:"
 g "$d" switch -q main
 g "$d" merge -q --no-ff --no-edit work > /dev/null
-expect 0 "a branch's normalization merged into main" "$d" "as a normalization, by their trailer"
+expect 0 "a branch's normalization merged into main" "$d" "as a normalization, by their line"
 
 d="$(repo resolution-deletes)"
 edit "$d" docs/adr/TST-decision-0003.md 's/0003 takes/0003 takes now/' "Revise"
@@ -301,6 +303,22 @@ edit "$d" "$A" 's/0001 takes/0001 takes now/' "Reword"
 g "$d" branch -q -D main
 expect 0 "a base of zeros and no main to compare with" "$d" "nothing to compare" \
   0000000000000000000000000000000000000000
+
+# skill <dir> <step 5 of section 2> — a normalize skill whose other steps and sections name the line.
+skill() {
+  mkdir -p "$1/.agents/skills/normalize"
+  # shellcheck disable=SC2016 # Markdown, no expansion
+  printf '%s\n' '## 2. The specification' '' '4. Not `ADR map:` here.' "5. Run the checks," "   $2" \
+    '6. Nor `ADR map:` here.' '' '## 6. Hand-off' '' '5. A line that reads `ADR map:` alone.' \
+    > "$1/.agents/skills/normalize/SKILL.md"
+}
+d="$(repo skill)"
+skill "$d" "and commit."
+expect 1 "a normalize skill whose step 5 of section 2 lost the line" "$d" \
+  "step 5 of section 2 of .agents/skills/normalize/SKILL.md does not name the line"
+# shellcheck disable=SC2016 # Markdown, no expansion
+skill "$d" $'and commit under `ADR\n   map:` alone.'
+expect 0 "a normalize skill whose step 5 names the line, wrapped" "$d" "no accepted ADR's text changed"
 
 # On a push to main the branch is main itself, and only the previous tip shows what was pushed.
 d="$(repo pushed)"

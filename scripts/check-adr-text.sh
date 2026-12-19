@@ -16,11 +16,14 @@
 #
 # The two exceptions the rule names pass. A normalization rewrites the whole record, and the
 # migration to category identifiers renames every ADR; both are normalizations, and
-# each of their commits that changes such an ADR carries the trailer 'Normalization: <date>', as
-# docs/adr/README.md (Normalization, References) says; a merge whose resolution itself deletes or
+# each of their commits that changes such an ADR has a line 'ADR map:' alone in its body, above the
+# map, as docs/adr/README.md (Normalization, References) says; a merge whose resolution itself deletes or
 # rewrites such an ADR, as one resolving a normalization against a main that changed the record
-# does, carries it too. Any commit can carry it, so each commit
-# that passes by it is listed, for the human who reads the run. The template repository, which
+# does, has it too. Any commit can have it, so each commit
+# that passes by it is listed, for the human who reads the run. The normalize skill tells an agent
+# to write the line. The template's skill asks for it in its sections 6 and 7 only, and a take-up
+# replaces the skill, so the check also fails where step 5 of section 2, whose commit can move a
+# criterion in an accepted ADR, does not name the line. The template repository, which
 # still carries TEMPLATE-SETUP.md, corrects its own ADRs in place
 # (NUC-decisions-are-proposed-then-accepted §6), so there the check passes whole. The 'NUC-' base is
 # not read: a take-up replaces it, and the rule docs/base-blobs of check-docs.sh holds it.
@@ -33,7 +36,8 @@
 # range is empty, so the base is then read from ADR_TEXT_BASE, where checks.yml puts the previous
 # tip, empty after a force push; scripts/check-all.sh hands this check no range. A base of zeros,
 # which a push reports where there was no previous tip, counts as none.
-# Exit code 0 when no commit changes an accepted ADR's text, 1 when one does, 2 on a base or head
+# Exit code 0 when no commit changes an accepted ADR's text, 1 when one does or the skill does not
+# name the line, 2 on a base or head
 # that does not resolve.
 
 set -uo pipefail
@@ -57,6 +61,23 @@ head="${2:-HEAD}"
 if [[ -f TEMPLATE-SETUP.md ]]; then
   echo "Accepted ADR text: the template repository corrects its own ADRs in place (NUC-decisions-are-proposed-then-accepted §6)."
   exit 0
+fi
+
+# step <section> <step> — the text of one numbered step of the skill's section, on one line.
+step() {
+  awk -v section="## $1." -v step="$2." '
+    /^## / { within = index($0, section) == 1; on = 0 }
+    within && /^[0-9]+\. / { on = $1 == step }
+    on { $1 = $1; printf "%s ", $0 }
+  ' "$skill"
+}
+
+skill=.agents/skills/normalize/SKILL.md
+# shellcheck disable=SC2016 # Markdown, no expansion
+if [[ -f "$skill" && "$(step 2 5)" != *'`ADR map:`'* ]]; then
+  echo "Accepted ADR text: step 5 of section 2 of $skill does not name the line 'ADR map:', by" \
+    "which this check knows a normalization's commit." >&2
+  exit 1
 fi
 
 [[ "$base" =~ ^0+$ ]] && base=""
@@ -143,7 +164,7 @@ touched() {
 }
 
 findings=()
-trailed=()
+mapped=()
 while IFS= read -r c; do
   short="$(git rev-parse --short "$c")"
   before="$(git rev-parse -q --verify "$c^1" 2>/dev/null)" || before=""
@@ -165,16 +186,16 @@ while IFS= read -r c; do
     hits+=("$short changes $n line$( ((n == 1)) || echo s) of $adr ($path), which is accepted, the first at line ${found#*$'\t'}")
   done < <(touched "$before" "$c")
   ((${#hits[@]})) || continue
-  if grep -q '[^[:space:]]' <<< "$(git log -1 --format='%(trailers:key=Normalization,valueonly)' "$c")"; then
-    trailed+=("$short $(git log -1 --format=%s "$c")")
+  if grep -qx 'ADR map:' <<< "$(git log -1 --format=%b "$c")"; then
+    mapped+=("$short $(git log -1 --format=%s "$c")")
   else
     findings+=("${hits[@]}")
   fi
 done < <(git rev-list --reverse "$base..$head")
 
-if ((${#trailed[@]})); then
-  echo "Accepted ADR text: these commits rewrite accepted ADRs as a normalization, by their trailer:"
-  printf '  - %s\n' "${trailed[@]}"
+if ((${#mapped[@]})); then
+  echo "Accepted ADR text: these commits rewrite accepted ADRs as a normalization, by their line 'ADR map:':"
+  printf '  - %s\n' "${mapped[@]}"
 fi
 if ((${#findings[@]})); then
   echo "Accepted ADR text: an accepted ADR is changed only by superseding it, outside a" \
