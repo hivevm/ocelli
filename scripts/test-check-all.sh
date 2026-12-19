@@ -452,65 +452,91 @@ check "the checks run side by side" test "$(at_once "$d" "${#scripts[@]}")" -gt 
 d="$(repo jobs-zero)"
 CHECK_ALL_JOBS=0 expect_exit "CHECK_ALL_JOBS=0 exits 2" 2 "$d"
 
-# stopped <name> <dir> — a runner stopped by TERM stops the checks it started and waits for them:
+# stopped <name> <dir> [again] — a runner stopped by TERM stops the checks it started and waits for them:
 # none outlives it, and one that cleans up on TERM has done so when the runner returns. Each check
 # notes its process id first and then sleeps far longer than the case runs, so a check left
 # running is found alive, however long a loaded machine takes to pass the TERM on, and a runner
 # that waited for them instead of stopping them would take a minute. A second after the runner
 # returns, a check it orphaned has noted its id too. Only the first check, the one that cleans up,
-# notes its start, once its trap stands, so the TERM never finds it without the trap.
+# notes its start, once its trap stands, so the TERM never finds it without the trap. It notes every
+# TERM it gets while it cleans up, and it must get one. With a file <again>
+# the runner gets a second TERM once that file is there. It must leave no lock either way.
 stopped() {
-  local name="$1" d="$2" s runner rc took started_at pid
+  local name="$1" d="$2" again="${3:-}" s runner rc took started_at pid
   local -a alive=()
   # shellcheck disable=SC2016 # the stub's variables, not this script's
-  printf 'echo $$ >> "%s/pids"; trap '\''kill $!; sleep 0.3; touch "%s/cleaned"; exit 1'\'' TERM; touch "%s/started"; sleep 60 & wait $!\n' \
-    "$d" "$d" "$d" >> "$d/${scripts[0]}"
+  printf 'd="%s"; echo $$ >> "$d/pids"; note() { echo TERM >> "$d/terms"; }; trap '\''trap note TERM; note; kill $!; sleep 0.3; touch "$d/cleaned"; exit 1'\'' TERM; touch "$d/started"; sleep 60 & wait $!\n' \
+    "$d" >> "$d/${scripts[0]}"
   for s in "${scripts[@]:1}"; do
     # shellcheck disable=SC2016 # the stub's variable, not this script's
     printf 'echo $$ >> "%s/pids"; exec sleep 60\n' "$d" >> "$d/$s"
   done
   started_at=$SECONDS
-  bash "$d/scripts/check-all.sh" > /dev/null 2>&1 &
+  env -u CHECK_ALL_LOCK_HOLDER CHECK_ALL_LOCK="$d/lock" bash "$d/scripts/check-all.sh" > /dev/null 2>&1 &
   runner=$!
   for _ in $(seq 100); do [[ -e "$d/started" ]] && break; sleep 0.1; done
   kill -TERM "$runner"
+  if [[ -n "$again" ]]; then
+    for _ in $(seq 600); do [[ -e "$again" ]] && break; sleep 0.05; done
+    kill -TERM "$runner"
+  fi
   wait "$runner"; rc=$? took=$((SECONDS - started_at))
+  check "$name leaves no lock" test ! -e "$d/lock"
   sleep 1
   while read -r pid; do kill -0 "$pid" 2>/dev/null && alive+=("$pid"); done < <(cat "$d/pids" 2>/dev/null)
   ((${#alive[@]})) && kill "${alive[@]}" 2>/dev/null
   check "$name exits 143" test "$rc" -eq 143
   check "$name had started a check" test -e "$d/started"
   check "$name returns once a check that cleans up on TERM has done so" test -e "$d/cleaned"
+  check "$name sends a check one TERM" test "$(grep -c TERM "$d/terms")" -eq 1
   check "$name: no check it started outlives it" test "${#alive[@]}" -eq 0
   check "$name stops its checks rather than waiting for them to end" test "$took" -lt 30
 }
 stopped "a runner stopped by TERM" "$(repo stopped)"
 
+# A second TERM, once a check cleans up, ends no runner that stops its jobs.
+d="$(repo stopped-twice)"
+stopped "a runner stopped by TERM twice" "$d" "$d/terms"
+
 # A TERM that reaches a job after it started its check and before it holds the check's id is not
 # lost. A copy of the runner sleeps a second at that point of each job, so the TERM lands there.
 d="$(repo stopped-early)"
-sed 's|^    { trap - TERM; .* > "\$out/\$i" 2>&1 &$|&\n    sleep 1|' "$RUNNER" > "$d/scripts/check-all.sh"
+sed 's|^    bash -c .* > "\$out/\$i" 2>&1 &$|&\n    sleep 1|' "$RUNNER" > "$d/scripts/check-all.sh"
 check "a copy of the runner waits between starting a check and taking its id" \
   test "$(grep -c '^    sleep 1$' "$d/scripts/check-all.sh")" -eq "$(($(grep -c '^    sleep 1$' "$RUNNER") + 1))"
 stopped "a runner stopped by TERM before a job holds its check's id" "$d"
 
+# held <trap> — the sed script that has every check's process but the first, whose start is what the
+# TERM waits for, stand for three seconds after the fork with the trap given for a TERM.
+held() {
+  # shellcheck disable=SC2016 # the runner's variables, not this script's
+  printf '%s' 's/^    \(bash -c .*\) > "$out\/$i" 2>&1 &$/    { trap '"$1"' TERM; ((i == 0)) || sleep 3; exec \1; } > "$out\/$i" 2>\&1 \&/'
+}
+
 # A TERM that would reach a check's process while it still has the job's trap is not lost. In a copy
-# of the runner that process takes a TERM without ending for three seconds, in every check but the
-# first, whose start is what the TERM waits for.
+# of the runner that process takes a TERM without ending at first.
 d="$(repo stopped-trapped)"
-sed 's|^    { trap - TERM; |    { trap : TERM; ((i == 0)) \|\| sleep 3; trap - TERM; |' "$RUNNER" > "$d/scripts/check-all.sh"
+sed "$(held :)" "$RUNNER" > "$d/scripts/check-all.sh"
 check "a copy of the runner lets a check's process take a TERM at first" \
-  grep -q '^    { trap : TERM; ((i == 0)) || sleep 3; trap - TERM; ' "$d/scripts/check-all.sh"
+  grep -q '^    { trap : TERM; ((i == 0)) || sleep 3; exec bash -c ' "$d/scripts/check-all.sh"
 stopped "a runner stopped by TERM before a check's process has dropped the trap" "$d"
+
+# Nor is a TERM lost that would reach a job before it has a trap of its own. In a copy of the runner
+# every job but the first takes one without ending for three seconds.
+d="$(repo stopped-untrapped)"
+sed 's|^    check="" start=|    trap : TERM; ((i == 0)) \|\| sleep 3; check="" start=|' "$RUNNER" > "$d/scripts/check-all.sh"
+check "a copy of the runner lets a job take a TERM at first" \
+  grep -q '^    trap : TERM; ((i == 0)) || sleep 3; check="" start=' "$d/scripts/check-all.sh"
+stopped "a runner stopped by TERM before a job has its trap" "$d"
 
 # A TERM to the runner's whole process group, as timeout sends it, reaches a check's process too. In
 # a copy of the runner every check but the first takes three seconds to say that a TERM reaches it,
 # so it dies before it has, and the runner does not wait for it to say so. The bound of a minute only
 # ends a run that hangs.
 d="$(repo stopped-group)"
-sed 's|^    { trap - TERM; |    { trap - TERM; ((i == 0)) \|\| sleep 3; |' "$RUNNER" > "$d/scripts/check-all.sh"
+sed "$(held -)" "$RUNNER" > "$d/scripts/check-all.sh"
 check "a copy of the runner lets a check's process die before it says that a TERM reaches it" \
-  grep -q '^    { trap - TERM; ((i == 0)) || sleep 3; ' "$d/scripts/check-all.sh"
+  grep -q '^    { trap - TERM; ((i == 0)) || sleep 3; exec bash -c ' "$d/scripts/check-all.sh"
 printf 'touch "%s/started"; exec sleep 60\n' "$d" >> "$d/${scripts[0]}"
 set -m
 bash "$d/scripts/check-all.sh" > /dev/null 2>&1 &
@@ -523,6 +549,17 @@ kill -KILL -- "-$runner" 2>/dev/null
 wait "$runner" 2>/dev/null; rc=$?
 check "a runner whose process group is stopped by TERM had started a check" test -e "$d/started"
 check "a runner whose process group is stopped by TERM ends with 143" test "$rc" -eq 143
+
+# A job that such a TERM meets just after the fork exits with the runner's own trap, and leaves the
+# others and their files alone. In a copy of the runner the first job exits so in a run no TERM stops.
+d="$(repo exits-with-the-trap)"
+sed 's|^    check="" start=|    ((i)) \|\| { trap stop EXIT; exit 1; }; check="" start=|' "$RUNNER" > "$d/scripts/check-all.sh"
+check "a copy of the runner lets a job exit with the runner's trap" \
+  grep -q '^    ((i)) || { trap stop EXIT; exit 1; }; check="" start=' "$d/scripts/check-all.sh"
+echo "sleep 1" >> "$d/${scripts[1]}"
+out="$(bash "$d/scripts/check-all.sh" 2>&1)"
+check "a job that exits with the runner's trap leaves the other checks alone" \
+  test "$(grep -cE '^(ok|sensor): .* — RAN ' <<< "$out")" -eq "$((${#scripts[@]} - 1))"
 
 # A runner stopped while checks still run keeps the blocks it showed and shows nothing more: the
 # first check ends at once, every other sleeps, and the TERM comes once its block stands.
