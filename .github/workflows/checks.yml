@@ -23,13 +23,16 @@ name: Checks
 # the pins current (SEC-actions-pinned-to-sha). So nuc comes by the installer of its release, with
 # the checksums committed under .github/nuc/, and not by the Action of hivevm/nuc-tools: a pin of
 # that Action moves to a source commit, which installs nothing (NUC-hooks-run-nuc, Latitude).
+# Dependabot does not move .github/nuc/: whoever merges its pull request for the nuc Feature of the
+# Dev Container copies that release's VERSION and SHA256SUMS there in the same pull request.
 #
 # On a pull request the runner gets its range with --ci: the branch it goes into, its base, and
 # its head. The tests-kept, binding ADRs, plain rules, and review binding sensors read it, and the
 # fixups check fails a pull request into main that carries a fixup commit. The review binding
 # sensor reads the hand-off commit at the head (AGENTS.md, section 5) and reports for the reviewer.
 # A push to main, the weekly run, and a run started by hand name no pull request, and the runner
-# reads as it does locally. The scripts that run on a human's instruction run here only as their
+# reads as it does locally, but for the accepted ADR text check, which a push hands the previous
+# tip in ADR_TEXT_BASE. The scripts that run on a human's instruction run here only as their
 # self-tests (NUC-checks-are-bash §7).
 #
 # The job is bounded by a timeout — a hung step would otherwise occupy a runner until the
@@ -107,3 +110,6 @@ jobs:
           INTO: ${{ github.base_ref }}
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          # On a push to main scripts/check-adr-text.sh reads the commits since the previous tip; a
+          # force push leaves that tip unknown to the clone.
+          ADR_TEXT_BASE: ${{ github.event_name == 'push' && !github.event.forced && github.event.before || '' }}

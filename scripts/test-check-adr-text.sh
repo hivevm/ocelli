@@ -13,7 +13,8 @@
 # space, and a commit that names a normalization only in its text fail. The Status line flipped
 # to superseded, the Date line, a proposed ADR, a NUC- ADR of the base, a merge from main, a commit
 # carrying the normalization's trailer, a branch's normalization merged into main, the template
-# repository, and a base of zeros, with main and without, pass.
+# repository, and a base of zeros, with main and without, pass. An edit already on main, which the
+# merge base does not show, fails by the base ADR_TEXT_BASE names, and an argument goes before it.
 #
 # Verifies: NUC-decisions-are-proposed-then-accepted
 # Inputs: scripts/check-adr-text.sh scripts/lib/
@@ -27,6 +28,8 @@ set -uo pipefail
 # shellcheck source-path=SCRIPTDIR source=lib/selftest.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/selftest.sh"
 CHECK="$ROOT/scripts/check-adr-text.sh"
+# CI sets it on a push to main; a fixture knows no commit of this repository.
+unset ADR_TEXT_BASE
 
 # g <dir> <git args...> — git in the fixture with a fixed identity.
 g() {
@@ -298,6 +301,19 @@ edit "$d" "$A" 's/0001 takes/0001 takes now/' "Reword"
 g "$d" branch -q -D main
 expect 0 "a base of zeros and no main to compare with" "$d" "nothing to compare" \
   0000000000000000000000000000000000000000
+
+# On a push to main the branch is main itself, and only the previous tip shows what was pushed.
+d="$(repo pushed)"
+g "$d" checkout -q main
+edit "$d" "$A" 's/0001 takes/0001 takes now/' "Reword on main"
+expect 0 "an edit on main without the previous tip" "$d" "no accepted ADR's text changed" ""
+export ADR_TEXT_BASE=base
+expect 1 "an edit pushed to main, by the previous tip in ADR_TEXT_BASE" "$d" \
+  "changes 2 lines of $(adr_id 1)" ""
+expect 0 "a base given goes before ADR_TEXT_BASE" "$d" "no accepted ADR's text changed" HEAD
+export ADR_TEXT_BASE=0000000000000000000000000000000000000000
+expect 0 "zeros in ADR_TEXT_BASE count as no base" "$d" "no accepted ADR's text changed" ""
+unset ADR_TEXT_BASE
 
 expect 2 "a base that does not resolve" "$d" "does not resolve" no-such-ref
 

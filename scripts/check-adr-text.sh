@@ -29,8 +29,9 @@
 #     scripts/check-adr-text.sh [--root <dir>] [base [head]]
 # It reads the repository it lives in, as the checks do; --root names another, as its self-test
 # does with each fixture. The head defaults to HEAD. Without a base, the merge base of head with
-# origin/main (else main) is used: the commits of the branch not yet on main. CI passes the pull
-# request's base, or the previous tip on a push to main, none after a force push; a base of zeros,
+# origin/main (else main) is used: the commits of the branch not yet on main. On a push to main that
+# range is empty, so the base is then read from ADR_TEXT_BASE, where checks.yml puts the previous
+# tip, empty after a force push; scripts/check-all.sh hands this check no range. A base of zeros,
 # which a push reports where there was no previous tip, counts as none.
 # Exit code 0 when no commit changes an accepted ADR's text, 1 when one does, 2 on a base or head
 # that does not resolve.
@@ -50,7 +51,7 @@ enter_root "${BASH_SOURCE[0]}" "$usage" "$@"
 set -- ${ARGS[@]+"${ARGS[@]}"}
 rest_args "${BASH_SOURCE[0]}" "$usage" 2 "$@"
 
-base="${1:-}"
+base="${1:-${ADR_TEXT_BASE:-}}"
 head="${2:-HEAD}"
 
 if [[ -f TEMPLATE-SETUP.md ]]; then
