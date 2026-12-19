@@ -12,9 +12,9 @@ Evidence: CI was red on it and the fix was reworked. b70cab5 fixed two scripts a
 and 2cc3867 fixed the rest. No local check sees the next case, since the Dev Container has a
 current bash.
 
-Install a current bash in the macOS job and run its scripts with it, as `scripts/lib/bash.sh` says a
-macOS job must. Then drop the special form and its comments, and let the scripts keep the bash floor
-of NUC-checks-are-bash §1.
+Install a current bash in the macOS job and run its scripts with it, one of the two ways
+`scripts/lib/bash.sh` names for a macOS job. Then drop the special form and its comments, and let
+the scripts keep the bash floor of NUC-checks-are-bash §1.
 
 ## Acceptance criteria
 

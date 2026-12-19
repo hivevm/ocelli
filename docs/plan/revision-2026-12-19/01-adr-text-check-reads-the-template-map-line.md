@@ -11,8 +11,10 @@
 Evidence: two take-ups lost the rewording, and a review found it each time. Commit 44d17ea put it
 back after v0.9.1, and 7d43bbe after v0.13.3. Until then the skill led to commits the check refuses.
 
-Let the check read the `ADR map:` line in place of the trailer. Then take the skill and its line of
-`scripts/budget.txt` back to the release's text. This removes an adaptation instead of guarding it.
+Let the check read the `ADR map:` line in place of the trailer. Then take sections 6 and 7 of the
+skill back to the release's text. One rewording stays: step 5 of section 2 commits the restated
+specification, which can move a criterion's identifier in an accepted ADR, and the release asks for
+no mark there. So the step names the line here, and a check fails where a take-up loses it.
 The commits on `main` that carry the trailer are not read again, since the check starts at the merge
 base or at the previous tip.
 
@@ -23,7 +25,9 @@ base or at the previous tip.
 - [ ] Given an accepted ADR, when a commit rewrites it and names `ADR map:` only within a sentence,
       then the check fails.
 - [ ] Given the finished change, when `.agents/skills/normalize/SKILL.md` is compared with the
-      release the README names, then they are equal.
+      release the README names, then they differ in step 5 of section 2 alone.
+- [ ] Given step 5 of section 2 without the `ADR map:` line, when the checks run, then one fails and
+      names the skill.
 - [ ] Given `docs/adr/README.md`, when it describes a normalization's commit, then it names the same
       mark.
 - [ ] `scripts/check-all.sh` passes.

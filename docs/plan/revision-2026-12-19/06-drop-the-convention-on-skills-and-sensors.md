@@ -8,9 +8,10 @@ The rule this revision proposes to drop
 ([NUC-design-is-revised §7](../../adr/NUC-design-is-revised.md)) is the entry "A skill points at the
 runner's sensor line" of `docs/CONVENTIONS.md`.
 
-It came with a take-up and speaks to whoever writes skills. Every skill here is the template's, and
-Ocelli writes none. So it prevented nothing since the last revision, while the reviewer of every
-change reads it. No ADR, criterion, or script cites it.
+It came with the take-up of NUC v0.13.3 (e12100b), on the day of this revision, so it had no time to
+prevent anything. It speaks to whoever writes skills. Every skill here is the template's, and Ocelli
+writes none, while the reviewer of every change reads the entry. No ADR, criterion, or script cites
+it. The release carries it, so a later take-up must leave it out again.
 
 ## Acceptance criteria
 
