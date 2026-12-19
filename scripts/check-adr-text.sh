@@ -15,18 +15,18 @@
 # commit is read, an edit a later commit undoes still fails until the history is rewritten.
 #
 # The two exceptions the rule names pass. A normalization rewrites the whole record, and the
-# migration to category identifiers renames every ADR; both are normalizations, and
-# each of their commits that changes such an ADR has a line 'ADR map:' alone in its body, above the
-# map, as docs/adr/README.md (Normalization, References) says; a merge whose resolution itself deletes or
+# migration to category identifiers renames every ADR; both are normalizations, and each of their
+# commits that changes such an ADR has a line 'ADR map:' alone in its body, above the map, as
+# docs/adr/README.md (Normalization, References) says; a merge whose resolution itself deletes or
 # rewrites such an ADR, as one resolving a normalization against a main that changed the record
-# does, has it too. Any commit can have it, so each commit
-# that passes by it is listed, for the human who reads the run. The normalize skill tells an agent
-# to write the line. The template's skill asks for it in its sections 6 and 7 only, and a take-up
-# replaces the skill, so the check also fails where step 5 of section 2, whose commit can move a
-# criterion in an accepted ADR, does not name the line. The template repository, which
-# still carries TEMPLATE-SETUP.md, corrects its own ADRs in place
-# (NUC-decisions-are-proposed-then-accepted §6), so there the check passes whole. The 'NUC-' base is
-# not read: a take-up replaces it, and the rule docs/base-blobs of check-docs.sh holds it.
+# does, has it too. Any commit can have it, so each commit that passes by it is listed, for the
+# human who reads the run. The normalize skill tells an agent to write the line. The template's
+# skill asks for it in its sections 6 and 7 only, and a take-up replaces the skill, so the check
+# also fails where step 5 of section 2, whose commit can move a criterion in an accepted ADR, does
+# not name the line. The template repository, which still carries TEMPLATE-SETUP.md, corrects its
+# own ADRs in place (NUC-decisions-are-proposed-then-accepted §6), so there the check passes
+# whole. The 'NUC-' base is not read: a take-up replaces it, and the rule docs/base-blobs of
+# check-docs.sh holds it.
 #
 # Pure bash + git (2.36 or later, for --remerge-diff). Usage:
 #     scripts/check-adr-text.sh [--root <dir>] [base [head]]
@@ -37,8 +37,7 @@
 # tip, empty after a force push; scripts/check-all.sh hands this check no range. A base of zeros,
 # which a push reports where there was no previous tip, counts as none.
 # Exit code 0 when no commit changes an accepted ADR's text, 1 when one does or the skill does not
-# name the line, 2 on a base or head
-# that does not resolve.
+# name the line, 2 on a base or head that does not resolve.
 
 set -uo pipefail
 

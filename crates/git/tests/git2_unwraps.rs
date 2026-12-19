@@ -878,9 +878,9 @@ fn read_pkt(stream: &mut impl std::io::Read) -> Option<Vec<u8>> {
     Some(data)
 }
 
-/// A remote [`remote_holding`] serves, its port held until the end, so that no other test gets it.
+/// A remote [`remote_holding`] serves.
 struct Served {
-    listener: std::net::TcpListener,
+    address: std::net::SocketAddr,
     thread: std::thread::JoinHandle<()>,
 }
 
@@ -889,7 +889,10 @@ impl Served {
     /// hung up at once, on which it panics: a push that asks the remote less often than the test
     /// expects fails the test instead of hanging it.
     fn join(self) {
-        let _ = std::net::TcpStream::connect(self.listener.local_addr().unwrap());
+        // Once the remote has served them all, its port may be another test's.
+        if !self.thread.is_finished() {
+            let _ = std::net::TcpStream::connect(self.address);
+        }
         self.thread
             .join()
             .expect("the remote served every connection the test expects");
@@ -921,8 +924,8 @@ fn remote_holding(
 ) -> (String, Served) {
     use std::io::{Read, Write};
     let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
-    let url = format!("git://{}/repo", listener.local_addr().unwrap());
-    let kept = listener.try_clone().unwrap();
+    let address = listener.local_addr().unwrap();
+    let url = format!("git://{address}/repo");
     let thread = std::thread::spawn(move || {
         let mut holds: Option<String> = initially;
         for _ in 0..connections {
@@ -981,11 +984,7 @@ fn remote_holding(
             let _ = stream.read_to_end(&mut Vec::new());
         }
     });
-    let served = Served {
-        listener: kept,
-        thread,
-    };
-    (url, served)
+    (url, Served { address, thread })
 }
 
 /// A repository with one commit on `main`, which has no upstream, and the remote `origin` at `url`.
