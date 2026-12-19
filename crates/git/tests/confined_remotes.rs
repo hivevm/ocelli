@@ -46,10 +46,11 @@ fn confined_a_remote_on_this_machine_is_reached_only_below_the_root() {
     let scratch = Scratch::new("confined-remotes");
     let base = scratch.0.canonicalize().unwrap();
     let root = base.join("root");
-    let (repo, inside, outside) = (
+    let (repo, inside, outside, percent) = (
         root.join("repo"),
         root.join("inside.git"),
         base.join("outside.git"),
+        root.join("100%25.git"),
     );
     std::fs::create_dir_all(&repo).unwrap();
     git(&repo, &["init", "--quiet", "-b", "main"]);
@@ -58,7 +59,7 @@ fn confined_a_remote_on_this_machine_is_reached_only_below_the_root() {
     write_file(&repo, "f", "one\n");
     git(&repo, &["add", "f"]);
     git(&repo, &["commit", "--quiet", "-m", "one"]);
-    for bare in [&inside, &outside] {
+    for bare in [&inside, &outside, &percent] {
         git(
             &base,
             &[
@@ -122,6 +123,7 @@ fn confined_a_remote_on_this_machine_is_reached_only_below_the_root() {
         ("relative", "../../outside.git"),
         ("in", inn),
         ("filein", file_in.as_str()),
+        ("percent", percent.to_str().unwrap()),
         ("sneaky", "sneaky:"),
         ("pushy", also_in.as_str()),
     ] {
@@ -139,7 +141,9 @@ fn confined_a_remote_on_this_machine_is_reached_only_below_the_root() {
 
     ocelli_git::confine::confine_to(&root);
     let before = refs(&outside);
-    for name in ["out", "fileout", "relative", "sneaky"] {
+    let percent_before = refs(&percent);
+    // `percent` lies below the root, under a path libgit2 may decode to another one.
+    for name in ["out", "fileout", "relative", "sneaky", "percent"] {
         refused(&repo, &fetch(name), OUTSIDE);
         let pushed = push(&repo, name);
         refused(&repo, &pushed, OUTSIDE);
@@ -151,6 +155,7 @@ fn confined_a_remote_on_this_machine_is_reached_only_below_the_root() {
         before,
         "the repository outside is left alone"
     );
+    assert_eq!(refs(&percent), percent_before);
 
     // Below the root, both are reached.
     for name in ["in", "filein", "pushy"] {
