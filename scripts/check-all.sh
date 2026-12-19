@@ -371,6 +371,7 @@ run "Build, test, lint" scripts/check-build.sh
 run "Measurement self-test" scripts/test-measure-crossings.sh
 run "Memory measurement self-test" scripts/test-measure-memory.sh
 run "Window measurement self-test" scripts/test-measure-windows.sh
+run "Mutants measurement self-test" scripts/test-measure-mutants.sh
 # The release pipeline builds and publishes the installers on a tag (OPS-tag-builds-draft-release) and checks nothing.
 # Not a gate: .github/workflows/release.yml
 # macOS and Windows build in a workflow of their own, which runs the build's scripts and not this

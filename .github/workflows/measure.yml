@@ -12,7 +12,7 @@ name: Measure
 #   application over the empty application, by scripts/measure-memory.sh under a virtual display on
 #   Linux.
 # - The guards of the git adapter, each changed by a mutant the suite must catch, by
-#   scripts/measure-mutants.sh (ARCH-one-check-job-rust-typescript).
+#   scripts/measure-mutants.sh, in four jobs (ARCH-one-check-job-rust-typescript).
 # Each job fails when its goal is missed or it cannot measure.
 
 on:
@@ -80,8 +80,13 @@ jobs:
         run: bash scripts/measure-memory.sh
 
   mutants:
+    # The mutants take one job about two hours, so each job runs a part of them.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0/4, 1/4, 2/4, 3/4]
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -98,4 +103,6 @@ jobs:
           bun install --frozen-lockfile
           bun run --cwd src-web build
       - name: Change each guard and expect the suite to fail
+        env:
+          OCELLI_MUTANTS_SHARD: ${{ matrix.shard }}
         run: bash scripts/measure-mutants.sh
