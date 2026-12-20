@@ -61,6 +61,7 @@
 #      topic, never by an identifier that does not exist yet (NUC-adrs-are-named-by-category §6).
 #      A reference is a word of its own: a one-word slug, such as API-first, or a longer chain is
 #      none. An identifier in a Markdown code span is no citation (clause 6) and is not read.
+#      Each identifier fails at most once a line.
 #      Every rule key that the Applies to of an ADR in force names of scripts/check-docs.sh,
 #      'the rule `<key>` of `scripts/check-docs.sh`', is an item of this header or an old key
 #      one carries: a key that names no check binds the ADR to no check, and no check fails.
@@ -666,10 +667,11 @@ check_adr_supersessions() {  # docs/adr-supersessions
   done
 }
 
-# Print the GitHub-style slug of every ATX heading in a Markdown file. One awk pass per file: a
-# pipeline per heading made this the most expensive part of the script.
+# Print the GitHub-style slug of every ATX heading in a Markdown file, outside fenced code. One awk
+# pass per file: a pipeline per heading made this the most expensive part of the script.
 extract_heading_slugs() {
-  awk '
+  awk "$ADR_FENCE_AWK"'
+    fenced($0) { next }
     match($0, /^#+[[:space:]]+/) {
       hashes = $0; sub(/[^#].*$/, "", hashes)
       if (length(hashes) > 6) next
@@ -700,8 +702,9 @@ anchor_resolves() {
   if [[ "$frag" =~ ^L([0-9]+)(-L([0-9]+))?$ ]]; then
     start="${BASH_REMATCH[1]}"; end="${BASH_REMATCH[3]:-$start}"
     lines="$(wc -l < "$file")"
-    # +1 tolerates a final line with no trailing newline (uncounted by wc -l).
-    (( start >= 1 && end >= start && end <= lines + 1 ))
+    # wc -l counts newlines, so a last line without one is added; the substitution drops a newline.
+    [[ -z "$(tail -c 1 "$file")" ]] || (( lines += 1 ))
+    (( start >= 1 && end >= start && end <= lines ))
     return
   fi
   case "$file" in
@@ -714,16 +717,15 @@ anchor_resolves() {
 }
 
 # The Markdown of the repository, read by one awk pass over every file instead of a pipeline per
-# file and per check. Keyed by the file's path:
+# file and per check. A fence is read by fenced() of scripts/lib/adr.sh, one opened in a blockquote
+# after the quote's marks and no further than the quote. Keyed by the file's path:
 #
-#   MD_LINKS  every '[text](target)' expression outside a fenced code block, one per line. A fence
-#             (``` or ~~~, also inside a blockquote) opens and closes on any line that starts with
-#             one: links in fences are illustrations, not claims about files on disk.
-#   MD_SECT   every line outside such a fence that carries the section sign, as '<line>:<text>'.
-#   MD_WIDE   every line longer than 100 bytes outside the front matter and a fence as the rule
-#             docs/prose-width reads one, as '<line>:<text>': a fence there closes only on
-#             a line of the same character, at least as long, and nothing else. Bytes are at
-#             least the characters, so docs/prose-width counts the characters of these lines alone.
+#   MD_LINKS  every '[text](target)' expression outside a fence, one per line: links in fences are
+#             illustrations, not claims about files on disk.
+#   MD_SECT   every line outside a fence that carries the section sign, as '<line>:<text>'.
+#   MD_WIDE   every line longer than 100 bytes outside the front matter and a fence, as
+#             '<line>:<text>'. Bytes are at least the characters, so docs/prose-width counts the
+#             characters of these lines alone.
 declare -A MD_LINKS=() MD_SECT=() MD_WIDE=()
 scan_markdown() {
   local files=() f kind file line value
@@ -735,12 +737,16 @@ scan_markdown() {
       S) MD_SECT["$file"]+="$value"$'\n' ;;
       W) MD_WIDE["$file"]+="$value"$'\n' ;;
     esac
-  done < <(awk '
+  done < <(awk "$ADR_FENCE_AWK"'
     function out(k, v) { printf "%s\037%s\037%s\n", k, FILENAME, v }
-    FNR == 1 { fence = 0; wfence = ""; front = 0 }
+    FNR == 1 { fence_c = ""; quoted = 0; front = 0 }
     {
-      if (/^[[:space:]>]*(```|~~~)/) fence = !fence
-      else if (!fence) {
+      text = $0; marked = sub(/^[[:space:]]*>[[:space:]>]*/, "", text)
+      if (quoted && !marked) fence_c = ""
+      if (fence_c == "") quoted = marked
+      else if (!quoted) text = $0
+      fence = fenced(text)
+      if (!fence) {
         rest = $0
         while (match(rest, /\[[^]]*\]\([^)]+\)/)) {
           out("L", substr(rest, RSTART, RLENGTH))
@@ -751,19 +757,7 @@ scan_markdown() {
 
       if (FNR == 1 && $0 == "---") { front = 1; next }
       if (front) { if ($0 == "---") front = 0; next }
-      if (wfence != "") {
-        if (match($0, /^[[:space:]]*[`~]+[[:space:]]*$/)) {
-          run = $0; gsub(/[[:space:]]/, "", run)
-          if (length(run) >= 3 && index(run, wfence) == 1) wfence = ""
-        }
-        next
-      }
-      if (match($0, /^[[:space:]]*(```+|~~~+)/)) {
-        wfence = substr($0, RSTART, RLENGTH); sub(/^[[:space:]]+/, "", wfence)
-        if (length(wfence) >= 3) next
-        wfence = ""
-      }
-      if (length($0) > 100) out("W", FNR ":" $0)
+      if (!fence && length($0) > 100) out("W", FNR ":" $0)
     }
   ' "${files[@]}")
 }
@@ -1010,16 +1004,17 @@ check_adr_refs() {  # docs/adr-refs
     prose="$line"   # the line without its code spans, where a successor is named
     while [[ "$line" =~ $ADR_REF_WORD_RE ]]; do
       match="${BASH_REMATCH[2]}" line="${line#*"${BASH_REMATCH[0]}"}"
+      # Each identifier is read once a line: a link to an ADR names it in its text and its target.
+      [[ "$seen" != *" $match "* ]] || continue
+      seen+="$match "
       if [[ ! -v ADR_BY_ID["$match"] ]]; then
         add_error "$rel:$lineno: reference '$match' matches no ADR file in docs/adr/ [docs/adr-refs:unmatched]"
         continue
       fi
       # Outside the record, a citation of a superseded or rejected ADR names on its line the
       # successor its status names; a rejected ADR has none (NUC-adrs-are-named-by-category §6).
-      # Each such ADR fails once a line.
-      [[ "$f" != "$ADR_DIR"/* && ! -v GENERATED["$rel"] && "$seen" != *" $match "* ]] || continue
+      [[ "$f" != "$ADR_DIR"/* && ! -v GENERATED["$rel"] ]] || continue
       is_inactive_adr "${ADR_BY_ID["$match"]}" || continue
-      seen+="$match "
       superseding_id "${ADR_STATUS["${ADR_BY_ID["$match"]}"]-}"
       [[ -n "$SUCCESSOR" && "$prose" =~ (^|[^$ADR_WORD_CHARS])$SUCCESSOR([^$ADR_WORD_CHARS]|$) ]] \
         && continue
