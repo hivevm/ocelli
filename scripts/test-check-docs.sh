@@ -11,11 +11,13 @@
 # scripts/fixtures/check-docs-record.txt, which says its format, so that a port of the check is
 # held to them. Every fixture has its setup done.
 #
-# Four cases stay here, since no row of the table can hold them: a reference in words to a
+# Seven cases stay here, since no row of the table can hold them: a reference in words to a
 # section AGENTS.md lacks, twice, which the rule docs/section-refs would read in the table itself,
-# and a git on PATH that cannot read the history or warns on stderr, twice. Section references
-# and ADR identifiers inside these fixtures are assembled, never written literally, so that
-# check-docs.sh does not read this script's own fixtures as references into this repository.
+# an identifier that fails once a line, which a row cannot count, a git on PATH that cannot read
+# the history, that warns on stderr, or that cannot hash a file, and a tree without a text file.
+# Section references and ADR identifiers inside these fixtures are assembled, never written
+# literally, so that check-docs.sh does not read this script's own fixtures as references into
+# this repository.
 #
 # Inputs: scripts/check-docs.sh scripts/lib/ scripts/fixtures/
 #
@@ -202,6 +204,17 @@ d="$(repo section-json-words)"
 echo "{ \"note\": \"$(words 9)\" }" > "$d/settings.json"
 expect fail "a reference in words in a JSON file" "$d" "[docs/section-refs:unmatched] @ settings.json:1 @ 9"
 
+# --- cases: an identifier fails once a line (docs/adr-refs) ----------------------------------
+
+# A row of the table holds a key and its subjects, not how many lines carry them, so the count
+# stays here. A link to an ADR names its identifier twice, in its text and in its target.
+d="$(repo refs-once)"
+printf 'See [%s](docs/adr/%s.md).\n' "$(adr_id 9)" "$(adr_id 9)" >> "$d/README.md"
+git -C "${d:?}" add -A
+out="$(bash "$CHECK" --root "$d" 2>&1)"
+check "an identifier a line names twice and no ADR carries fails once" \
+  test "$(grep -c "'$(adr_id 9)'.*\[docs/adr-refs:unmatched\]" <<< "$out")" -eq 1
+
 # --- cases read from the fixture table ----------------------------------------------------------
 
 TABLE="$ROOT/scripts/fixtures/check-docs-record.txt"
@@ -346,6 +359,25 @@ exec %q "$@"
 ' "$(adr_id 1)" "$(command -v git)" > "$work/warn-git-bin/git"
 chmod +x "$work/warn-git-bin/git"
 PATH="$work/warn-git-bin:$PATH" expect pass "docs/adr-identifiers: a warning of git on stderr is no deleted ADR" "$d"
+
+# A git that cannot compute a blob identifier fails the rule docs/base-blobs.
+d="$(repo no-hash)"
+mkdir -p "$work/no-hash-bin"
+printf '#!/usr/bin/env bash
+[[ " $* " == *" hash-object "* ]] && { echo "fatal: cannot hash" >&2; exit 128; }
+exec %q "$@"
+' "$(command -v git)" > "$work/no-hash-bin/git"
+chmod +x "$work/no-hash-bin/git"
+cp "$d/docs/adr/$(adr_id 1).md" "$d/docs/adr/NUC-$(printf fixture-rule).md"
+git -C "${d:?}" add -A
+out="$(PATH="$work/no-hash-bin:$PATH" bash "$CHECK" --root "$d" 2>&1)"
+check "docs/base-blobs: a git that cannot hash a file" output_holds "$out" "[docs/base-blobs:compute] @ NUC.blobs"
+
+# A tree without a text file: the check fails rather than passing with nothing read.
+d="$work/no-text"
+mkdir -p "$d"
+git -C "${d:?}" init -q -b main
+expect fail "docs/files: a tree without a text file" "$d" "[docs/files:empty]"
 
 # --- the rule keys: one place names each check ----------------------------------------------
 

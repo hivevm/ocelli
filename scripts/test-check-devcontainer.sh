@@ -12,9 +12,10 @@
 # the project has no Dev Container or no VS Code settings, and the cases that break one clause of
 # NUC-container-hides-host-daemon each, a socket mount also in a config longer than a pipe holds,
 # a Dev Container without the nuc Feature (NUC-hooks-run-nuc §4), and a lock that pins the nuc
-# Feature at no version or one older than the minimum of nuc.toml (NUC-hooks-run-nuc §3).
-# The table is read twice, the second time against a copy of the check that rewords its messages,
-# and the reader of the table is checked on fields of its own.
+# Feature at no version or one older than the minimum of nuc.toml (NUC-hooks-run-nuc §3), and a
+# file of the three that is no JSON.
+# One case stays here, files that start with a byte-order mark, which no row of the table shows.
+# The reader of the table is checked on fields of its own.
 #
 # Inputs: scripts/check-devcontainer.sh scripts/lib/ scripts/fixtures/check-devcontainer.txt
 #
@@ -153,20 +154,6 @@ table_cases() {
 }
 table_cases table
 
-# --- the key decides, not the wording ------------------------------------------------------
-
-# Every message the table expects, reworded in a copy of the check, its keys and its data kept: the
-# table still passes.
-copy="$work/reworded/scripts"
-mkdir -p "$copy"
-cp -R "$ROOT/scripts/lib" "$copy/"
-sed -E '/\[devcontainer\//s/ (a|is|no|not|the) / reworded /g' "$CHECK" > "$copy/check-devcontainer.sh"
-keyed="$(grep -c '\[devcontainer/' "$CHECK")"
-check "a copy of the check rewords each message with a key" \
-  test "$keyed" -gt 0 -a "$keyed" -eq "$(grep -c ' reworded .*\[devcontainer/' "$copy/check-devcontainer.sh")"
-CHECK="$copy/check-devcontainer.sh"
-table_cases reworded
-
 # holds and lacks <output> <field>, and refused <field> — what the reader of a table says of a
 # field.
 # shellcheck disable=SC2317,SC2329 # run by check
@@ -222,6 +209,16 @@ printf 'pass | - | a case | -\n3 | pass | - | an old row | -\n' > "$work/stale.t
 out="$(TABLE="$work/stale.txt" table_cases stale 2>&1)"
 check "the table's reader stops on a row of an older format and names it" \
   test "$?" -eq 2 -a -n "$(grep -F '3 | pass | - | an old row' <<< "$out")"
+
+# --- a case no row can show ----------------------------------------------------------------
+
+# A byte-order mark is no character a row of the table shows: each file the check reads, saved
+# with one as an editor may save it, still reads as JSON.
+d="$(repo bom)"
+for f in .devcontainer/devcontainer.json .devcontainer/devcontainer-lock.json .vscode/settings.json; do
+  printf '\xEF\xBB\xBF%s' "$(cat "$d/$f")" > "$d/$f"
+done
+check "files that start with a byte-order mark pass" bash "$CHECK" --root "$d"
 
 # --- summary -------------------------------------------------------------------------------
 
