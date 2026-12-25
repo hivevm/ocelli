@@ -5,7 +5,7 @@
 #   2. the Dockerfile starts from mcr.microsoft.com/devcontainers/base:debian and installs the
 #      desktop host's Linux build library WebKitGTK (libwebkit2gtk-4.1-dev);
 #   3. devcontainer.json adds the Rust and the Bun Features (ARCH-rust-core-typescript-on-bun);
-#      that they are pinned and locked is the rules devcontainer/ of nuc check to hold
+#      that they are pinned and locked, the rules `devcontainer/*` of nuc check hold
 #      (NUC-container-hides-host-daemon §3);
 #   4. rust-toolchain.toml pins a channel.
 # Comment lines ('//' in the JSON, '#' in the Dockerfile) are ignored.

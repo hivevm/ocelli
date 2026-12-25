@@ -411,9 +411,10 @@ for the settings of its own host:
   `checks (ubuntu-latest)`, which this list then names instead of the job), and the check runs
   `build (macos-latest)` and `build (windows-latest)` of the **Platforms** workflow, which
   `nuc.toml` names as no gate. No rule holds them to this list, and the repository settings sensor
-  reports each of them as a required check this list does not name. It also requires a branch up
-  to date with `main` before it merges, so that the checks see what the merge produces, such as
-  two ADRs proposed in parallel under one identifier, and blocks force pushes and branch deletion;
+  reports each of them as a required check this list does not name. The ruleset also requires a
+  branch up to date with `main` before it merges, so that the checks see what the merge produces,
+  such as two ADRs proposed in parallel under one identifier, and blocks force pushes and branch
+  deletion;
 - enable **require a review from Code Owners** on that ruleset, so the two artifacts only a human
   decides, [`docs/SPECIFICATION.md`](docs/SPECIFICATION.md) and everything under
   [`docs/adr/`](docs/adr/)
