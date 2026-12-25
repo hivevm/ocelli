@@ -72,9 +72,9 @@ src-tauri/            # the desktop host (ARCH-tauri-desktop-host)
 src-web/              # the web interface the desktop host and the remote server show (ARCH-svelte-web-interface)
 flatpak/              # the Flatpak manifest of the release pipeline (OPS-tag-builds-draft-release)
 scripts/              # the project's own checks, their self-tests, and the measurements, each a
-                      # [[check]] of nuc.toml; lib/ keeps the copy of NUC v0.14.5's adr.sh and
-                      # git.sh that check-adr-text.sh sources; measure/generate-history.sh
-                      # writes the histories the measurements read
+                      # [[check]] of nuc.toml; lib/adr-text.sh keeps what check-adr-text.sh took
+                      # of NUC v0.14.5's library; measure/generate-history.sh writes the
+                      # histories the measurements read
 .githooks/            # git hooks, the pinned shims of nuc: nothing lands on main locally; checks
                       # before a commit, a merge, and a push; their blob list nuc.blobs
 nuc.toml              # the minimum nuc the hooks need, the rules it runs: the hook/ rules and
@@ -410,9 +410,10 @@ for the settings of its own host:
   a job by its name, a job with a matrix by one check run per entry, such as
   `checks (ubuntu-latest)`, which this list then names instead of the job), and the check runs
   `build (macos-latest)` and `build (windows-latest)` of the **Platforms** workflow, which
-  `nuc.toml` names as no gate and no rule holds to this list, and a branch up to date
-  with `main` before it merges, so that the checks see what the merge produces, such as two ADRs
-  proposed in parallel under one identifier, and blocks force pushes and branch deletion;
+  `nuc.toml` names as no gate. No rule holds them to this list, and the repository settings sensor
+  reports each of them as a required check this list does not name. It also requires a branch up
+  to date with `main` before it merges, so that the checks see what the merge produces, such as
+  two ADRs proposed in parallel under one identifier, and blocks force pushes and branch deletion;
 - enable **require a review from Code Owners** on that ruleset, so the two artifacts only a human
   decides, [`docs/SPECIFICATION.md`](docs/SPECIFICATION.md) and everything under
   [`docs/adr/`](docs/adr/)

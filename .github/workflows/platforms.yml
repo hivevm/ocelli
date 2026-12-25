@@ -1,8 +1,8 @@
 name: Platforms
 
 # Builds, tests, and lints on macOS and Windows (scripts/check-build.sh,
-# ARCH-rust-core-typescript-on-bun), so that code gated to one platform is compiled where it runs; then
-# the self-tests of the measurements, which the Measure workflow runs, the memory self-test
+# ARCH-rust-core-typescript-on-bun), so that code gated to one platform is compiled where it runs;
+# then the self-tests of the measurements, which the Measure workflow runs, the memory self-test
 # skipping itself off Linux. On Linux the Checks workflow runs the same scripts through nuc gate,
 # which runs on Linux alone: the gate's job needs a POSIX shell, and a gate step on Windows stands
 # for no check. So this workflow is no gate, nuc.toml names it under not_gates, and each script it

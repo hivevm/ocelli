@@ -162,5 +162,5 @@ run = [
   "scripts/measure-memory.sh", "scripts/test-measure-memory.sh",
   "scripts/measure-windows.sh", "scripts/test-measure-windows.sh",
   "scripts/measure-mutants.sh", "scripts/measure/generate-history.sh",
-  "scripts/lib/adr.sh", "scripts/lib/git.sh",
+  "scripts/lib/adr-text.sh",
 ]

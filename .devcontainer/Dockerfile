@@ -5,8 +5,8 @@ FROM mcr.microsoft.com/devcontainers/base:debian
 # -- System packages ----------------------------------------------------------
 # Includes the Tauri 2 Linux build dependencies (webkit2gtk 4.1).
 # Building bundles (deb/AppImage) works in-container; running the GUI via
-# `bun tauri dev` needs host display forwarding. ShellCheck lets the pre-push hook run the shell
-# lint CI runs; without it the lint skips itself locally.
+# `bun tauri dev` needs host display forwarding. ShellCheck lets nuc gate run the ShellCheck
+# checks of nuc.toml, as CI runs them; without it they fail locally.
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libwebkit2gtk-4.1-dev \
     libgtk-3-dev \

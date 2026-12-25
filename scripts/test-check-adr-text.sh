@@ -16,7 +16,7 @@
 # repository, and a base of zeros, with main and without, pass.
 #
 # Verifies: NUC-decisions-are-proposed-then-accepted
-# Inputs: scripts/check-adr-text.sh scripts/lib/ .agents/lib/
+# Inputs: scripts/check-adr-text.sh scripts/lib/adr-text.sh .agents/lib/
 #
 # Usage:
 #     scripts/test-check-adr-text.sh
