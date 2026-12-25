@@ -69,15 +69,17 @@ vocabulary in [`docs/GLOSSARY.md`](docs/GLOSSARY.md).
   [Dev Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)
   extension, or any DevContainer-compatible IDE
 - Docker / Podman (rootless) available on the host
-- Outside the Dev Container: bash 4.4 or later for the checks, 3.2 for the git hooks
-  ([NUC-checks-are-bash §1](docs/adr/NUC-checks-are-bash.md)); macOS ships 3.2
+- Outside the Dev Container: bash 4.4 or later for the checks
+  ([NUC-checks-are-bash §1](docs/adr/NUC-checks-are-bash.md)), which macOS does not ship, and
+  [`nuc`](https://github.com/hivevm/nuc-tools/releases) for the git hooks
+  ([NUC-hooks-run-nuc](docs/adr/NUC-hooks-run-nuc.md))
 
 ## Getting Started
 
 1. Open the repository in VS Code and choose **Reopen in Container**. The Dev Container and the
    preconfigured agent extensions build automatically, and the container enables the repository's
    git hooks with the merge settings they rely on ([Git hooks](CONTRIBUTING.md#git-hooks)). Working
-   outside the container? Run the three commands listed there yourself, once per clone.
+   outside the container? Run the commands listed there yourself, once per clone.
 2. Authenticate your coding agent inside the container (for Claude Code: `claude login`).
 3. Start working with the agent. Drive the work from the specification and the ADRs.
 
@@ -209,7 +211,7 @@ desktop, in `cli-state.json` under `$XDG_STATE_HOME/ocelli` (default `~/.local/s
 
 ## Template
 
-- **Template release:** v0.11.0 — the release of [NUC](https://github.com/hivevm/nuc) this
+- **Template release:** v0.14.2 — the release of [NUC](https://github.com/hivevm/nuc) this
   repository carries; a project moves the line when it takes up a later one
   ([NUC-releases-are-semver-tags §5](docs/adr/NUC-releases-are-semver-tags.md)).
 

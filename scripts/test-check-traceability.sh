@@ -77,7 +77,8 @@ adr() {
   } > "$dir/docs/adr/$(adr_id "$n").md"
 }
 
-# expect <pass|fail> <name> <dir> [needle] — run the check; when a needle is given, its output must contain it.
+# expect <pass|fail> <name> <dir> [needle] — run the check; when a needle is given, its output must
+# contain it.
 expect() {
   local want="$1" name="$2" dir="$3" needle="${4:-}"
   local out rc
@@ -124,12 +125,6 @@ adr "$d" 0001 "🟢 accepted" "**Not mechanically decidable:** only a human can 
 mark G-1 > "$d/tests/t.txt"
 expect pass "accepted ADR with a reasoned exemption" "$d"
 
-d="$(repo exempt-no-reason)"
-spec "$d" "**G-1** — it works."
-adr "$d" 0001 "🟢 accepted" "**Not mechanically decidable:**"
-mark G-1 > "$d/tests/t.txt"
-expect fail "exemption without a reason" "$d" "declared without a reason"
-
 d="$(repo uncited-criterion)"
 spec "$d" "**G-1** — it works."
 adr "$d" 0001 "🟡 proposed"
@@ -142,30 +137,6 @@ spec "$d" "**G-1** — a criterion whose text
 adr "$d" 0001 "🟡 proposed"
 mark "G-1 Q-1" > "$d/tests/t.txt"
 expect pass "a wrapped criterion is read like any other" "$d"
-
-d="$(repo no-identifier)"
-spec "$d" "it works, but carries no identifier."
-adr "$d" 0001 "🟡 proposed"
-: > "$d/tests/t.txt"
-expect fail "list item without an identifier" "$d" "without a bold G-n identifier"
-
-d="$(repo duplicate-identifier)"
-spec "$d" "**G-1** — it works." "**G-1** — it works twice."
-adr "$d" 0001 "🟡 proposed"
-mark G-1 > "$d/tests/t.txt"
-expect fail "identifier used twice" "$d" "appears twice"
-
-d="$(repo wrong-section)"
-SPEC_QUALITY="- **G-2** — a goal filed under quality." spec "$d" "**G-1** — it works."
-adr "$d" 0001 "🟡 proposed"
-mark "G-1 G-2" > "$d/tests/t.txt"
-expect fail "G-n under Quality Goals" "$d" "wrong section"
-
-d="$(repo unknown-criterion)"
-spec "$d" "**G-1** — it works."
-adr "$d" 0001 "🟡 proposed"
-mark "G-1 G-9" > "$d/tests/t.txt"
-expect fail "marker citing a criterion that does not exist" "$d" "'G-9', which is not a criterion"
 
 # Assembled so that check-docs.sh does not read this fixture as a stale reference.
 unknown="$(adr_id 42)"
@@ -201,7 +172,7 @@ checks_adr="$(sed -n 's/^CHECKS_ADR="\(.*\)"$/\1/p' "$CHECK")"
 check "the check names the ADR on the checks by a file of this tree" test -f "$ROOT/docs/adr/$checks_adr.md"
 n=0
 while IFS= read -r line; do
-  [[ "$line" =~ ^(pass|fail) ]] || continue
+  table_row "$line" "^(pass|fail) \\| " || continue
   n=$((n + 1))
   line="$(table_hyphens "${line//NUC:checks-are-bash/$checks_adr}")"
   IFS=$'\x1f' read -r want needle name tree <<< "${line// | /$'\x1f'}"
@@ -218,6 +189,7 @@ while IFS= read -r line; do
           > "$d/docs/adr/$file.md" ;;
       mark) mkdir -p "$(dirname "$d/$id")"; mark "${s#mark "$id" }" > "$d/$id" ;;
       file) mkdir -p "$(dirname "$d/$id")"; echo "text" > "$d/$id" ;;
+      text) mkdir -p "$(dirname "$d/$id")"; arg="${s#text "$id" }"; printf '%s\n' "${arg// ⏎ /$'\n'}" > "$d/$id" ;;
       *) echo "fixture table: unknown step '$op'" >&2; exit 1 ;;
     esac
   done <<< "${tree//; /$'\n'}"

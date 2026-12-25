@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Self-test of scripts/sensor-repo-settings.sh.
+# Self-test of scripts/host/github/sensor-repo-settings.sh.
 #
 # The sensor reads GitHub through gh; here a stand-in named by GH answers instead, with the lines
 # gh's --jq would print for each endpoint, kept in a fixture directory. Each case writes those
@@ -10,17 +10,17 @@
 # the --jq expressions make of GitHub's JSON is not run here, since it needs gh; that is review.
 #
 # Verifies: NUC-main-only-via-pr NUC-checks-are-bash
-# Inputs: scripts/sensor-repo-settings.sh scripts/lib/
+# Inputs: scripts/host/github/sensor-repo-settings.sh scripts/lib/
 #
 # Usage:
-#     scripts/test-sensor-repo-settings.sh
+#     scripts/host/github/test-sensor-repo-settings.sh
 # Exit code 0 when every case passes, 1 otherwise.
 
 set -uo pipefail
 
-# shellcheck source-path=SCRIPTDIR source=lib/selftest.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/selftest.sh"
-SENSOR="$ROOT/scripts/sensor-repo-settings.sh"
+# shellcheck source-path=SCRIPTDIR source=../../lib/selftest.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../../lib/selftest.sh"
+SENSOR="$ROOT/scripts/host/github/sensor-repo-settings.sh"
 
 # The stand-in for gh: 'repo view' prints the repository, 'api <path>' the fixture file of that
 # path, and fails where there is none, as gh does on an error.
@@ -94,6 +94,14 @@ printf '<!-- required-checks begin -->\n%s, `build (ubuntu-latest)`, `build (mac
 answer "$d" repos/owner/name/rules/branches/main \
   "$RULES"$'\n'"check${T}build (macos-latest)"$'\n'"check${T}build (ubuntu-latest)"
 expect "the check runs of a matrix job, as CONTRIBUTING.md names them, report nothing" "$d" 0 \
+  "nothing to report"
+d="$(repo capital)"
+# shellcheck disable=SC2016  # the backticks are literal Markdown, not a command substitution
+printf '<!-- required-checks begin -->\n%s, `Build_it`, `_Test (a)`\n<!-- required-checks end -->\n' \
+  "$CHECKS" > "$d/CONTRIBUTING.md"
+answer "$d" repos/owner/name/rules/branches/main \
+  "$RULES"$'\n'"check${T}Build_it"$'\n'"check${T}_Test (a)"
+expect "jobs named with a capital and an underscore, in both lists, report nothing" "$d" 0 \
   "nothing to report"
 d="$(repo matrix-missing)"
 # shellcheck disable=SC2016  # the backticks are literal Markdown, not a command substitution

@@ -1,18 +1,20 @@
 name: Checks
 
-# Enforces the repository's rules as CI. Pure bash + coreutils — nothing is installed
-# (ShellCheck, used by the shell job, ships preinstalled on the GitHub-hosted runner
-# image). scripts/check-all.sh is the local equivalent; the rule docs/check-lists of
-# scripts/check-docs.sh holds its list, the jobs of this workflow, and the required checks
-# named in CONTRIBUTING.md together. Each job runs a check after its own self-test, and each
+# Enforces the repository's rules as CI, in one job that calls scripts/check-all.sh, the runner
+# whose list the git hooks run locally by 'nuc gate' (NUC-host-is-an-adapter §4). The
+# runner holds the one list of checks, sensors, and self-tests; the rule github/check-lists of
+# scripts/host/github/check-github.sh holds that each job of a workflow calls it and runs no script
+# itself, and that the required checks named in CONTRIBUTING.md name this job. On a pull request
+# that changes a path under scripts/, .agents/skills/, or .githooks/, and on main, the runner
+# runs every self-test; on any other pull request it runs a self-test by its inputs. A
+# self-test that repeats the others runs by its inputs on every pull request (NUC-checks-are-bash
+# §6). The runner shows all each check and sensor printed, with --verbose, for the reviewer. Each
 # script's header says what it checks and which ADR it holds.
 #
-# The sensors report for the reviewer and fail on nothing they count, except the plain rules,
-# which this workflow runs with --require, and the action references once a project runs that
-# sensor with --require; their self-tests fail like any check's. The sensors job checks out the
-# full history because five sensors read it. The review binding sensor runs in
-# review-binding.yml, the repository settings sensor on a human's instruction
-# (NUC-checks-are-bash §7); this workflow runs the self-test of each.
+# Pure bash + coreutils — nothing is installed but nuc. ShellCheck, which the shell lint needs,
+# ships preinstalled on the GitHub-hosted runner image. The git hooks hand their work to nuc, and
+# the runner runs the self-test of the hooks, so the job installs nuc first by the Action of
+# hivevm/nuc-tools, which verifies it against the checksums of its release (NUC-hooks-run-nuc §4).
 #
 # The build, test, and lint job runs scripts/check-devcontainer-toolchain.sh (DEV-container-from-dockerfile), the Dev
 # Container's share of the toolchain, then scripts/check-build.sh (ARCH-rust-core-typescript-web), on Linux, macOS, and
@@ -25,8 +27,15 @@ name: Checks
 # Every action is pinned to a full commit SHA with its version as a comment, and Dependabot keeps
 # the pins current (SEC-actions-pinned-to-sha).
 #
-# Every job is bounded by a timeout — a hung step would otherwise occupy a runner until the
-# platform's own six-hour limit — and every checkout runs with 'persist-credentials: false': the
+# A project sets its toolchain up as steps of this job, before the runner, and adds no job of its
+# own; the runner runs its build, test, and lint script with a 'run' line. Where it needs one, the
+# job becomes a matrix, whose entries CONTRIBUTING.md then names as required checks, such as
+# 'checks (ubuntu-latest)'. A matrix runs every check of the template once per entry, so its
+# entries stay on Linux runners, where bash and ShellCheck are at hand, or the project accepts the
+# cost. The catalogue entry Toolchain of the propose-adr skill says how.
+#
+# The job is bounded by a timeout — a hung step would otherwise occupy a runner until the
+# platform's own six-hour limit — and the checkout runs with 'persist-credentials: false': the
 # workflow token is needed to fetch the code, not afterwards, and leaving it in .git/config makes
 # it readable to every later step and to anything they invoke.
 
@@ -56,7 +65,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  docs:
+  checks:
     runs-on: ubuntu-latest
     # The normalize self-test runs every other self-test again, the measurements' among them,
     # which build ocelli-measure.

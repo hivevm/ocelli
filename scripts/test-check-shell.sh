@@ -9,15 +9,16 @@
 # in-place flag fails and names the line, while a temporary file and a comment pass. A pipe into
 # grep with -q fails and names the line, while a here-string, a comment, grep -c, grep -q after
 # '||', and a POSIX sh script without pipefail pass; the forms that read the input whole report the
-# match of a producer that writes on after it, where the pipe reads none. Where ShellCheck is not
-# on PATH the lint skips ShellCheck, and so does this test with the cases that need it. The rules
+# match of a producer that writes on after it, where the pipe reads none. A tracked script the tree
+# lacks and the blob list beside the hooks are not linted. Where ShellCheck is not on PATH the lint
+# skips ShellCheck, and fails in CI; this test skips the cases that need it. The rules
 # shell/root, shell/bash-floor, and shell/mode run the cases of scripts/fixtures/check-shell.txt,
 # which says its format; inline beside them, the root.sh a script reads refuses a --root given
 # twice or standing as the value of an option, and a script the rules hold is started only when a
 # line asks for it.
 #
 # Verifies: NUC-checks-are-bash
-# Inputs: scripts/check-shell.sh scripts/lib/ scripts/fixtures/check-shell.txt scripts/check-devcontainer.sh scripts/check-docs.sh scripts/sensor-action-refs.sh scripts/sensor-binding-adrs.sh scripts/sensor-review-binding.sh
+# Inputs: scripts/check-shell.sh scripts/lib/ scripts/fixtures/check-shell.txt scripts/check-devcontainer.sh scripts/check-docs.sh scripts/sensor-binding-adrs.sh scripts/sensor-review-binding.sh
 #
 # Usage:
 #     scripts/test-check-shell.sh
@@ -141,6 +142,54 @@ d="$(repo grep-quiet-whole)"
 git -C "${d:?}" add find.sh
 expect 0 "a here-string, a comment, grep -c, and grep -q after || pass" "$d"
 
+# The forms the two rules read, one per line of a fixture, spelled with SED and GREP so that this
+# file passes its own lint. Each line of the first list is named, and no line of the second.
+forms_named=(
+  "SED -n -i 's/a/b/' f" "SED -E -i 's/a/b/' f" "SED -ni 's/a/b/' f" "SED -Ei 's/a/b/' f"
+  "SED --in-place 's/a/b/' f" "echo f | xargs SED -i"
+  "true |GREP -q a" "true | GREP --quiet a" "true | GREP --silent a" "true | GREP -x -q a"
+  "true | GREP -E -q a" "true | GREP -xq a" "true | GREP -Eq a"
+)
+forms_passed=("true" "SED -i.bak 's/a/b/' f" "parSED -i f" "true" "true" "true" "true" "true"
+  "# Never SED -i here." "# Never true | GREP -q a here.")
+# spelled <form...> — a script of the forms, one per line from line 2 on.
+spelled() {
+  local form
+  echo '#!/usr/bin/env bash'
+  for form in "$@"; do form="${form//SED/sed}"; echo "${form//GREP/grep}"; done
+}
+d="$(repo forms-named)"
+spelled "${forms_named[@]}" > "$d/forms.sh"
+out="$(bash "$CHECK" --root "$d" 2>&1)"
+for i in "${!forms_named[@]}"; do
+  check "the form '${forms_named[i]}' is named by its line" grep -qE "^forms\.sh:$((i + 2)): (GNU sed|a pipe into)" <<< "$out"
+done
+d="$(repo forms-passed)"
+spelled "${forms_passed[@]}" > "$d/forms.sh"
+expect 0 "a flag with its suffix, a word that ends in 'sed', and comments on lines 10 and 11 pass" "$d" \
+  "passed (1 scripts)"
+
+d="$(repo grep-quiet-sh-comment)"
+printf '#!/bin/sh\n# Sets no pipefail.\nprintf "%%s\\n" a b %s a\n' "$PIPE_Q" > "$d/find.sh"
+expect 0 "a POSIX sh script that names pipefail in a comment only pipes into grep -q" "$d"
+
+# A tracked script the working tree lacks is no file to lint, and the blob list beside the hooks is
+# no script.
+d="$(repo removed)"
+mkdir -p "$d/.githooks"
+printf '#!/usr/bin/env bash\ntrue\n' | tee "$d/kept.sh" > "$d/gone.sh"
+echo "release v1.2.3" > "$d/.githooks/nuc.blobs"
+git -C "${d:?}" add -A && rm "$d/gone.sh"
+expect 0 "a tracked script the working tree lacks and a blob list are not linted" "$d" "passed (1 scripts)"
+
+# Without ShellCheck the lint runs its own rules and says so; in CI it fails instead.
+without="$(path_without shellcheck)"
+CI='' PATH="$without" expect 0 "without ShellCheck, outside CI: the lint passes" "$d"
+CI=true PATH="$without" expect 1 "without ShellCheck, in CI: the lint fails" "$d"
+d="$(repo without-shellcheck)"
+spelled "SED -i 's/a/b/' f" > "$d/edit.sh"
+CI='' PATH="$without" expect 1 "without ShellCheck, outside CI: the rule on sed still runs" "$d" "edit.sh:2:"
+
 # The forms the fixed sites use, under pipefail, against a producer that writes its second line
 # after a delay, after grep has matched the first: each reports the match every time. The pipe
 # beside them shows the producer does what it is meant to: its last line is longer than a pipe
@@ -190,16 +239,9 @@ fi
 # A '--root' that stands where an option of the script takes its value is refused with exit 2
 # and the option's name, not read as the root: the option would be left without its value and
 # the directory as an argument the script may ignore, so that it read its own tree and passed.
-for pair in sensor-binding-adrs.sh:--path sensor-review-binding.sh:--hand-off \
-  sensor-action-refs.sh:--require; do
-  s="${pair%%:*}" opt="${pair#*:}"
-  out="$(cd "$work" && bash "$ROOT/scripts/$s" "$opt" --root "$work" 2>&1)"; rc=$?
-  if ((rc == 2)) && [[ "$out" == "$s: '$opt' needs a value, not '--root'"* ]]; then
-    passed=$((passed + 1))
-  else
-    failed=$((failed + 1)); echo "FAIL: $s refuses '$opt --root <dir>' (exit $rc): $out" >&2
-  fi
-done
+out="$(cd "$work" && bash "$ROOT/scripts/sensor-binding-adrs.sh" --path --root "$work" 2>&1)"; rc=$?
+check "sensor-binding-adrs.sh refuses '--path --root <dir>'" \
+  test "$rc" = 2 -a "${out%% — *}" = "sensor-binding-adrs.sh: '--path' needs a value, not '--root'"
 out="$(cd "$work" && bash "$ROOT/scripts/check-docs.sh" "" --root "$work" 2>&1)"; rc=$?
 check "an empty argument before --root is no option that takes a value" \
   test "$rc" = 2 -a "${out%% — *}" = "check-docs.sh: unknown argument ''"
@@ -242,6 +284,19 @@ printf '#!/usr/bin/env bash\nsource "$(dirname "${BASH_SOURCE[0]}")/lib/bash.sh"
 out="$(bash "$CHECK" --root "$d" 2>&1)"
 check "a held script whose floor does not stop it, started by the rule, marks no file of its own tree" \
   test ! -e "$d/ran" -a -n "$(grep -F "[shell/bash-floor:silent]" <<< "$out")"
+
+# Without --root, a script reads the repository it lives in, also from a host's subdirectory,
+# scripts/host/<host>/ (NUC-checks-are-bash §9).
+# Verifies: NUC-host-is-an-adapter
+d="$(repo host-root)"
+mkdir -p "$d/scripts/host/acme" && cp -R "$ROOT/scripts/lib" "$d/scripts/"
+for s in scripts/own.sh scripts/host/acme/own.sh; do
+  # shellcheck disable=SC2016 # the fixture's lines are its own
+  printf '#!/usr/bin/env bash\nsource "$(dirname "${BASH_SOURCE[0]}")/%slib/root.sh"\nusage="%s [--root <dir>]"\nenter_root "${BASH_SOURCE[0]}" "$usage" "$@"\necho "$ROOT"\n' \
+    "$([[ "$s" == scripts/host/* ]] && echo ../../)" "$s" > "$d/$s"
+  check "$s without --root reads the repository it lives in" \
+    test "$(cd "$work" && bash "$d/$s")" = "$(cd "$d" && pwd)"
+done
 
 # The command a finding of shell/mode names fixes the mode, though the path holds a space.
 d="$(repo mode-command)"
@@ -311,13 +366,24 @@ kind() {
       printf '%b' 'enter_root "${BASH_SOURCE[0]}" "$usage" "$@"\nset -- "${ARGS[@]}"\nwhile (($#)); do\n'
       printf '%b' '  case "$1" in\n    "--path" | -p)\n      echo "${2:-}"\n      shift 2\n      ;;\n'
       printf '%b' '    *) break ;;\n  esac\ndone\n'"$rest" ;;
+    oneline | onelined)
+      local valued='[--base <ref>] [--path-2 <path>]'
+      [[ "$2" == onelined ]] || valued='[--base <ref>] [--path-2]'
+      printf '%b' "$head$src/bash.sh\"\n$src/root.sh\"\n"'usage="'"$1"' [--root <dir>] '"$valued"'"\n'
+      printf '%b' 'enter_root "${BASH_SOURCE[0]}" "$usage" "$@"\nset -- "${ARGS[@]}"\nwhile (($#)); do\n'
+      printf '%b' '  case "$1" in\n    --base) echo "${2:-}"; shift 2 ;;\n    --path-2) echo "${2:-}"; shift 2 ;;\n'
+      printf '%b' '    *) break ;;\n  esac\ndone\n'"$rest" ;;
+    commented) printf '%b' "$head$src/bash.sh\"\n$src/root.sh\"\n$enter$rest"'  # --path) echo "$2"\necho "$ROOT"\n' ;;
+    nameless)
+      printf '%b' "$head$src/bash.sh\"\n$src/root.sh\"\n$enter"'[[ "${ARGS[*]}" != *--verbose* ]] || exit 2\n'"$rest" ;;
+    selftest) printf '%b' "$head$src/selftest.sh\"\necho ok\n" ;;
     *) echo "fixture table: unknown kind '$2'" >&2; exit 2 ;;
   esac
 }
 
 n=0
 while IFS= read -r line; do
-  [[ "$line" =~ ^(pass|fail) ]] || continue
+  table_row "$line" "^(pass|fail) \\| " || continue
   n=$((n + 1))
   IFS=$'\x1f' read -r want needle name tree <<< "${line// | /$'\x1f'}"
   d="$(repo "table-$n")"

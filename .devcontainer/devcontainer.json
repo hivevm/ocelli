@@ -62,7 +62,11 @@
     // Bun, the web interface's package manager and task runner (ARCH-rust-core-typescript-web).
     "ghcr.io/devcontainers-extra/features/bun:1": {
       "version": "1.4.1"
-    }
+    },
+    // nuc — the binary the git hooks under .githooks/ hand their work to; without it
+    // they run no check and only guard main (NUC-hooks-run-nuc §4, §7). The Feature verifies the
+    // binary against the checksums of its release.
+    "ghcr.io/hivevm/features/nuc:0": {}
   },
 
   "customizations": {

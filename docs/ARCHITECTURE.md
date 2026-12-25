@@ -47,6 +47,12 @@ with `--allow-writes`, and then writes as the user it runs as
 ships to nobody, is the one part that runs the git binary and fetches over the network: the corpus
 of public repositories, in the Measure workflow.
 
+The host crosses the boundary through its adapter alone: what the host reads and the scripts
+that call it, on GitHub `.github/` and `scripts/host/github/`. The core of the template, its
+scripts and their library, the git hooks, and the scripts of the skills, needs git and bash alone
+([NUC-host-is-an-adapter](adr/NUC-host-is-an-adapter.md)). Its hooks hand their work to `nuc`
+where it is installed ([NUC-hooks-run-nuc](adr/NUC-hooks-run-nuc.md)).
+
 ## Building blocks
 
 The parts the system is made of, each with one responsibility, named in the vocabulary of
