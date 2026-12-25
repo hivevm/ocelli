@@ -162,7 +162,7 @@ fi
 kill "$foreign" 2>/dev/null
 wait "$foreign" 2>/dev/null
 
-# Without OCELLI_MEASURE_ALL the measurement skips itself, as in scripts/check-all.sh, and
+# Without OCELLI_MEASURE_ALL the measurement skips itself, as in nuc gate, and
 # measures nothing.
 out="$(env -u OCELLI_MEASURE_ALL OCELLI_MEASURE=/nonexistent bash "$SCRIPT" 2>&1)"; rc=$?
 if ((rc == 0)) && [[ "$out" == "Desktop memory (Q-3): skipped"* ]]; then

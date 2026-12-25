@@ -48,8 +48,8 @@ ships to nobody, is the one part that runs the git binary and fetches over the n
 of public repositories, in the Measure workflow.
 
 The host crosses the boundary through its adapter alone: what the host reads and the scripts
-that call it, on GitHub `.github/` and `scripts/host/github/`. The core of the template, its
-scripts and their library, the git hooks, and the scripts of the skills, needs git and bash alone
+that call it, on GitHub under `.github/`. The core of the template, its checks, the git hooks, and
+the scripts of the skills with their library, needs git and bash alone
 ([NUC-host-is-an-adapter](adr/NUC-host-is-an-adapter.md)). Its hooks hand their work to `nuc`
 where it is installed ([NUC-hooks-run-nuc](adr/NUC-hooks-run-nuc.md)).
 
@@ -170,8 +170,9 @@ golden path and the test pattern an agent copies from are named here.
   in `guard.rs`, `remote.rs`, and `confine.rs`, and the turns' `common_dir` and `refs_digest` in
   `refs.rs`, one mutant at a time and lists each one the suites of the git adapter and the remote
   server let through. All four run weekly and on demand in `.github/workflows/measure.yml`, not in
-  the checks ([ARCH-rust-core-typescript-web](adr/ARCH-rust-core-typescript-web.md)); the checks run
-  only their self-tests.
+  the checks
+  ([ARCH-rust-core-typescript-on-bun](adr/ARCH-rust-core-typescript-on-bun.md));
+  the checks run only their self-tests.
 - **Host commands** (`crates/commands`, `ocelli-commands`) — the commands and events of a host of
   the web interface, once for the desktop host and the remote server, free of any transport
   ([API-websocket-per-tab](adr/API-websocket-per-tab.md)). A `Host` holds what one window or tab has

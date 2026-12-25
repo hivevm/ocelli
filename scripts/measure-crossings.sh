@@ -23,8 +23,8 @@ set -uo pipefail
 
 # A corpus file named relative is read from where the script was started.
 here="$PWD"
-# shellcheck source-path=SCRIPTDIR source=lib/root.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/root.sh"
+# shellcheck source-path=SCRIPTDIR source=../.agents/lib/root.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/root.sh"
 usage="scripts/measure-crossings.sh [--root <dir>] [<corpus>]"
 enter_root "${BASH_SOURCE[0]}" "$usage" "$@"
 # An empty list expanded so that bash 3.2, which the macOS build job runs, reads it under set -u.
@@ -32,10 +32,10 @@ set -- ${ARGS[@]+"${ARGS[@]}"}
 rest_args "${BASH_SOURCE[0]}" "$usage" 1 "$@"
 [[ $# -eq 0 || "$1" == /* ]] || set -- "$here/$1"
 
-# A measurement takes minutes, and scripts/check-all.sh runs every script a workflow runs, so it
+# A measurement takes minutes, and nuc gate runs every script a workflow runs, so it
 # skips itself unless OCELLI_MEASURE_ALL=1, which .github/workflows/measure.yml sets.
 if [[ "${OCELLI_MEASURE_ALL:-}" != 1 ]]; then
-  echo "Edge crossings (Q-1): skipped — measured weekly by .github/workflows/measure.yml; OCELLI_MEASURE_ALL=1 measures here."
+  echo "Edge crossings (Q-1): skipped — measured weekly by the Measure workflow; OCELLI_MEASURE_ALL=1 measures here."
   exit 0
 fi
 

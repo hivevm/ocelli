@@ -4,7 +4,8 @@
 # check-docs.sh fails on a field written in any other form, so every other reader may take the
 # list item for granted.
 # The identifier of an ADR is read one way too: '<CAT>-<slug>' in the file '<CAT>-<slug>.md'
-# (NUC-adrs-are-named-by-category §1).
+# Sourced by scripts/check-adr-text.sh: a copy of the library of NUC v0.14.5, kept beside it, since
+# NUC v0.15.0 ships it no longer.
 # Sourced by the checks and sensors that read an ADR's file name, identifier, or header.
 
 # An identifier: a category key of two to five capital letters, a hyphen, and a

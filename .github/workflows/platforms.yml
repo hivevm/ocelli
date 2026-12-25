@@ -1,0 +1,77 @@
+name: Platforms
+
+# Builds, tests, and lints on macOS and Windows (scripts/check-build.sh,
+# ARCH-rust-core-typescript-on-bun), so that code gated to one platform is compiled where it runs; then
+# the self-tests of the measurements, which the Measure workflow runs, the memory self-test
+# skipping itself off Linux. On Linux the Checks workflow runs the same scripts through nuc gate,
+# which runs on Linux alone: the gate's job needs a POSIX shell, and a gate step on Windows stands
+# for no check. So this workflow is no gate, nuc.toml names it under not_gates, and each script it
+# runs is one of the [[check]] tables there. Its jobs are required checks all the same
+# (CONTRIBUTING.md, Repository settings).
+#
+# Every action is pinned to a full commit SHA with its version as a comment, and Dependabot keeps
+# the pins current (SEC-actions-pinned-to-sha). Every job is bounded by a timeout, and every
+# checkout runs with 'persist-credentials: false', as in checks.yml.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "17 5 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # rust-toolchain.toml pins the version and the components; rustup materialises it.
+      - name: Set up the pinned Rust toolchain
+        run: rustup show active-toolchain
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - name: Install the web interface's dependencies from the lockfile
+        run: bun install --frozen-lockfile
+      - name: Build, test, and lint
+        run: bash scripts/check-build.sh
+      # Verifies: OPS-openssl-vendored-on-macos — no macOS binary loads a library outside the system, such as the
+      # build machine's Homebrew OpenSSL, which a Mac without Homebrew does not have.
+      - name: Check that the macOS binaries load only the system's libraries
+        if: runner.os == 'macOS'
+        run: |
+          status=0
+          for bin in target/debug/ocelli target/debug/ocelli-cli target/debug/ocelli-server; do
+            foreign="$(otool -L "$bin" | tail -n +2 | awk '{ print $1 }' |
+              grep -v -E '^(/usr/lib/|/System/Library/)' || true)"
+            if [ -n "$foreign" ]; then
+              echo "::error::$bin loads libraries outside the system: $(echo $foreign)"
+              status=1
+            fi
+          done
+          exit "$status"
+      # The weekly measurement's script, tried on two small repositories (feature spec #11).
+      - name: Self-test the measurement of edge crossings
+        run: bash scripts/test-measure-crossings.sh
+      # Off Linux it skips with a notice: the measurement reads /proc (#11).
+      - name: Self-test the measurement of the desktop application's memory
+        run: bash scripts/test-measure-memory.sh
+      # The weekly measurement of Q-2, tried on a small generated repository (feature spec #27).
+      - name: Self-test the measurement of the waits on a large history
+        run: bash scripts/test-measure-windows.sh

@@ -4,7 +4,7 @@
 #   1. devcontainer.json builds from .devcontainer/Dockerfile instead of naming an image;
 #   2. the Dockerfile starts from mcr.microsoft.com/devcontainers/base:debian and installs the
 #      desktop host's Linux build library WebKitGTK (libwebkit2gtk-4.1-dev);
-#   3. devcontainer.json adds the Rust and the Bun Features (ARCH-rust-core-typescript-web); that they are pinned and
+#   3. devcontainer.json adds the Rust and the Bun Features (ARCH-rust-core-typescript-on-bun); that they are pinned and
 #      locked is scripts/check-devcontainer.sh's to check (NUC-container-hides-host-daemon §3);
 #   4. rust-toolchain.toml pins a channel.
 # Comment lines ('//' in the JSON, '#' in the Dockerfile) are ignored.
@@ -15,8 +15,8 @@
 
 set -uo pipefail
 
-# shellcheck source-path=SCRIPTDIR source=lib/root.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/root.sh"
+# shellcheck source-path=SCRIPTDIR source=../.agents/lib/root.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/root.sh"
 usage="scripts/check-devcontainer-toolchain.sh [--root <dir>]"
 enter_root "${BASH_SOURCE[0]}" "$usage" "$@"
 # The build job runs this script on macOS with the bash the system ships, 3.2, where an empty array

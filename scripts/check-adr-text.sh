@@ -23,7 +23,7 @@
 # that passes by it is listed, for the human who reads the run. The template repository, which
 # still carries TEMPLATE-SETUP.md, corrects its own ADRs in place
 # (NUC-decisions-are-proposed-then-accepted §6), so there the check passes whole. The 'NUC-' base is
-# not read: a take-up replaces it, and the rule docs/base-blobs of check-docs.sh holds it.
+# not read: a take-up replaces it, and the rule docs/base-blobs of nuc check holds it.
 #
 # Pure bash + git (2.36 or later, for --remerge-diff). Usage:
 #     scripts/check-adr-text.sh [--root <dir>] [base [head]]
@@ -41,8 +41,8 @@ set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib/git.sh"
 # shellcheck source-path=SCRIPTDIR source=lib/adr.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/adr.sh"
-# shellcheck source-path=SCRIPTDIR source=lib/root.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/root.sh"
+# shellcheck source-path=SCRIPTDIR source=../.agents/lib/root.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/root.sh"
 
 usage="scripts/check-adr-text.sh [--root <dir>] [<base> [<head>]]"
 enter_root "${BASH_SOURCE[0]}" "$usage" "$@"

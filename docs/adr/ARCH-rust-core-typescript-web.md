@@ -1,7 +1,7 @@
 # ARCH-rust-core-typescript-web: Rust for the core, the terminal application, and the servers, TypeScript on Bun for the one web interface
 
-- **Status:** 🟢 accepted
-- **Date:** 2026-10-04
+- **Status:** ⚪ superseded by ARCH-rust-core-typescript-on-bun
+- **Date:** 2026-12-25
 - **Deciders:** Markus Brigl
 - **Applies to:** the workspace manifests, `rust-toolchain.toml`, `package.json` and `bun.lock`, `scripts/check-build.sh`, the build job of `.github/workflows/checks.yml`, and the Build, Test & Run section of `README.md`
 - **Role:** toolchain

@@ -16,7 +16,7 @@
 # repository, and a base of zeros, with main and without, pass.
 #
 # Verifies: NUC-decisions-are-proposed-then-accepted
-# Inputs: scripts/check-adr-text.sh scripts/lib/
+# Inputs: scripts/check-adr-text.sh scripts/lib/ .agents/lib/
 #
 # Usage:
 #     scripts/test-check-adr-text.sh
@@ -24,8 +24,8 @@
 
 set -uo pipefail
 
-# shellcheck source-path=SCRIPTDIR source=lib/selftest.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/selftest.sh"
+# shellcheck source-path=SCRIPTDIR source=../.agents/lib/selftest.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/selftest.sh"
 CHECK="$ROOT/scripts/check-adr-text.sh"
 
 # g <dir> <git args...> — git in the fixture with a fixed identity.

@@ -1,8 +1,38 @@
 # The nuc the git hooks hand their work to (NUC-hooks-run-nuc §3): the minimum release, at least
-# the one the shims under .githooks/ come from, and every hook/ rule of it, none of which a
-# project removes.
-minimum = "0.11.0"
+# the one the shims under .githooks/ come from, and the rules it runs: every hook/ rule of it, none
+# of which a project removes, and each rule of the list nuc carries for the template release.
+minimum = "0.13.0"
 rules = [
+  "boundary/core",
+  "budget/list",
+  "budget/size",
+  "devcontainer/definition",
+  "devcontainer/git-settings",
+  "devcontainer/lock",
+  "devcontainer/mount-path",
+  "devcontainer/nuc",
+  "devcontainer/settings",
+  "devcontainer/socket",
+  "docs/adr-header",
+  "docs/adr-identifiers",
+  "docs/adr-index",
+  "docs/adr-link-targets",
+  "docs/adr-refs",
+  "docs/adr-supersessions",
+  "docs/base-blobs",
+  "docs/check-lists",
+  "docs/check-tables",
+  "docs/links",
+  "docs/opens-no-issue",
+  "docs/project-layout",
+  "docs/prose-width",
+  "docs/section-refs",
+  "docs/skill-pointers",
+  "docs/template-identity",
+  "docs/template-release",
+  "github/check-lists",
+  "github/opens-no-issue",
+  "github/template-identity",
   "hook/commit-docs",
   "hook/commit-on-main",
   "hook/concluded-merge-on-feat",
@@ -14,4 +44,123 @@ rules = [
   "hook/push-checks",
   "hook/push-fixups",
   "hook/push-to-main",
+  "hooks/pin",
+  "hooks/toml",
+  "shell/mode",
+  "traceability/citations",
+  "traceability/coverage",
+  "traceability/criteria",
+  "traceability/sensor-tests",
+]
+
+# The workflows that are no gate (nuc 0.13.0): release.yml builds and publishes the installers on
+# a tag (OPS-tag-builds-draft-release); measure.yml runs the measurements weekly, which clone real
+# repositories, build in release, and mutate the git adapter; platforms.yml builds, tests, and
+# lints on macOS and Windows, where the gate does not run, and its jobs are required checks all
+# the same (CONTRIBUTING.md, Repository settings).
+not_gates = [
+  ".github/workflows/measure.yml",
+  ".github/workflows/platforms.yml",
+  ".github/workflows/release.yml",
+]
+
+# The checks the list does not carry, which nuc gate runs beside it: the self-tests of the scripts
+# under .agents/ and .github/scripts/, and ShellCheck on those scripts; then the project's own,
+# the checks, self-tests, and measurements under scripts/, and ShellCheck on them.
+
+[[check]]
+label = "Claim self-test"
+run = ["bash", ".agents/skills/work-tickets/test-claim.sh"]
+
+[[check]]
+label = "Normalize map self-test (skill)"
+run = ["bash", ".agents/skills/normalize/test-remap.sh"]
+
+[[check]]
+label = "Repository settings sensor self-test (adapter)"
+run = ["bash", ".github/scripts/test-sensor-repo-settings.sh"]
+
+[[check]]
+label = "ShellCheck"
+run = [
+  "shellcheck", "-x",
+  ".agents/lib/bash.sh", ".agents/lib/pin.sh", ".agents/lib/root.sh", ".agents/lib/selftest.sh",
+  ".agents/lib/ticket.sh",
+  ".agents/skills/normalize/remap.sh", ".agents/skills/normalize/test-remap.sh",
+  ".agents/skills/work-tickets/claim.sh", ".agents/skills/work-tickets/test-claim.sh",
+  ".github/scripts/sensor-repo-settings.sh", ".github/scripts/test-sensor-repo-settings.sh",
+]
+
+# Verifies: SEC-actions-pinned-to-sha — the sensor fails on any action not pinned to a full commit
+# SHA, and on a .github/dependabot.yml without its github-actions entry.
+[[check]]
+label = "Action references (SEC-actions-pinned-to-sha)"
+run = ["nuc", "sense", "action-refs", "--require", "sha"]
+
+[[check]]
+label = "Accepted ADR text self-test"
+run = ["bash", "scripts/test-check-adr-text.sh"]
+
+# Verifies: NUC-decisions-are-proposed-then-accepted — an accepted ADR's text changes only in a
+# normalization (§6). It reads from main's merge base.
+[[check]]
+label = "Accepted ADR text"
+run = ["bash", "scripts/check-adr-text.sh"]
+
+[[check]]
+label = "Dev Container toolchain self-test"
+run = ["bash", "scripts/test-check-devcontainer-toolchain.sh"]
+
+[[check]]
+label = "Dev Container toolchain"
+run = ["bash", "scripts/check-devcontainer-toolchain.sh"]
+
+[[check]]
+label = "Build gate self-test"
+run = ["bash", "scripts/test-check-build.sh"]
+
+[[check]]
+label = "Build, test, lint"
+run = ["bash", "scripts/check-build.sh"]
+
+[[check]]
+label = "Measurement self-test"
+run = ["bash", "scripts/test-measure-crossings.sh"]
+
+[[check]]
+label = "Memory measurement self-test"
+run = ["bash", "scripts/test-measure-memory.sh"]
+
+[[check]]
+label = "Window measurement self-test"
+run = ["bash", "scripts/test-measure-windows.sh"]
+
+[[check]]
+label = "Edge crossings (Q-1)"
+run = ["bash", "scripts/measure-crossings.sh"]
+
+[[check]]
+label = "Waits on a large history (Q-2)"
+run = ["bash", "scripts/measure-windows.sh"]
+
+[[check]]
+label = "Desktop memory (Q-3)"
+run = ["bash", "scripts/measure-memory.sh"]
+
+[[check]]
+label = "Mutants of the git adapter's guards"
+run = ["bash", "scripts/measure-mutants.sh"]
+
+[[check]]
+label = "ShellCheck (project)"
+run = [
+  "shellcheck", "-x",
+  "scripts/check-adr-text.sh", "scripts/test-check-adr-text.sh",
+  "scripts/check-build.sh", "scripts/test-check-build.sh",
+  "scripts/check-devcontainer-toolchain.sh", "scripts/test-check-devcontainer-toolchain.sh",
+  "scripts/measure-crossings.sh", "scripts/test-measure-crossings.sh",
+  "scripts/measure-memory.sh", "scripts/test-measure-memory.sh",
+  "scripts/measure-windows.sh", "scripts/test-measure-windows.sh",
+  "scripts/measure-mutants.sh", "scripts/measure/generate-history.sh",
+  "scripts/lib/adr.sh", "scripts/lib/git.sh",
 ]

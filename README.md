@@ -87,7 +87,8 @@ vocabulary in [`docs/GLOSSARY.md`](docs/GLOSSARY.md).
 
 <!-- This section is the single source for build/test/lint/run commands; both humans and agents
      rely on it, and the rule file names it. scripts/check-build.sh runs the build, test, and lint
-     commands, locally through scripts/check-all.sh and in CI through the build job. -->
+     commands, a [[check]] of nuc.toml: locally and in CI through nuc gate, and on macOS and
+     Windows in the build job of the Platforms workflow. -->
 
 Install the dependencies from the lockfile first, in each clone and worktree, and again after a
 dependency changes:
@@ -211,7 +212,7 @@ desktop, in `cli-state.json` under `$XDG_STATE_HOME/ocelli` (default `~/.local/s
 
 ## Template
 
-- **Template release:** v0.14.5 — the release of [NUC](https://github.com/hivevm/nuc) this
+- **Template release:** v0.15.0 — the release of [NUC](https://github.com/hivevm/nuc) this
   repository carries; a project moves the line when it takes up a later one
   ([NUC-releases-are-semver-tags §5](docs/adr/NUC-releases-are-semver-tags.md)).
 

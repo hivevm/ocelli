@@ -1,6 +1,6 @@
 # shellcheck shell=bash
-# What the checks and sensors ask git the same way. Sourced by scripts/check-all.sh and by the
-# sensors that compare a change with main.
+# What the checks and sensors ask git the same way: a copy of the library of NUC v0.14.5, kept
+# beside scripts/check-adr-text.sh, which sources it, since NUC v0.15.0 ships it no longer.
 
 # main_merge_base <head> — the merge base of head with origin/main, else with main, in the
 # repository of the current directory; prints nothing and returns 1 when neither exists. The
