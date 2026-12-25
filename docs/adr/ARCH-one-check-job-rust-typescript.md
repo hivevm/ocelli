@@ -1,7 +1,7 @@
 # ARCH-one-check-job-rust-typescript: Rust for the core, the terminal application, and the servers, TypeScript on Bun for the one web interface, built on Linux in the one check job and on macOS and Windows beside it
 
-- **Status:** 🟢 accepted
-- **Date:** 2026-12-19
+- **Status:** ⚪ superseded by ARCH-rust-typescript-by-nuc-gate
+- **Date:** 2026-12-25
 - **Deciders:** Markus Brigl
 - **Applies to:** the workspace manifests, `rust-toolchain.toml`, `package.json` and `bun.lock`, `scripts/check-build.sh`, the job of `.github/workflows/checks.yml`, `.github/workflows/platforms.yml`, and the Build, Test & Run section of `README.md`
 - **Supersedes:** [ARCH-rust-core-typescript-web](ARCH-rust-core-typescript-web.md)

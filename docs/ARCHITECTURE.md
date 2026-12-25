@@ -49,8 +49,8 @@ ships to nobody, is the one part that runs the git binary and fetches over the n
 of public repositories, in the Measure workflow.
 
 The host crosses the boundary through its adapter alone: what the host reads and the scripts
-that call it, on GitHub `.github/` and `scripts/host/github/`. The core of the template, its
-scripts and their library, the git hooks, and the scripts of the skills, needs git and bash alone
+that call it, on GitHub under `.github/`. The core of the template, its checks, the git hooks, and
+the scripts of the skills with their library, needs git and bash alone
 ([NUC-host-is-an-adapter](adr/NUC-host-is-an-adapter.md)). Its hooks hand their work to `nuc`
 where it is installed ([NUC-hooks-run-nuc](adr/NUC-hooks-run-nuc.md)).
 
@@ -172,7 +172,7 @@ golden path and the test pattern an agent copies from are named here.
   `refs.rs`, one mutant at a time and lists each one the suites of the git adapter and the remote
   server let through or do not end on in time. All four run weekly and on demand in
   `.github/workflows/measure.yml`, not in the checks
-  ([ARCH-one-check-job-rust-typescript](adr/ARCH-one-check-job-rust-typescript.md)); the checks run
+  ([ARCH-rust-typescript-by-nuc-gate](adr/ARCH-rust-typescript-by-nuc-gate.md)); the checks run
   only their self-tests.
 - **Host commands** (`crates/commands`, `ocelli-commands`) — the commands and events of a host of
   the web interface, once for the desktop host and the remote server, free of any transport
@@ -278,9 +278,9 @@ golden path and the test pattern an agent copies from are named here.
   [VIEW-themes-tokens-and-palettes](adr/VIEW-themes-tokens-and-palettes.md),
   [VIEW-repository-sidebar](adr/VIEW-repository-sidebar.md)).
 - **Build and release** (`.github/workflows`) — `checks.yml` builds, tests, and lints on Linux in
-  the one job that runs `scripts/check-all.sh`, and `platforms.yml` does the same through
+  the one job that runs `nuc gate`, and `platforms.yml` does the same through
   `scripts/check-build.sh` on macOS and Windows
-  ([ARCH-one-check-job-rust-typescript](adr/ARCH-one-check-job-rust-typescript.md)). A `v*` tag
+  ([ARCH-rust-typescript-by-nuc-gate](adr/ARCH-rust-typescript-by-nuc-gate.md)). A `v*` tag
   starts `release.yml`, which attaches the desktop application's installers for the three systems
   and a Flatpak bundle, from the manifest in `flatpak/`, to a draft release the maintainer
   publishes ([OPS-tag-builds-draft-release](adr/OPS-tag-builds-draft-release.md)).

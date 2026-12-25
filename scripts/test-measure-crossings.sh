@@ -107,7 +107,7 @@ OCELLI_MEASURE="$(stub 'commits: 9\\nmain line: none\\nocelli crossings: 3\\ngit
 OCELLI_MEASURE="$(stub 'commits: 9\\n')" \
   expect "counts that cannot be read fail the run" 1 "Measurement FAILED for: straight" "$work/one"
 
-# Without OCELLI_MEASURE_ALL the measurement skips itself, as in scripts/check-all.sh, and
+# Without OCELLI_MEASURE_ALL the measurement skips itself, as in nuc gate, and
 # measures nothing.
 out="$(env -u OCELLI_MEASURE_ALL OCELLI_MEASURE=/nonexistent bash "$SCRIPT" 2>&1)"; rc=$?
 if ((rc == 0)) && [[ "$out" == "Edge crossings (Q-1): skipped"* ]]; then

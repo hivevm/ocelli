@@ -74,7 +74,7 @@ verdict "a first window of exactly the limit misses Q-2" 2000 1.0 1 missed
 verdict "a window of exactly the limit misses Q-2" 10.0 100 1 missed
 verdict "a first window far over the limit misses Q-2" 3378.8 1.1 1 missed
 
-# Without OCELLI_MEASURE_ALL the measurement skips itself, as in scripts/check-all.sh, and
+# Without OCELLI_MEASURE_ALL the measurement skips itself, as in nuc gate, and
 # measures nothing.
 out="$(env -u OCELLI_MEASURE_ALL OCELLI_MEASURE=/nonexistent bash "$SCRIPT" 2>&1)"; rc=$?
 if ((rc == 0)) && [[ "$out" == "Waits on a large history (Q-2): skipped"* ]]; then
