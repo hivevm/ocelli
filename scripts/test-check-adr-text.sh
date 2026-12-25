@@ -18,7 +18,7 @@
 # A normalize skill whose step 5 of section 2 does not name the line fails, and one that does passes.
 #
 # Verifies: NUC-decisions-are-proposed-then-accepted
-# Inputs: scripts/check-adr-text.sh scripts/lib/
+# Inputs: scripts/check-adr-text.sh scripts/lib/adr-text.sh .agents/lib/
 #
 # Usage:
 #     scripts/test-check-adr-text.sh
@@ -26,8 +26,8 @@
 
 set -uo pipefail
 
-# shellcheck source-path=SCRIPTDIR source=lib/selftest.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/selftest.sh"
+# shellcheck source-path=SCRIPTDIR source=../.agents/lib/selftest.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/selftest.sh"
 CHECK="$ROOT/scripts/check-adr-text.sh"
 # CI sets it on a push to main; a fixture knows no commit of this repository.
 unset ADR_TEXT_BASE

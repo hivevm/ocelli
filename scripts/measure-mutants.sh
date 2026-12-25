@@ -7,7 +7,7 @@
 # refs_digest in crates/git/src/refs.rs), which the remote server's tests decide too, so the web
 # interface must be built first: each mutant changes one guard, and the suites of the git adapter
 # and the server must fail on it. A mutant the suite lets through is a guard no test decides
-# (ARCH-one-check-job-rust-typescript). The surviving mutants are listed, and so are those whose
+# (ARCH-rust-typescript-by-nuc-gate). The surviving mutants are listed, and so are those whose
 # suite ran into its time limit, which decides nothing. Both lists are appended to the job summary
 # when GITHUB_STEP_SUMMARY is set.
 #
@@ -21,15 +21,15 @@
 
 set -uo pipefail
 
-# shellcheck source-path=SCRIPTDIR source=lib/bash.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/bash.sh"
-# shellcheck source-path=SCRIPTDIR source=lib/root.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/root.sh"
+# shellcheck source-path=SCRIPTDIR source=../.agents/lib/bash.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/bash.sh"
+# shellcheck source-path=SCRIPTDIR source=../.agents/lib/root.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/root.sh"
 usage="scripts/measure-mutants.sh [--root <dir>]"
 enter_root "${BASH_SOURCE[0]}" "$usage" "$@"
 rest_args "${BASH_SOURCE[0]}" "$usage" 0 "${ARGS[@]}"
 
-# A measurement takes minutes, and scripts/check-all.sh runs every script a workflow runs, so it
+# A measurement takes minutes, and nuc gate runs every script a workflow runs, so it
 # skips itself unless OCELLI_MEASURE_ALL=1, which .github/workflows/measure.yml sets.
 if [[ "${OCELLI_MEASURE_ALL:-}" != 1 ]]; then
   echo "Mutants of the git adapter's guards: skipped — measured weekly by the Measure workflow; OCELLI_MEASURE_ALL=1 measures here."

@@ -1,7 +1,7 @@
-// Verifies: SEC-no-egress-hardened-webview, ARCH-one-check-job-rust-typescript
+// Verifies: SEC-no-egress-hardened-webview, ARCH-rust-typescript-by-nuc-gate
 //
 // Two decisions that live in configuration rather than in code, where a regression is silent:
-// the WebView's granted surface (SEC-no-egress-hardened-webview) and the single package manager (ARCH-one-check-job-rust-typescript). A wrong
+// the WebView's granted surface (SEC-no-egress-hardened-webview) and the single package manager (ARCH-rust-typescript-by-nuc-gate). A wrong
 // value here opens egress or lets a second lockfile decide what gets installed, and nothing in
 // the running application says so. These tests read the files that ship.
 
@@ -45,7 +45,7 @@ describe('WebView surface (SEC-no-egress-hardened-webview)', () => {
   });
 });
 
-describe('one package manager (ARCH-one-check-job-rust-typescript)', () => {
+describe('one package manager (ARCH-rust-typescript-by-nuc-gate)', () => {
   it('ships bun.lock', () => {
     expect(existsSync(join(ROOT, 'bun.lock'))).toBe(true);
   });

@@ -15,7 +15,7 @@
 # tried at its boundaries: one kB less added than the limit, exactly the limit, which of the runs make the added memory, and a spread of exactly 10 percent in either pair.
 #
 # The script it tests reads /proc and is Linux-only by design (#11), so off Linux the self-test
-# skips with a notice, as the shell lint does without ShellCheck, and CI runs it on Linux.
+# skips with a notice, and CI runs it on Linux.
 #
 # Usage:
 #     scripts/test-measure-memory.sh
@@ -162,7 +162,7 @@ fi
 kill "$foreign" 2>/dev/null
 wait "$foreign" 2>/dev/null
 
-# Without OCELLI_MEASURE_ALL the measurement skips itself, as in scripts/check-all.sh, and
+# Without OCELLI_MEASURE_ALL the measurement skips itself, as in nuc gate, and
 # measures nothing.
 out="$(env -u OCELLI_MEASURE_ALL OCELLI_MEASURE=/nonexistent bash "$SCRIPT" 2>&1)"; rc=$?
 if ((rc == 0)) && [[ "$out" == "Desktop memory (Q-3): skipped"* ]]; then

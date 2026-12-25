@@ -4,8 +4,9 @@
 #   1. devcontainer.json builds from .devcontainer/Dockerfile instead of naming an image;
 #   2. the Dockerfile starts from mcr.microsoft.com/devcontainers/base:debian and installs the
 #      desktop host's Linux build library WebKitGTK (libwebkit2gtk-4.1-dev);
-#   3. devcontainer.json adds the Rust and the Bun Features (ARCH-one-check-job-rust-typescript); that they are pinned and
-#      locked is scripts/check-devcontainer.sh's to check (NUC-container-hides-host-daemon §3);
+#   3. devcontainer.json adds the Rust and the Bun Features (ARCH-rust-typescript-by-nuc-gate);
+#      that they are pinned and locked, the rules `devcontainer/*` of nuc check hold
+#      (NUC-container-hides-host-daemon §3);
 #   4. rust-toolchain.toml pins a channel.
 # Comment lines ('//' in the JSON, '#' in the Dockerfile) are ignored.
 #
@@ -15,10 +16,10 @@
 
 set -uo pipefail
 
-# shellcheck source-path=SCRIPTDIR source=lib/bash.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/bash.sh"
-# shellcheck source-path=SCRIPTDIR source=lib/root.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/root.sh"
+# shellcheck source-path=SCRIPTDIR source=../.agents/lib/bash.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/bash.sh"
+# shellcheck source-path=SCRIPTDIR source=../.agents/lib/root.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/root.sh"
 usage="scripts/check-devcontainer-toolchain.sh [--root <dir>]"
 enter_root "${BASH_SOURCE[0]}" "$usage" "$@"
 rest_args "${BASH_SOURCE[0]}" "$usage" 0 "${ARGS[@]}"

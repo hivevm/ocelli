@@ -26,7 +26,7 @@
 # not name the line. The template repository, which still carries TEMPLATE-SETUP.md, corrects its
 # own ADRs in place (NUC-decisions-are-proposed-then-accepted §6), so there the check passes
 # whole. The 'NUC-' base is not read: a take-up replaces it, and the rule docs/base-blobs of
-# check-docs.sh holds it.
+# nuc check holds it.
 #
 # Pure bash + git (2.36 or later, for --remerge-diff). Usage:
 #     scripts/check-adr-text.sh [--root <dir>] [base [head]]
@@ -34,21 +34,19 @@
 # does with each fixture. The head defaults to HEAD. Without a base, the merge base of head with
 # origin/main (else main) is used: the commits of the branch not yet on main. On a push to main that
 # range is empty, so the base is then read from ADR_TEXT_BASE, where checks.yml puts the previous
-# tip, empty after a force push; scripts/check-all.sh hands this check no range. A base of zeros,
+# tip, empty after a force push; nuc gate hands this check no range. A base of zeros,
 # which a push reports where there was no previous tip, counts as none.
 # Exit code 0 when no commit changes an accepted ADR's text, 1 when one does or the skill does not
 # name the line, 2 on a base or head that does not resolve.
 
 set -uo pipefail
 
-# shellcheck source-path=SCRIPTDIR source=lib/bash.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/bash.sh"
-# shellcheck source-path=SCRIPTDIR source=lib/git.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/git.sh"
-# shellcheck source-path=SCRIPTDIR source=lib/adr.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/adr.sh"
-# shellcheck source-path=SCRIPTDIR source=lib/root.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/root.sh"
+# shellcheck source-path=SCRIPTDIR source=../.agents/lib/bash.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/bash.sh"
+# shellcheck source-path=SCRIPTDIR source=lib/adr-text.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib/adr-text.sh"
+# shellcheck source-path=SCRIPTDIR source=../.agents/lib/root.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/root.sh"
 
 usage="scripts/check-adr-text.sh [--root <dir>] [<base> [<head>]]"
 enter_root "${BASH_SOURCE[0]}" "$usage" "$@"

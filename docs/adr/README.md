@@ -12,8 +12,7 @@ when an ADR is written, how it is developed, who flips its status, and that an a
 immutable. [NUC-adrs-are-named-by-category](NUC-adrs-are-named-by-category.md) decides how it is
 named, cited, superseded, and indexed. [NUC-base-is-fixed](NUC-base-is-fixed.md) decides the fixed
 base. This section carries only the mechanics of the record;
-[`scripts/check-docs.sh`](../../scripts/check-docs.sh) names in its header which of them it
-verifies.
+the rules `docs/adr-` hold them.
 
 - **File.** Copy [`template.md`](template.md) to `<CAT>-<slug>.md` and head it
   `# <CAT>-<slug>: <title>`, the category from the [list](#categories). The identifier follows
@@ -72,7 +71,7 @@ is the table a session reads.
 
 | ADR | Title | Applies to | Status |
 |-----|-------|------------|--------|
-| [ARCH-one-check-job-rust-typescript](ARCH-one-check-job-rust-typescript.md) | Rust for the core, the terminal application, and the servers, TypeScript on Bun for the one web interface, built on Linux in the one check job and on macOS and Windows beside it | the workspace manifests, `rust-toolchain.toml`, `package.json` and `bun.lock`, `scripts/check-build.sh`, the job of `.github/workflows/checks.yml`, `.github/workflows/platforms.yml`, and the Build, Test & Run section of `README.md` | 🟢 |
+| [ARCH-rust-typescript-by-nuc-gate](ARCH-rust-typescript-by-nuc-gate.md) | Rust for the core, the terminal application, and the servers, TypeScript on Bun for the one web interface, built on Linux by nuc gate in the one check job and on macOS and Windows beside it | the workspace manifests, `rust-toolchain.toml`, `package.json` and `bun.lock`, `scripts/check-build.sh`, its `[[check]]` in `nuc.toml`, the job of `.github/workflows/checks.yml`, `.github/workflows/platforms.yml`, and the Build, Test & Run section of `README.md` | 🟢 |
 | [ARCH-ports-and-adapters](ARCH-ports-and-adapters.md) | The code is structured as ports and adapters, with a core crate that depends on no technology | every crate of the Cargo workspace and the dependencies between them | 🟢 |
 | [ARCH-tauri-desktop-host](ARCH-tauri-desktop-host.md) | Tauri hosts the desktop application | `src-tauri/` (package `ocelli`), its `tauri.conf.json`, and the commands and events between it and `src-web/` | 🟢 |
 | [ARCH-svelte-web-interface](ARCH-svelte-web-interface.md) | The web interface is built with Svelte 5, and the commit graph stays imperative canvas drawing | the component framework and the build of `src-web/` | 🟢 |
@@ -113,4 +112,5 @@ flips its status.
 
 | ADR | Title | Applies to | Status |
 |-----|-------|------------|--------|
+| [ARCH-one-check-job-rust-typescript](ARCH-one-check-job-rust-typescript.md) | Rust for the core, the terminal application, and the servers, TypeScript on Bun for the one web interface, built on Linux in the one check job and on macOS and Windows beside it | the workspace manifests, `rust-toolchain.toml`, `package.json` and `bun.lock`, `scripts/check-build.sh`, the job of `.github/workflows/checks.yml`, `.github/workflows/platforms.yml`, and the Build, Test & Run section of `README.md` | ⚪ |
 | [ARCH-rust-core-typescript-web](ARCH-rust-core-typescript-web.md) | Rust for the core, the terminal application, and the servers, TypeScript on Bun for the one web interface | the workspace manifests, `rust-toolchain.toml`, `package.json` and `bun.lock`, `scripts/check-build.sh`, the build job of `.github/workflows/checks.yml`, and the Build, Test & Run section of `README.md` | ⚪ |

@@ -70,7 +70,7 @@ commit message, echoed by a workflow step, pasted into an ADR) is caught by revi
 [secret scanning with push protection](https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning),
 which is a repository setting (see [**Repository settings**](CONTRIBUTING.md#repository-settings))
 and does nothing until a maintainer enables it. No check in this repository looks for a secret: a
-regex scan in [`scripts/`](scripts/) would be false confidence rather than enforcement, and a
+regex scan written by hand would be false confidence rather than enforcement, and a
 scanning toolchain is a dependency a project adds through an ADR of its own once it has credentials
 the built-in patterns miss.
 
@@ -81,8 +81,8 @@ The workflows reference every action by its full commit SHA, with its version as
 controls the action's repository can repoint it.
 [`.github/dependabot.yml`](.github/dependabot.yml) raises a pull request that moves the pin when an
 action publishes a new release, and
-[`scripts/host/github/check-action-refs.sh`](scripts/host/github/check-action-refs.sh) fails on
-every other form.
+`nuc sense action-refs --require sha`, a check of [`nuc.toml`](nuc.toml), fails on every other
+form.
 
 ## Supported versions
 

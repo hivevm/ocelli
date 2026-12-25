@@ -57,9 +57,9 @@
     // credential helper. A push and every gh action wait for a human instruction
     // (NUC-main-only-via-pr §2).
     "ghcr.io/devcontainers/features/github-cli:1": {},
-    // Rust through rustup; rust-toolchain.toml pins the version and the components (ARCH-one-check-job-rust-typescript).
+    // Rust through rustup; rust-toolchain.toml pins the version and the components (ARCH-rust-typescript-by-nuc-gate).
     "ghcr.io/devcontainers/features/rust:1": {},
-    // Bun, the web interface's package manager and task runner (ARCH-one-check-job-rust-typescript).
+    // Bun, the web interface's package manager and task runner (ARCH-rust-typescript-by-nuc-gate).
     "ghcr.io/devcontainers-extra/features/bun:1": {
       "version": "1.4.1"
     },

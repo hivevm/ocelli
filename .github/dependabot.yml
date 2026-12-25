@@ -7,7 +7,7 @@
 # (NUC-container-hides-host-daemon §3), so a new release reaches the container only when the lock
 # moves. Dependabot raises a pull request that moves the lock, the nuc Feature's included, which
 # the git hooks hand their work to (NUC-hooks-run-nuc §4). That one fails
-# scripts/host/github/check-nuc-release.sh until it carries the release's VERSION and SHA256SUMS
+# .github/scripts/check-nuc-release.sh until it carries the release's VERSION and SHA256SUMS
 # under .github/nuc/ too.
 version: 2
 updates:

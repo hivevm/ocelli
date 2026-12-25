@@ -1,10 +1,10 @@
 name: Platforms
 
 # Builds, tests, and lints Ocelli on macOS and Windows, so that code gated to one platform is
-# compiled where it runs (ARCH-one-check-job-rust-typescript). Linux is built by the one job of
-# checks.yml, which runs scripts/check-all.sh. That runner needs ShellCheck and nuc, so this
-# workflow calls only the build's scripts. scripts/check-all.sh runs each of them too and
-# names this workflow on a '# Not a gate:' line, which exempts it from the rule github/check-lists.
+# compiled where it runs (ARCH-rust-typescript-by-nuc-gate). Linux is built by the one job of
+# checks.yml, which runs nuc gate. The gate needs a POSIX shell, ShellCheck, and nuc, so this
+# workflow calls only the build's scripts. nuc gate runs each of them too, as a [[check]] of
+# nuc.toml, which names this workflow under not_gates and so exempts it from github/check-lists.
 # It gates a merge all the same: the ruleset on main requires both of its check runs
 # (CONTRIBUTING.md, Repository settings).
 #
@@ -52,7 +52,7 @@ jobs:
         with:
           persist-credentials: false
       # macOS ships bash 3.2, and the scripts stop below 4.4 (NUC-checks-are-bash §1,
-      # scripts/lib/bash.sh).
+      # .agents/lib/bash.sh).
       - name: Install a current bash
         if: runner.os == 'macOS'
         run: |

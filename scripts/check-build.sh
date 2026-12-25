@@ -3,14 +3,14 @@
 # Build, test, and lint gate for this repository.
 #
 # AGENTS.md §5 makes a change done only when it builds, its tests pass, and linters and formatters
-# are clean. The commands below are the ones ARCH-one-check-job-rust-typescript names and README.md → "Build, Test & Run"
+# are clean. The commands below are the ones ARCH-rust-typescript-by-nuc-gate names and README.md → "Build, Test & Run"
 # lists; a command changed there is changed here in the same change.
 #
 # This script exists so that the local gate and CI run one list instead of two. The job of
-# .github/workflows/checks.yml calls it on Linux through scripts/check-all.sh, and the build job of
-# .github/workflows/platforms.yml on macOS and Windows — commands written inline in a workflow would
-# run in CI and never before a push, which is what the rule github/check-lists of
-# scripts/host/github/check-github.sh refuses in checks.yml.
+# .github/workflows/checks.yml calls it on Linux through nuc gate, as a [[check]] of nuc.toml, and
+# the build job of .github/workflows/platforms.yml on macOS and Windows — commands written inline
+# in a workflow would run in CI and never before a push, which is what the rule github/check-lists
+# of nuc check refuses in checks.yml.
 #
 # The full desktop bundle ('bun run tauri build') is deliberately not here: it is a release step,
 # needs the bundler toolchain of every target platform, and says nothing a per-change gate needs.
@@ -29,10 +29,10 @@
 
 set -uo pipefail
 
-# shellcheck source-path=SCRIPTDIR source=lib/bash.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/bash.sh"
-# shellcheck source-path=SCRIPTDIR source=lib/root.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/root.sh"
+# shellcheck source-path=SCRIPTDIR source=../.agents/lib/bash.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/bash.sh"
+# shellcheck source-path=SCRIPTDIR source=../.agents/lib/root.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/root.sh"
 usage="scripts/check-build.sh [--root <dir>]"
 enter_root "${BASH_SOURCE[0]}" "$usage" "$@"
 rest_args "${BASH_SOURCE[0]}" "$usage" 0 "${ARGS[@]}"
