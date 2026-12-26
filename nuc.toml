@@ -97,6 +97,16 @@ label = "Action references (SEC-actions-pinned-to-sha)"
 run = ["nuc", "sense", "action-refs", "--require", "sha"]
 
 [[check]]
+label = "Dependabot self-test (adapter)"
+run = ["bash", ".github/scripts/test-check-dependabot.sh"]
+
+# Verifies: SEC-actions-pinned-to-sha — it fails where .github/dependabot.yml keeps no
+# github-actions entry, which nuc sense action-refs does not read.
+[[check]]
+label = "Dependabot (adapter, SEC-actions-pinned-to-sha)"
+run = ["bash", ".github/scripts/check-dependabot.sh"]
+
+[[check]]
 label = "nuc release self-test (adapter)"
 run = ["bash", ".github/scripts/test-check-nuc-release.sh"]
 
@@ -165,6 +175,7 @@ label = "ShellCheck (project)"
 run = [
   "shellcheck", "-x",
   ".github/nuc/install-nuc.sh",
+  ".github/scripts/check-dependabot.sh", ".github/scripts/test-check-dependabot.sh",
   ".github/scripts/check-nuc-release.sh", ".github/scripts/test-check-nuc-release.sh",
   "scripts/check-adr-text.sh", "scripts/test-check-adr-text.sh",
   "scripts/check-build.sh", "scripts/test-check-build.sh",
