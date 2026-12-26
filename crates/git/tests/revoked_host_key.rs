@@ -103,9 +103,13 @@ fn a_revoked_host_key_is_refused() {
     git(&repo, &["remote", "add", "origin", &url]);
 
     // Known and not revoked, the key is taken, and the server is asked to let the developer in.
+    // With no agent, the server asks for a password: the refusal names the agent the developer
+    // needs, not the https a password would need.
     let known = format!("[127.0.0.1]:{port} {key}\n");
     let taken = refusal(&repo, &home, &known);
     assert!(taken.contains("refused the credentials"), "{taken}");
+    assert!(taken.contains("SSH agent that holds your key"), "{taken}");
+    assert!(!taken.contains("https"), "{taken}");
 
     // The same key on a revoked line too: libssh2 alone would take it still.
     let revoked = refusal(&repo, &home, &format!("{known}@revoked * {key}\n"));
