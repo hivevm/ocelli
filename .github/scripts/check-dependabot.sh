@@ -13,8 +13,8 @@
 #
 # Usage:
 #     .github/scripts/check-dependabot.sh [--root <dir>]
-# Exit code 0 when an entry keeps the actions current, 1 otherwise, 2 on an argument it does not read or a root
-# that is no directory.
+# Exit code 0 when an entry keeps the actions current, 1 otherwise, 2 on an argument it does not
+# read or a root that is no directory.
 
 set -uo pipefail
 
