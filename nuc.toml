@@ -56,8 +56,10 @@ rules = [
 # The workflows that are no gate (nuc 0.13.0): release.yml builds and publishes the installers on
 # a tag (OPS-tag-builds-draft-release); measure.yml runs the measurements weekly, which clone real
 # repositories, build in release, and mutate the git adapter; platforms.yml builds, tests, and
-# lints on macOS and Windows, where the gate does not run.
+# lints on macOS and Windows, where the gate does not run; audit.yml audits bun.lock weekly against
+# the npm registry (SEC-bun-lock-audited-weekly).
 not_gates = [
+  ".github/workflows/audit.yml",
   ".github/workflows/measure.yml",
   ".github/workflows/platforms.yml",
   ".github/workflows/release.yml",
@@ -95,6 +97,16 @@ run = [
 [[check]]
 label = "Action references (SEC-actions-pinned-to-sha)"
 run = ["nuc", "sense", "action-refs", "--require", "sha"]
+
+[[check]]
+label = "bun audit self-test (adapter)"
+run = ["bash", ".github/scripts/test-check-bun-audit.sh"]
+
+# Verifies: SEC-bun-lock-audited-weekly — it fails where the weekly audit of bun.lock, its place
+# under not_gates, or the bun entry of Dependabot is missing.
+[[check]]
+label = "bun audit (adapter, SEC-bun-lock-audited-weekly)"
+run = ["bash", ".github/scripts/check-bun-audit.sh"]
 
 [[check]]
 label = "Dependabot settings sensor self-test (adapter)"
@@ -180,6 +192,7 @@ run = [
   "shellcheck", "-x",
   ".github/nuc/install-nuc.sh",
   ".github/scripts/check-dependabot.sh", ".github/scripts/test-check-dependabot.sh",
+  ".github/scripts/check-bun-audit.sh", ".github/scripts/test-check-bun-audit.sh",
   ".github/scripts/sensor-dependabot-settings.sh",
   ".github/scripts/test-sensor-dependabot-settings.sh",
   ".github/scripts/check-nuc-release.sh", ".github/scripts/test-check-nuc-release.sh",

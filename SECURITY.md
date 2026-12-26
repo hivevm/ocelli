@@ -90,12 +90,16 @@ of 0 and without a `target-branch`.
 
 Dependabot alerts report each dependency of `Cargo.lock`, of the two `package.json` files, and of
 the workflows that has a known vulnerability, and Dependabot security updates raise a pull request
-that moves it to a fixed release. GitHub's dependency graph does not read `bun.lock`, so a
-dependency that only `bun.lock` locks goes unreported. A pull request of Dependabot security updates
-passes the same required checks as any other, and a maintainer merges it. Both are settings of the
-GitHub repository, not files ([Repository settings](CONTRIBUTING.md#repository-settings)).
+that moves it to a fixed release. A pull request of Dependabot security updates passes the same
+required checks as any other, and a maintainer merges it. Both are settings of the GitHub
+repository, not files ([Repository settings](CONTRIBUTING.md#repository-settings)).
 `.github/scripts/sensor-dependabot-settings.sh` reports either one that is off or paused, on a
 human's instruction; no check fails on it.
+
+GitHub's dependency graph does not read `bun.lock`, so a dependency that only `bun.lock` locks gets
+no alert and no security update. `.github/workflows/audit.yml` runs `bun audit` on `bun.lock`
+every week and fails on an advisory of high or critical severity, and Dependabot moves `bun.lock`
+every month ([SEC-bun-lock-audited-weekly](docs/adr/SEC-bun-lock-audited-weekly.md)).
 
 ## Supported versions
 

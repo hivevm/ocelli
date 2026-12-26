@@ -1,0 +1,32 @@
+name: Audit
+
+# Audits bun.lock for advisories, weekly and on demand from the Actions tab
+# (SEC-bun-lock-audited-weekly). GitHub's dependency graph does not read bun.lock, so no
+# Dependabot alert names its packages. bun audit asks the npm registry for the advisories of every
+# package bun.lock locks; it needs no install. The job fails on an advisory of high or critical
+# severity. It is no gate (nuc.toml, not_gates): it needs the network, and an advisory the change
+# did not bring is no reason to refuse it.
+
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  bun-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - name: Audit bun.lock for advisories of high or critical severity
+        run: bun audit --audit-level=high
