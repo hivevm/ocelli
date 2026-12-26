@@ -882,12 +882,12 @@ impl Tried {
         }
         if allowed.contains(Kind::USER_PASS_PLAINTEXT) && !self.helper {
             self.helper = true;
-            // An SSH server asks for a password where the agent gave no key it takes, or where
-            // there is no agent at all. What the developer needs then is the agent, not https.
+            // An SSH server asks for a password, here where no agent gave it a key it takes.
+            // Ocelli signs in over SSH only with a key of the agent, so the reason names that.
             if is_ssh(url) {
                 return refuse(
-                    "the server asks for a password, which Ocelli does not send over SSH: start an \
-                     SSH agent that holds your key, and add the key with ssh-add",
+                    "the server asks for a password, which Ocelli does not send over SSH: it needs \
+                     an SSH agent that holds your key, added with ssh-add",
                 );
             }
             if let Err(why) = helper_may_answer_for(url) {

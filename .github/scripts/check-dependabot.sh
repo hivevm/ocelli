@@ -44,7 +44,7 @@ fi
 
 # The entries of `updates:`: each starts at a list item at the indentation of the first one.
 # Comment lines and trailing comments are dropped first.
-found=1
+missing=1
 entry=""
 indent=""
 in_updates=0
@@ -52,7 +52,7 @@ while IFS= read -r line; do
   line="${line%%[[:space:]]#*}"
   [[ "$line" =~ ^[[:space:]]*(#|$) ]] && continue
   if [[ "$line" =~ ^[^[:space:]-] ]]; then
-    [[ -n "$entry" ]] && entry_keeps_actions "$entry" && found=0
+    [[ -n "$entry" ]] && entry_keeps_actions "$entry" && missing=0
     entry=""
     [[ "$line" =~ ^updates:[[:space:]]*$ ]] && in_updates=1 || in_updates=0
     continue
@@ -60,14 +60,14 @@ while IFS= read -r line; do
   ((in_updates)) || continue
   if [[ "$line" =~ ^([[:space:]]*)-[[:space:]] ]] && [[ -z "$indent" || "${BASH_REMATCH[1]}" == "$indent" ]]; then
     indent="${BASH_REMATCH[1]}"
-    [[ -n "$entry" ]] && entry_keeps_actions "$entry" && found=0
+    [[ -n "$entry" ]] && entry_keeps_actions "$entry" && missing=0
     entry=""
   fi
   entry+="$line"$'\n'
 done < "$ROOT/$CONFIG"
-[[ -n "$entry" ]] && entry_keeps_actions "$entry" && found=0
+[[ -n "$entry" ]] && entry_keeps_actions "$entry" && missing=0
 
-if ((found)); then
+if ((missing)); then
   echo "Dependabot check FAILED: $CONFIG: no entry of updates: has package-ecosystem: github-actions with directory: /, so nothing moves the pinned actions" >&2
   exit 1
 fi

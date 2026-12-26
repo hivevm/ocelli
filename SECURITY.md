@@ -82,7 +82,8 @@ controls the action's repository can repoint it.
 [`.github/dependabot.yml`](.github/dependabot.yml) raises a pull request that moves the pin when an
 action publishes a new release, and
 `nuc sense action-refs --require sha`, a check of [`nuc.toml`](nuc.toml), fails on every other
-form.
+form. `.github/scripts/check-dependabot.sh`, another check of it, fails where that file keeps no
+`github-actions` entry.
 
 ## Supported versions
 

@@ -87,8 +87,9 @@ nuc.toml              # the minimum nuc the hooks need, the rules it runs: the h
 .github/nuc/          # the installer of nuc's release and its checksums, for checks.yml
 .github/              # Dependabot, issue & pull request templates, code owners, and the
                       # scripts of the adapter under .github/scripts/: the sensor of the
-                      # repository settings, and the check that CI and the Dev Container install
-                      # one release of nuc
+                      # repository settings, the check that CI and the Dev Container install
+                      # one release of nuc, and the check that Dependabot keeps the actions
+                      # current
 .devcontainer/        # Dev Container definition (Dockerfile + Features)
 .vscode/              # shared editor settings
 .editorconfig         # editor-neutral formatting baseline

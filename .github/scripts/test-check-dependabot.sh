@@ -21,19 +21,21 @@ source "$(dirname "${BASH_SOURCE[0]}")/../../.agents/lib/selftest.sh"
 
 CONFIG=.github/dependabot.yml
 
-# expect <exit code> <name> [<file text>] — run the check on a tree whose config holds the text;
-# without one, the tree has no config.
+NONE="no entry of updates"
+
+# expect <exit code> <name> <reason> [<file text>] — run the check on a tree whose config holds
+# the text, without one on a tree that has no config, and assert that a failure names the reason.
 expect() {
-  local want="$1" name="$2" dir out rc
+  local want="$1" name="$2" reason="$3" dir out rc
   dir="$(mktemp -d "$work/case.XXXXXX")"
   mkdir -p "$dir/.github"
-  (($# < 3)) || printf '%s' "$3" > "$dir/$CONFIG"
+  (($# < 4)) || printf '%s' "$4" > "$dir/$CONFIG"
   out="$(bash "$ROOT/.github/scripts/check-dependabot.sh" --root "$dir" 2>&1)"; rc=$?
-  [[ "$rc" -eq "$want" && ( "$want" -eq 0 || "$out" == *"$CONFIG"* ) ]]
+  [[ "$rc" -eq "$want" && ( "$want" -eq 0 || "$out" == *"$CONFIG: $reason"* ) ]]
   check "$name (expected exit $want, exit $rc: $out)" test $? -eq 0
 }
 
-expect 0 "the github-actions entry beside another passes" '# Keeps the actions current.
+expect 0 "the github-actions entry beside another passes" - '# Keeps the actions current.
 version: 2
 updates:
   # The actions of .github/workflows/.
@@ -46,39 +48,39 @@ updates:
     schedule:
       interval: monthly
 '
-expect 0 "quoted values, the entry second, pass" 'version: 2
+expect 0 "quoted values, the entry second, pass" - 'version: 2
 updates:
 - package-ecosystem: "devcontainers"
   directory: "/"
 - directory: "/"
   package-ecosystem: "github-actions"
 '
-expect 1 "a tree without the file fails"
-expect 1 "no github-actions entry fails" 'version: 2
+expect 1 "a tree without the file fails" "not found"
+expect 1 "no github-actions entry fails" "$NONE" 'version: 2
 updates:
   - package-ecosystem: devcontainers
     directory: /
 '
-expect 1 "the entry commented out fails" 'version: 2
+expect 1 "the entry commented out fails" "$NONE" 'version: 2
 updates:
   # - package-ecosystem: github-actions
   #   directory: /
   - package-ecosystem: devcontainers
     directory: /
 '
-expect 1 "the entry for another directory fails" 'version: 2
+expect 1 "the entry for another directory fails" "$NONE" 'version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /src
 '
-expect 1 "the ecosystem and the root split across two entries fail" 'version: 2
+expect 1 "the ecosystem and the root split across two entries fail" "$NONE" 'version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /src
   - package-ecosystem: devcontainers
     directory: /
 '
-expect 1 "the entry outside updates fails" 'version: 2
+expect 1 "the entry outside updates fails" "$NONE" 'version: 2
 registries:
   - package-ecosystem: github-actions
     directory: /
@@ -86,5 +88,8 @@ updates:
   - package-ecosystem: devcontainers
     directory: /
 '
+
+out="$(bash "$ROOT/.github/scripts/check-dependabot.sh" --unknown 2>&1)"; rc=$?
+check "an argument it does not read exits 2 (exit $rc: $out)" test "$rc" -eq 2
 
 summary "Dependabot check self-test"
