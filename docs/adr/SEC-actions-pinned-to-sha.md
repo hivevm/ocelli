@@ -49,6 +49,9 @@ Dependabot's `github-actions` ecosystem update the pin and its comment.
 
 ## Enforcement
 
-`scripts/sensor-action-refs.sh --require sha` runs in `scripts/check-all.sh` and in the `sensors`
-job of `checks.yml`, beside a comment that cites this ADR with a `Verifies:` marker; it fails on
-any other form and on a missing `github-actions` entry in `.github/dependabot.yml`.
+`nuc sense action-refs --require sha` is a `[[check]]` of `nuc.toml`, which `nuc gate` runs
+locally and in the `checks` job of `checks.yml`. A comment beside it cites this ADR with a
+`Verifies:` marker. It fails on a `uses:` reference in any other form.
+
+Not checked: the `github-actions` entry of `.github/dependabot.yml`, since
+`nuc sense action-refs` no longer reads it. Review reads every change to that file.

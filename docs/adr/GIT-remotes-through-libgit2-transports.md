@@ -285,5 +285,7 @@ structural test that no source of the git adapter gives a transfer a proxy; the 
 that a push offers no stop and that a refused pull reloads; the remote server's tests that a failed
 write reaches a browser as `WRITE_FAILED`; the Q-4 test for writing, performing every write. A
 structural test reads the `git2` features. The audit of git2's panicking places fails on any upgrade
-that changes one. **Not mechanically decidable:** HTTPS and SSH against real servers, which the
-maintainer checks.
+that changes one. On Linux, `crates/git/tests/revoked_host_key.rs` fetches over SSH from OpenSSH's
+`sshd` and is refused at a host key the developer's `known_hosts` revokes, before any credential.
+**Not mechanically decidable:** HTTPS against real servers, and SSH against them beyond that
+refusal, which the maintainer checks.

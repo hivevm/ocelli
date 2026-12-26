@@ -22,7 +22,8 @@ distribution-native `.deb`,
 The pipeline runs third-party actions with a token that can write releases, so every action is
 referenced by its full commit SHA and kept current by Dependabot
 ([SEC-actions-pinned-to-sha](SEC-actions-pinned-to-sha.md)). Building runs the toolchain of
-[ARCH-rust-core-typescript-web](ARCH-rust-core-typescript-web.md), Bun and cargo through the Tauri
+[ARCH-rust-typescript-by-nuc-gate](ARCH-rust-typescript-by-nuc-gate.md), Bun and cargo through the
+Tauri
 CLI. Releasing
 stays a human's act.
 
@@ -94,9 +95,9 @@ packaging the terminal application (`ocelli-cli`) and the remote server.
 
 ## Enforcement
 
-`scripts/sensor-action-refs.sh --require sha` of SEC-actions-pinned-to-sha covers `release.yml` like
-every other
-workflow and fails on an action not pinned by full SHA.
+`nuc sense action-refs --require sha`, the check of SEC-actions-pinned-to-sha in `nuc.toml`,
+covers `release.yml` like every other workflow and fails on a `uses:` reference not pinned by
+full SHA.
 
 **Not mechanically decidable:** that a tag produces the installers this ADR lists. The proof is a
 release run, which needs a tag push and runners on several platforms; a check could only restate
