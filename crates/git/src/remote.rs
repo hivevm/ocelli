@@ -904,23 +904,27 @@ impl Tried {
             }
             return git2::Cred::credential_helper(&config, url, user);
         }
-        // Nothing is left to try. The reason names the way that was tried, or else says that the
-        // server asked for none of the ways Ocelli has.
+        // Nothing is left to try. Where a way was tried, the server refused what it gave; where
+        // none was, Ocelli does not answer.
         let why = match (is_ssh(url), self.agent, self.helper) {
             (true, true, _) => {
                 "the SSH agent gave no key the server accepted: Ocelli needs an SSH agent that \
                  holds your key, added with ssh-add"
             }
-            (true, false, _) => {
-                "the server asks for no key, the one way Ocelli signs in over SSH: it needs an \
-                 SSH agent that holds your key, added with ssh-add"
-            }
             (false, _, true) => {
                 "the credential helper of your configuration gave no credentials the server \
                  accepted"
             }
+            (true, false, _) => {
+                return self.refuse(
+                    "the server asks for no key, the one way Ocelli signs in over SSH: it needs \
+                     an SSH agent that holds your key, added with ssh-add",
+                );
+            }
             (false, _, false) => {
-                "the server asks for no password, the one way Ocelli signs in over https"
+                return self.refuse(
+                    "the server asks for no password, the one way Ocelli signs in over https",
+                );
             }
         };
         Err(git2::Error::new(
@@ -1132,7 +1136,8 @@ mod tests {
             answer.contains("an SSH agent that holds your key"),
             "{answer}"
         );
-        assert!(!tried.agent && !tried.refused_here);
+        assert!(!tried.agent && tried.refused_here);
+        tried.refused_here = false;
         let answer = tried.credentials("https://example.org/repo.git", None, Kind::DEFAULT);
         let answer = message(answer).unwrap_or_default();
         assert!(
@@ -1140,7 +1145,7 @@ mod tests {
             "{answer}"
         );
         assert!(!answer.contains("helper"), "{answer}");
-        assert!(!tried.helper && !tried.refused_here);
+        assert!(!tried.helper && tried.refused_here);
     }
 
     #[test]
