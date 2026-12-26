@@ -1,0 +1,12 @@
+# The template's repository settings sensor reads no Dependabot setting
+
+A finding about the template
+([NUC-template-learns-from-projects §1](../adr/NUC-template-learns-from-projects.md)), observed on
+2026-12-26 in `.github/scripts/sensor-repo-settings.sh`, which the project carries from NUC v0.15.0.
+
+The sensor reads the ruleset on `main`, push protection, and private vulnerability reporting. It
+does not read Dependabot alerts or Dependabot security updates, though a derived project that
+pins its actions and locks its dependencies relies on both, and no file of the repository holds
+them. The project reads them with a sensor of its own,
+`.github/scripts/sensor-dependabot-settings.sh`, since a take-up can replace the template's.
+A proposal: the template's sensor reads both, as a fourth point of its list.
