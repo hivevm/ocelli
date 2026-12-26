@@ -31,9 +31,10 @@ updates:
     directory: /
     schedule:
       interval: monthly
-    # typescript 7 is no version bump: svelte-check 4.7 refuses it, and 4.8 takes it only in an
-    # experimental mode, with @sveltejs/ts-content-mapper registered in tsconfig.json. Until the
-    # web interface moves to it on purpose, no major update of typescript is raised.
+    # typescript 7 needs more than a version bump: svelte-check 4.7.6 refuses it, and 4.8.2 takes
+    # it only in an experimental mode, with @sveltejs/ts-content-mapper registered in
+    # src-web/tsconfig.json. Until the web interface moves to it on purpose, no major update of
+    # typescript is raised.
     ignore:
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
