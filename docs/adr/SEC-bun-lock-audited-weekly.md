@@ -3,7 +3,7 @@
 - **Status:** 🟡 proposed
 - **Date:** 2026-12-26
 - **Deciders:** Markus Brigl
-- **Applies to:** `.github/workflows/audit.yml`, the `bun` entry of `.github/dependabot.yml`, `.github/scripts/check-bun-audit.sh` and its self-test, and their entries in `nuc.toml`
+- **Applies to:** `.github/workflows/audit.yml`, the `bun` entry of `.github/dependabot.yml`, `.github/scripts/check-bun-audit.sh` and its self-test, the `bun` part of `.github/scripts/check-dependabot.sh` and of its self-test, and their entries in `nuc.toml`
 
 ## Context
 
@@ -37,6 +37,8 @@ gate, and let Dependabot's `bun` ecosystem move `bun.lock` every month.
    - `nuc.toml` names it under `not_gates`.
 2. **Dependabot.** `.github/dependabot.yml` has an entry with `package-ecosystem: bun` and
    `directory: /`, on a monthly schedule.
+   - The entry updates the main branch, so it names no `target-branch`.
+   - It keeps its version updates on, so it sets no `open-pull-requests-limit` of 0.
 3. **A red run.** A maintainer who reads a red run moves the package to a fixed release, by
    `bun audit fix` where the ranges allow one. Where no range allows one, the maintainer records
    the advisory in the backlog.
@@ -83,22 +85,27 @@ None.
   lockfile moves every month without a hand.
 - Negative / trade-offs: an advisory can stand for up to a week before the run shows it; a red
   run blocks nothing, so it holds only as long as a maintainer reads it; one more Dependabot pull
-  request every month.
+  request every month; GitHub turns a scheduled workflow off after 60 days without activity in a
+  public repository, so a quiet repository loses the weekly run until someone turns it on again.
 - Follow-ups: the advisories below high, should one of them come to matter; the dependency
   submission API, should GitHub's alerts be wanted for `bun.lock` too.
 
 ## Enforcement
 
-`.github/scripts/check-bun-audit.sh` is a `[[check]]` of `nuc.toml`, which `nuc gate` runs locally
-and in the `checks` job of `checks.yml`. A comment beside it cites this ADR with a `Verifies:`
-marker. It fails on each of these:
+`nuc gate` runs these checks locally and in the `checks` job of `checks.yml`:
 
-- `.github/workflows/audit.yml` is missing, or has no weekly schedule;
-- it runs no `bun audit --audit-level=high`;
-- `nuc.toml` does not name it under `not_gates`;
-- `.github/dependabot.yml` has no `bun` entry for `directory: /`.
+- `.github/scripts/check-bun-audit.sh`, a `[[check]]` of `nuc.toml`, fails where
+  `.github/workflows/audit.yml` is missing, has no weekly schedule, or runs no
+  `bun audit --audit-level=high`.
+- `.github/scripts/check-dependabot.sh`, a `[[check]]` of `nuc.toml`, fails where
+  `.github/dependabot.yml` has no `bun` entry for `directory: /` that updates the main branch.
+- The rule `github/check-lists` of `nuc check` fails where `nuc.toml` does not name
+  `.github/workflows/audit.yml` under `not_gates`.
 
-Its self-test, `.github/scripts/test-check-bun-audit.sh`, is a `[[check]]` too.
+A comment beside each `[[check]]` cites this ADR with a `Verifies:` marker. The self-tests of both
+scripts are `[[check]]`s too.
 
 **Not mechanically decidable:** that a maintainer reads a red run, and what point 3 of the
-*Decision* asks of them. Review and the human hold it.
+*Decision* asks of them. Nor is the rest of point 1: the workflow runs the audit without an
+install, lets its failure fail the job, and grants its token only `contents: read`. Review and the
+human hold it.
