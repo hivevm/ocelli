@@ -102,8 +102,8 @@ run = ["nuc", "sense", "action-refs", "--require", "sha"]
 label = "bun audit self-test (adapter)"
 run = ["bash", ".github/scripts/test-check-bun-audit.sh"]
 
-# Verifies: SEC-bun-lock-audited-weekly — it fails where the weekly audit of bun.lock, its place
-# under not_gates, or the bun entry of Dependabot is missing.
+# Verifies: SEC-bun-lock-audited-weekly — it fails where the weekly audit of bun.lock, its schedule,
+# or its level is missing.
 [[check]]
 label = "bun audit (adapter, SEC-bun-lock-audited-weekly)"
 run = ["bash", ".github/scripts/check-bun-audit.sh"]
@@ -116,10 +116,11 @@ run = ["bash", ".github/scripts/test-sensor-dependabot-settings.sh"]
 label = "Dependabot self-test (adapter)"
 run = ["bash", ".github/scripts/test-check-dependabot.sh"]
 
-# Verifies: SEC-actions-pinned-to-sha — it fails where .github/dependabot.yml keeps no
-# github-actions entry, which nuc sense action-refs does not read.
+# Verifies: SEC-actions-pinned-to-sha SEC-bun-lock-audited-weekly — it fails where
+# .github/dependabot.yml keeps no github-actions entry, which nuc sense action-refs does not read,
+# or no bun entry, which moves bun.lock.
 [[check]]
-label = "Dependabot (adapter, SEC-actions-pinned-to-sha)"
+label = "Dependabot (adapter, SEC-actions-pinned-to-sha, SEC-bun-lock-audited-weekly)"
 run = ["bash", ".github/scripts/check-dependabot.sh"]
 
 [[check]]

@@ -15,6 +15,8 @@
 # Keeps bun.lock current, the web interface's packages, monthly (SEC-bun-lock-audited-weekly).
 # Dependabot offers no security updates for Bun, and GitHub's dependency graph does not read
 # bun.lock: .github/workflows/audit.yml audits it weekly instead.
+# .github/scripts/check-dependabot.sh fails where the bun entry for / is gone, or does not update
+# the main branch.
 version: 2
 updates:
   - package-ecosystem: github-actions
