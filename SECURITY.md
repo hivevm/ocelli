@@ -83,7 +83,7 @@ controls the action's repository can repoint it.
 action publishes a new release, and
 `nuc sense action-refs --require sha`, a check of [`nuc.toml`](nuc.toml), fails on every other
 form. `.github/scripts/check-dependabot.sh`, another check of it, fails where that file keeps no
-`github-actions` entry.
+`github-actions` entry, or keeps one with an `open-pull-requests-limit` of 0.
 
 ## Supported versions
 

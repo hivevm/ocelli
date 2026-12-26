@@ -13,7 +13,7 @@
 #
 # Usage:
 #     .github/scripts/check-dependabot.sh [--root <dir>]
-# Exit code 0 when the entry is there, 1 otherwise, 2 on an argument it does not read or a root
+# Exit code 0 when an entry keeps the actions current, 1 otherwise, 2 on an argument it does not read or a root
 # that is no directory.
 
 set -uo pipefail
@@ -71,7 +71,7 @@ done < "$ROOT/$CONFIG"
 [[ -n "$entry" ]] && entry_keeps_actions "$entry" && missing=0
 
 if ((missing)); then
-  echo "Dependabot check FAILED: $CONFIG: no entry of updates: has package-ecosystem: github-actions with directory: / and an open-pull-requests-limit above 0, so nothing moves the pinned actions" >&2
+  echo "Dependabot check FAILED: $CONFIG: no entry of updates: has package-ecosystem: github-actions with directory: / and its version updates on (no open-pull-requests-limit: 0), so nothing moves the pinned actions" >&2
   exit 1
 fi
 echo "Dependabot check passed: $CONFIG keeps the actions of .github/workflows/ current."
