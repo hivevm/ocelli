@@ -88,6 +88,14 @@ updates:
     open-pull-requests-limit: "0"
     directory: "/"
 '
+expect 0 "an entry for another branch beside one for the default branch passes" - 'version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: dev
+  - package-ecosystem: github-actions
+    directory: /
+'
 expect 1 "the entry for another branch fails" "$NONE" 'version: 2
 updates:
   - package-ecosystem: github-actions

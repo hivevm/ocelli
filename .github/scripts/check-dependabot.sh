@@ -7,7 +7,7 @@
 # entry is gone, and the pins would then freeze. The check fails where no entry of `updates:` has
 # `package-ecosystem: github-actions` with `directory: /`, from which Dependabot reads
 # .github/workflows/. Two kinds of such an entry do not count, since the pins of the default
-# branch would freeze with them too:
+# branch would freeze if one were the only entry:
 #   - one with `open-pull-requests-limit: 0`, which turns its version updates off;
 #   - one with a `target-branch`, which moves the pins of that branch instead of the default
 #     one. The check does not ask the host which branch is the default, so an entry with any
