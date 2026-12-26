@@ -87,6 +87,8 @@ d="$(repo both-off)"
 answer "$d" "$ALERTS"
 answer "$d" "$UPDATES" "false false"
 expect "both off are two points" "$d" 0 "in 2 point(s)"
+expect "both off name the alerts" "$d" 0 "Dependabot alerts are off"
+expect "both off name the security updates" "$d" 0 "Dependabot security updates are off"
 
 d="$(repo no-repo)"
 answer "$d" repo

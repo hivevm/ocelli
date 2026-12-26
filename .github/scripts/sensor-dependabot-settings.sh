@@ -5,7 +5,7 @@
 # CONTRIBUTING.md lists under 'Repository settings' two settings that no file of the repository
 # holds: Dependabot alerts, which report a dependency with a known vulnerability, and Dependabot
 # security updates, which raise a pull request that moves it to a fixed release. This sensor reads
-# both through the GitHub CLI and reports each one that is off or that it cannot read
+# both through the GitHub CLI and reports each one that is off, paused, or that it cannot read
 # (NUC-checks-are-bash §7). The template's sensor-repo-settings.sh beside it reads the other
 # settings of that list; this one is the project's own, so that a take-up of a template release,
 # which can replace that file, leaves it in place.

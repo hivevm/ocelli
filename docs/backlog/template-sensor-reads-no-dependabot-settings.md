@@ -9,4 +9,6 @@ does not read Dependabot alerts or Dependabot security updates, though a derived
 pins its actions and locks its dependencies relies on both, and no file of the repository holds
 them. The project reads them with a sensor of its own,
 `.github/scripts/sensor-dependabot-settings.sh`, since a take-up can replace the template's.
-A proposal: the template's sensor reads both, as a fourth point of its list.
+The settings walk of the template's `normalize` skill names only the template's sensor, so a take-up
+that follows it does not run the project's. A proposal: the template's sensor reads both, as a
+fourth point of its list.
