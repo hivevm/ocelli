@@ -88,6 +88,21 @@ updates:
     open-pull-requests-limit: "0"
     directory: "/"
 '
+expect 1 "the entry for another branch fails" "$NONE" 'version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: dev
+'
+expect 1 "an entry for another branch does not make up for one turned off" "$NONE" 'version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    open-pull-requests-limit: 0
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: dev
+'
 expect 1 "the entry for another directory fails" "$NONE" 'version: 2
 updates:
   - package-ecosystem: github-actions
