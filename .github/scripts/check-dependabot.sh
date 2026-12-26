@@ -6,9 +6,10 @@
 # the pins. `nuc sense action-refs` reads only the `uses:` references, so it passes where the
 # entry is gone, and the pins would then freeze. The check fails where no entry of `updates:` has
 # `package-ecosystem: github-actions` with `directory: /`, from which Dependabot reads
-# .github/workflows/. A `directories:` list is not read: an entry that uses one fails, and the
-# check is to learn it then. Comments are ignored. It stands in the host's adapter since it reads
-# the host's files (NUC-host-is-an-adapter §2).
+# .github/workflows/. An `open-pull-requests-limit: 0` turns the version updates off, and the
+# pins would freeze too, so such an entry does not count. A `directories:` list is not read: an
+# entry that uses one fails, and the check is to learn it then. Comments are ignored. It stands
+# in the host's adapter since it reads the host's files (NUC-host-is-an-adapter §2).
 #
 # Usage:
 #     .github/scripts/check-dependabot.sh [--root <dir>]
@@ -29,12 +30,14 @@ rest_args "${BASH_SOURCE[0]}" "$usage" 0 "${ARGS[@]}"
 CONFIG=".github/dependabot.yml"
 
 # entry_keeps_actions <entry> — whether one entry of `updates:` is the github-actions ecosystem
-# for the root directory. A value may stand in quotes.
+# for the root directory, and does not turn its version updates off by an
+# `open-pull-requests-limit` of 0. A value may stand in quotes.
 entry_keeps_actions() {
   local q="[\"']?"
   grep -Eq "^[[:space:]-]*package-ecosystem:[[:space:]]*${q}github-actions${q}[[:space:]]*$" <<< "$1" \
     || return 1
-  grep -Eq "^[[:space:]-]*directory:[[:space:]]*${q}/${q}[[:space:]]*$" <<< "$1"
+  grep -Eq "^[[:space:]-]*directory:[[:space:]]*${q}/${q}[[:space:]]*$" <<< "$1" || return 1
+  ! grep -Eq "^[[:space:]-]*open-pull-requests-limit:[[:space:]]*${q}0+${q}[[:space:]]*$" <<< "$1"
 }
 
 if [[ ! -f "$ROOT/$CONFIG" ]]; then
@@ -68,7 +71,7 @@ done < "$ROOT/$CONFIG"
 [[ -n "$entry" ]] && entry_keeps_actions "$entry" && missing=0
 
 if ((missing)); then
-  echo "Dependabot check FAILED: $CONFIG: no entry of updates: has package-ecosystem: github-actions with directory: /, so nothing moves the pinned actions" >&2
+  echo "Dependabot check FAILED: $CONFIG: no entry of updates: has package-ecosystem: github-actions with directory: / and an open-pull-requests-limit above 0, so nothing moves the pinned actions" >&2
   exit 1
 fi
 echo "Dependabot check passed: $CONFIG keeps the actions of .github/workflows/ current."

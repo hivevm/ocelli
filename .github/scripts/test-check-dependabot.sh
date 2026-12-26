@@ -68,6 +68,26 @@ updates:
   - package-ecosystem: devcontainers
     directory: /
 '
+expect 0 "a limit above 0 passes" - 'version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    open-pull-requests-limit: 10
+'
+expect 1 "the entry with its version updates turned off fails" "$NONE" 'version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    open-pull-requests-limit: 0
+  - package-ecosystem: devcontainers
+    directory: /
+'
+expect 1 "the limit 0 in quotes fails" "$NONE" 'version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    open-pull-requests-limit: "0"
+    directory: "/"
+'
 expect 1 "the entry for another directory fails" "$NONE" 'version: 2
 updates:
   - package-ecosystem: github-actions
