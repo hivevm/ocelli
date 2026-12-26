@@ -11,6 +11,12 @@
 # the git hooks hand their work to (NUC-hooks-run-nuc §4). That one fails
 # .github/scripts/check-nuc-release.sh until it carries the release's VERSION and SHA256SUMS
 # under .github/nuc/ too.
+#
+# Keeps bun.lock current, the web interface's packages, monthly (SEC-bun-lock-audited-weekly).
+# Dependabot offers no security updates for Bun, and GitHub's dependency graph does not read
+# bun.lock: .github/workflows/audit.yml audits it weekly instead.
+# .github/scripts/check-dependabot.sh fails where the bun entry for / is gone, or does not update
+# the main branch.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -18,6 +24,10 @@ updates:
     schedule:
       interval: monthly
   - package-ecosystem: devcontainers
+    directory: /
+    schedule:
+      interval: monthly
+  - package-ecosystem: bun
     directory: /
     schedule:
       interval: monthly

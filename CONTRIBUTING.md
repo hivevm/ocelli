@@ -82,14 +82,16 @@ scripts/              # the project's own checks, their self-tests, and the meas
 nuc.toml              # the minimum nuc the hooks need, the rules it runs: the hook/ rules and
                       # the list of the template release; and the checks the list does not carry
 .github/workflows/    # checks.yml: one job that runs the checks by nuc gate --ci; platforms.yml
-                      # builds on macOS and Windows; measure.yml measures weekly; release.yml
-                      # releases on a tag; nuc.toml names the last three under not_gates
+                      # builds on macOS and Windows; measure.yml measures weekly; audit.yml
+                      # audits bun.lock weekly; release.yml releases on a tag; nuc.toml names
+                      # the last four under not_gates
 .github/nuc/          # the installer of nuc's release and its checksums, for checks.yml
 .github/              # Dependabot, issue & pull request templates, code owners, and the
                       # scripts of the adapter under .github/scripts/: the sensor of the
                       # repository settings, the check that CI and the Dev Container install
                       # one release of nuc, the check that Dependabot keeps the actions
-                      # current, and the sensor of Dependabot's alerts and security updates
+                      # and bun.lock current, the sensor of Dependabot's alerts and security updates, and
+                      # the check that bun.lock is audited weekly
 .devcontainer/        # Dev Container definition (Dockerfile + Features)
 .vscode/              # shared editor settings
 .editorconfig         # editor-neutral formatting baseline
