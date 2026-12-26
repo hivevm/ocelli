@@ -91,11 +91,11 @@ of 0 and without a `target-branch`.
 Dependabot alerts report each dependency of `Cargo.lock`, of the two `package.json` files, and of
 the workflows that has a known vulnerability, and Dependabot security updates raise a pull request
 that moves it to a fixed release. GitHub's dependency graph does not read `bun.lock`, so a
-dependency that only `bun.lock` locks goes unreported. Such a pull request passes the same
-required checks as any other, and a maintainer merges it. Both are settings of the GitHub
-repository, not files ([Repository settings](CONTRIBUTING.md#repository-settings)).
-`.github/scripts/sensor-dependabot-settings.sh` reports either one that is off, on a human's
-instruction; no check fails on it.
+dependency that only `bun.lock` locks goes unreported. A pull request of Dependabot security updates
+passes the same required checks as any other, and a maintainer merges it. Both are settings of the
+GitHub repository, not files ([Repository settings](CONTRIBUTING.md#repository-settings)).
+`.github/scripts/sensor-dependabot-settings.sh` reports either one that is off or paused, on a
+human's instruction; no check fails on it.
 
 ## Supported versions
 
