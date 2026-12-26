@@ -3,9 +3,9 @@
 # Self-test of .github/scripts/check-dependabot.sh.
 #
 # Each case writes a .github/dependabot.yml, runs the check on it, and asserts the exit code and,
-# where it fails, the reason the message gives after the file's name. The baseline is this repository's own form: the
-# github-actions entry beside a devcontainers entry, with comments around them. Every other case
-# drops or bends the one entry the check looks for.
+# where it fails, the reason the message gives after the file's name. The baseline is this
+# repository's own form: the github-actions entry beside a devcontainers entry, with comments
+# around them. Every other case drops or bends the one entry the check looks for.
 #
 # Verifies: SEC-actions-pinned-to-sha
 # Inputs: .github/scripts/check-dependabot.sh .agents/lib/
