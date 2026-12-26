@@ -198,6 +198,12 @@ impl<'p> Transfer<'p> {
                     cleaned(e.message())
                 )
             }
+            ErrorCode::Auth if self.tried.borrow().refused_here => {
+                anyhow::anyhow!(
+                    "Ocelli sent {name} no credentials: {}",
+                    cleaned(e.message())
+                )
+            }
             ErrorCode::Auth => {
                 anyhow::anyhow!("{name} refused the credentials: {}", cleaned(e.message()))
             }
@@ -843,6 +849,9 @@ struct Tried {
     username: bool,
     agent: bool,
     helper: bool,
+    /// Whether Ocelli refused to answer, before it sent the server anything for the request:
+    /// the refusal is then Ocelli's, not the server's.
+    refused_here: bool,
 }
 
 impl Tried {
@@ -853,13 +862,6 @@ impl Tried {
         allowed: git2::CredentialType,
     ) -> std::result::Result<git2::Cred, git2::Error> {
         use git2::CredentialType as Kind;
-        let refuse = |why: &str| {
-            Err(git2::Error::new(
-                ErrorCode::Auth,
-                git2::ErrorClass::Net,
-                why,
-            ))
-        };
         // A line break in the address or the user name, both of which the repository's
         // configuration chooses, would add lines of its own to what a credential helper reads,
         // and could have it hand over the credential of another host (as CVE-2020-5260 did).
@@ -867,7 +869,7 @@ impl Tried {
             .iter()
             .any(|s| s.contains(['\n', '\r', '\0']))
         {
-            return refuse(
+            return self.refuse(
                 "the remote's address holds a line break, which could pass a credential to another host",
             );
         }
@@ -885,27 +887,45 @@ impl Tried {
             // An SSH server asks for a password. Ocelli signs in over SSH only with a key of the
             // agent, so the reason names that.
             if is_ssh(url) {
-                return refuse(
+                return self.refuse(
                     "the server asks for a password, which Ocelli does not send over SSH: it needs \
                      an SSH agent that holds your key, added with ssh-add",
                 );
             }
             if let Err(why) = helper_may_answer_for(url) {
-                return refuse(why);
+                return self.refuse(why);
             }
             let config = developers_config()?;
             if helper_runs_nothing(&config, url) {
-                return refuse(
+                return self.refuse(
                     "a credential.helper of your configuration is '!' with nothing after it, \
                      which Ocelli does not run",
                 );
             }
             return git2::Cred::credential_helper(&config, url, user);
         }
-        refuse(
-            "neither the SSH agent nor a credential helper of your configuration gave credentials \
-             the server accepted",
-        )
+        // Every way was tried, and the server took none of what they gave.
+        let why = if is_ssh(url) {
+            "the SSH agent gave no key the server accepted: Ocelli needs an SSH agent that holds \
+             your key, added with ssh-add"
+        } else {
+            "the credential helper of your configuration gave no credentials the server accepted"
+        };
+        Err(git2::Error::new(
+            ErrorCode::Auth,
+            git2::ErrorClass::Net,
+            why,
+        ))
+    }
+
+    /// Refuses to answer the server, before anything is sent for the request.
+    fn refuse(&mut self, why: &str) -> std::result::Result<git2::Cred, git2::Error> {
+        self.refused_here = true;
+        Err(git2::Error::new(
+            ErrorCode::Auth,
+            git2::ErrorClass::Net,
+            why,
+        ))
     }
 }
 
@@ -1026,6 +1046,7 @@ mod tests {
             username: true,
             agent: false,
             helper: false,
+            refused_here: false,
         };
         let answer = tried.credentials(
             "http://example.org/repo.git",
@@ -1038,6 +1059,7 @@ mod tests {
             username: true,
             agent: true,
             helper: false,
+            refused_here: false,
         };
         for ssh in ["ssh://git@example.org/r.git", "git@example.org:r.git"] {
             let answer = tried.credentials(ssh, Some("git"), Kind::USER_PASS_PLAINTEXT);
@@ -1053,21 +1075,52 @@ mod tests {
             username: true,
             agent: true,
             helper: false,
+            refused_here: false,
         };
+        // Over SSH, the reason names the agent, which is all Ocelli asks there; it is the
+        // server's refusal, not one of Ocelli's own.
         let answer = tried.credentials("ssh://git@example.org/r.git", Some("git"), Kind::SSH_KEY);
-        assert!(message(answer).is_some_and(|m| m.contains("neither the SSH agent")));
+        assert!(message(answer).is_some_and(|m| m.contains("the SSH agent gave no key")));
+        assert!(!tried.refused_here);
         // The helper asked once already: it is not asked again.
         let mut tried = super::Tried {
             username: true,
             agent: true,
             helper: true,
+            refused_here: false,
         };
+        // Over https, the reason names the helper, and not the agent, which is never asked there.
         let answer = tried.credentials(
             "https://example.org/repo.git",
             Some("u"),
             Kind::USER_PASS_PLAINTEXT,
         );
-        assert!(message(answer).is_some_and(|m| m.contains("neither the SSH agent")));
+        let answer = message(answer).unwrap_or_default();
+        assert!(
+            answer.contains("the credential helper of your configuration gave no"),
+            "{answer}"
+        );
+        assert!(!answer.contains("SSH agent"), "{answer}");
+        assert!(!tried.refused_here);
+    }
+
+    #[test]
+    // Verifies: GIT-remotes-through-libgit2-transports
+    fn a_refusal_of_credentials_says_whether_ocelli_or_the_remote_refused() {
+        let mut progress = |_: &str| true;
+        let transfer = super::Transfer::new(
+            "Fetching",
+            "origin",
+            "ssh://git@example.org/r.git",
+            &mut progress,
+        )
+        .unwrap();
+        let auth = || git2::Error::new(git2::ErrorCode::Auth, git2::ErrorClass::Net, "why");
+        let said = transfer.refusal(auth(), "ssh://git@example.org/r.git", "fetching from");
+        assert_eq!(said.to_string(), "origin refused the credentials: why");
+        transfer.tried.borrow_mut().refused_here = true;
+        let said = transfer.refusal(auth(), "ssh://git@example.org/r.git", "fetching from");
+        assert_eq!(said.to_string(), "Ocelli sent origin no credentials: why");
     }
 
     #[test]
@@ -1094,6 +1147,7 @@ mod tests {
                 username: true,
                 agent: true,
                 helper: false,
+                refused_here: false,
             };
             let refused = tried
                 .credentials(
