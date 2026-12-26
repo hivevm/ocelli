@@ -88,8 +88,8 @@ nuc.toml              # the minimum nuc the hooks need, the rules it runs: the h
 .github/              # Dependabot, issue & pull request templates, code owners, and the
                       # scripts of the adapter under .github/scripts/: the sensor of the
                       # repository settings, the check that CI and the Dev Container install
-                      # one release of nuc, and the check that Dependabot keeps the actions
-                      # current
+                      # one release of nuc, the check that Dependabot keeps the actions
+                      # current, and the sensor of Dependabot's alerts and security updates
 .devcontainer/        # Dev Container definition (Dockerfile + Features)
 .vscode/              # shared editor settings
 .editorconfig         # editor-neutral formatting baseline
@@ -434,11 +434,16 @@ for the settings of its own host:
   to carry a real handle or team for the requirement to mean anything;
 - enable **secret scanning with push protection**, the only mechanical backstop behind the secrets
   rule ([`AGENTS.md` §7](AGENTS.md#7-secrets)), which is otherwise carried by review alone;
-- enable **private vulnerability reporting** (see [`SECURITY.md`](SECURITY.md)).
+- enable **private vulnerability reporting** (see [`SECURITY.md`](SECURITY.md));
+- enable **Dependabot alerts** and **Dependabot security updates**, so that a dependency with a
+  known vulnerability is reported and a pull request moves it to a fixed release (see
+  [`SECURITY.md`](SECURITY.md)).
 
 `.github/scripts/sensor-repo-settings.sh`
 reads these settings through `gh` and reports each one that differs from this list. It runs on a
-human's instruction ([NUC-checks-are-bash §7](docs/adr/NUC-checks-are-bash.md)).
+human's instruction ([NUC-checks-are-bash §7](docs/adr/NUC-checks-are-bash.md)). It does not read
+the two Dependabot settings: `.github/scripts/sensor-dependabot-settings.sh`, the project's own,
+reads them, on a human's instruction too.
 
 ## Reporting security issues
 

@@ -86,6 +86,16 @@ form. `.github/scripts/check-dependabot.sh`, another check of it, fails where th
 `github-actions` entry that updates the default branch: one without an `open-pull-requests-limit`
 of 0 and without a `target-branch`.
 
+## Vulnerable dependencies
+
+Dependabot alerts report each dependency of `Cargo.lock`, `bun.lock`, and the workflows that has a
+known vulnerability, and Dependabot security updates raise a pull request that moves it to a
+fixed release. Such a pull request passes the same required checks as any other, and a maintainer
+merges it. Both are settings of the GitHub repository, not files
+([Repository settings](CONTRIBUTING.md#repository-settings)).
+`.github/scripts/sensor-dependabot-settings.sh` reports either one that is off, on a human's
+instruction; no check fails on it.
+
 ## Supported versions
 
 Security fixes land on the default branch, and only its latest state is supported: an earlier

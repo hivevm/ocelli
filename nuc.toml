@@ -97,6 +97,10 @@ label = "Action references (SEC-actions-pinned-to-sha)"
 run = ["nuc", "sense", "action-refs", "--require", "sha"]
 
 [[check]]
+label = "Dependabot settings sensor self-test (adapter)"
+run = ["bash", ".github/scripts/test-sensor-dependabot-settings.sh"]
+
+[[check]]
 label = "Dependabot self-test (adapter)"
 run = ["bash", ".github/scripts/test-check-dependabot.sh"]
 
@@ -176,6 +180,8 @@ run = [
   "shellcheck", "-x",
   ".github/nuc/install-nuc.sh",
   ".github/scripts/check-dependabot.sh", ".github/scripts/test-check-dependabot.sh",
+  ".github/scripts/sensor-dependabot-settings.sh",
+  ".github/scripts/test-sensor-dependabot-settings.sh",
   ".github/scripts/check-nuc-release.sh", ".github/scripts/test-check-nuc-release.sh",
   "scripts/check-adr-text.sh", "scripts/test-check-adr-text.sh",
   "scripts/check-build.sh", "scripts/test-check-build.sh",
