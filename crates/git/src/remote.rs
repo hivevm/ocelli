@@ -882,8 +882,8 @@ impl Tried {
         }
         if allowed.contains(Kind::USER_PASS_PLAINTEXT) && !self.helper {
             self.helper = true;
-            // An SSH server asks for a password, here where no agent gave it a key it takes.
-            // Ocelli signs in over SSH only with a key of the agent, so the reason names that.
+            // An SSH server asks for a password. Ocelli signs in over SSH only with a key of the
+            // agent, so the reason names that.
             if is_ssh(url) {
                 return refuse(
                     "the server asks for a password, which Ocelli does not send over SSH: it needs \

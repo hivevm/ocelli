@@ -3,7 +3,7 @@
 # Self-test of .github/scripts/check-dependabot.sh.
 #
 # Each case writes a .github/dependabot.yml, runs the check on it, and asserts the exit code and,
-# where it fails, that the message names the file. The baseline is this repository's own form: the
+# where it fails, the reason the message gives after the file's name. The baseline is this repository's own form: the
 # github-actions entry beside a devcontainers entry, with comments around them. Every other case
 # drops or bends the one entry the check looks for.
 #
@@ -89,7 +89,7 @@ updates:
     directory: /
 '
 
-out="$(bash "$ROOT/.github/scripts/check-dependabot.sh" --unknown 2>&1)"; rc=$?
+out="$(bash "$ROOT/.github/scripts/check-dependabot.sh" --root "$work" --unknown 2>&1)"; rc=$?
 check "an argument it does not read exits 2 (exit $rc: $out)" test "$rc" -eq 2
 
 summary "Dependabot check self-test"
