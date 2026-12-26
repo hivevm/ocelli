@@ -102,8 +102,8 @@ run = ["nuc", "sense", "action-refs", "--require", "sha"]
 label = "bun audit self-test (adapter)"
 run = ["bash", ".github/scripts/test-check-bun-audit.sh"]
 
-# Verifies: SEC-bun-lock-audited-weekly — it fails where the weekly audit of bun.lock, its schedule,
-# or its level is missing.
+# Verifies: SEC-bun-lock-audited-weekly — it fails where the weekly audit of bun.lock, its
+# schedule, or its level is missing.
 [[check]]
 label = "bun audit (adapter, SEC-bun-lock-audited-weekly)"
 run = ["bash", ".github/scripts/check-bun-audit.sh"]

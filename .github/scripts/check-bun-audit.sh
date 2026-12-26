@@ -9,7 +9,8 @@
 #   2. it runs no `bun audit --audit-level=high`.
 # The rest of the decision is held elsewhere: check-dependabot.sh beside it fails where the bun
 # entry of .github/dependabot.yml is gone, and the rule github/check-lists of nuc check where
-# nuc.toml does not name the workflow under not_gates. Comment lines are ignored. It stands in the host's adapter since it reads the host's files
+# nuc.toml does not name the workflow under not_gates. Comment lines are ignored. It stands in the
+# host's adapter since it reads the host's files
 # (NUC-host-is-an-adapter §2).
 #
 # Usage:

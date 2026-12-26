@@ -90,7 +90,7 @@ nuc.toml              # the minimum nuc the hooks need, the rules it runs: the h
                       # scripts of the adapter under .github/scripts/: the sensor of the
                       # repository settings, the check that CI and the Dev Container install
                       # one release of nuc, the check that Dependabot keeps the actions
-                      # current, the sensor of Dependabot's alerts and security updates, and
+                      # and bun.lock current, the sensor of Dependabot's alerts and security updates, and
                       # the check that bun.lock is audited weekly
 .devcontainer/        # Dev Container definition (Dockerfile + Features)
 .vscode/              # shared editor settings

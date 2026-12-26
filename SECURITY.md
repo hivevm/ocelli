@@ -100,6 +100,8 @@ GitHub's dependency graph does not read `bun.lock`, so a dependency that only `b
 no alert and no security update. `.github/workflows/audit.yml` runs `bun audit` on `bun.lock`
 every week and fails on an advisory of high or critical severity, and Dependabot moves `bun.lock`
 every month ([SEC-bun-lock-audited-weekly](docs/adr/SEC-bun-lock-audited-weekly.md)).
+`.github/scripts/check-dependabot.sh` fails where `.github/dependabot.yml` keeps no `bun` entry
+that updates the main branch.
 
 ## Supported versions
 
