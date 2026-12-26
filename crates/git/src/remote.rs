@@ -882,6 +882,14 @@ impl Tried {
         }
         if allowed.contains(Kind::USER_PASS_PLAINTEXT) && !self.helper {
             self.helper = true;
+            // An SSH server asks for a password. Ocelli signs in over SSH only with a key of the
+            // agent, so the reason names that.
+            if is_ssh(url) {
+                return refuse(
+                    "the server asks for a password, which Ocelli does not send over SSH: it needs \
+                     an SSH agent that holds your key, added with ssh-add",
+                );
+            }
             if let Err(why) = helper_may_answer_for(url) {
                 return refuse(why);
             }
@@ -1025,6 +1033,21 @@ mod tests {
             Kind::USERNAME | Kind::USER_PASS_PLAINTEXT,
         );
         assert!(message(answer).is_some_and(|m| m.contains("https only")));
+        // An SSH server asks for a password: the refusal names the agent, and no helper is asked.
+        let mut tried = super::Tried {
+            username: true,
+            agent: true,
+            helper: false,
+        };
+        for ssh in ["ssh://git@example.org/r.git", "git@example.org:r.git"] {
+            let answer = tried.credentials(ssh, Some("git"), Kind::USER_PASS_PLAINTEXT);
+            assert!(
+                message(answer).is_some_and(|m| m.contains("SSH agent that holds your key")),
+                "{ssh}"
+            );
+            assert!(tried.helper, "{ssh}");
+            tried.helper = false;
+        }
         // The agent tried, and no password asked for: nothing is left to try.
         let mut tried = super::Tried {
             username: true,
