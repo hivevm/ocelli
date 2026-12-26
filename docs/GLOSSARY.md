@@ -12,7 +12,7 @@ inside a longer term of this glossary, such as "shape" in **Node shape**, is no 
 - **Block** — a run of a conflicted file from a `<<<<<<<` line to its `>>>>>>>` line: ours,
   theirs, and the base where the file or a merge of the index's stages holds one, which the merge
   editor sets apart.
-  _Avoid:_ hunk, conflict region, chunk.
+  _Avoid:_ hunk, conflict region.
 - **Branch edge** — an edge that leaves the lane of a commit to reach a child in another lane,
   where a branch forks off.
   _Avoid:_ fork line.
@@ -127,7 +127,7 @@ inside a longer term of this glossary, such as "shape" in **Node shape**, is no 
   _Avoid:_ lock, mutex.
 - **Upstream** — the remote branch a local branch follows, which a pull fetches and fast-forwards
   to and a push sends to; set where the branch tracks one.
-  _Avoid:_ tracking branch, remote counterpart.
+  _Avoid:_ remote counterpart.
 - **View state** — what a front end remembers between sessions: the theme, the sidebar's width or
   minimised rail, and the diff layout; never anything read from a repository.
 - **Window** — the range of rows a front end is drawing, the same term in both front ends since
