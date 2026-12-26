@@ -71,7 +71,8 @@ fn ssh_server(dir: &Path, settings: &str) -> (u16, String) {
 }
 
 /// What a fetch of `origin` in `repo` is refused with, by a developer whose `known_hosts` holds
-/// `known_hosts`, with no SSH agent.
+/// `known_hosts`, with no SSH agent. The fetch runs in `a_revoked_host_key_is_refused`, started
+/// again by its name, whichever test asks.
 fn refusal(repo: &Path, home: &Path, known_hosts: &str) -> String {
     std::fs::create_dir_all(home.join(".ssh")).unwrap();
     std::fs::write(home.join(".ssh").join("known_hosts"), known_hosts).unwrap();
@@ -104,12 +105,12 @@ fn a_revoked_host_key_is_refused() {
     git(&repo, &["remote", "add", "origin", &url]);
 
     // Known and not revoked, the key is taken, and the server is asked to let the developer in.
-    // With no agent, the server asks for a password: Ocelli refuses it before sending anything,
-    // and the refusal names the agent the developer needs, not the https a password would need.
+    // With no agent, the server asks for a password: Ocelli does not answer it, and the refusal
+    // names the agent the developer needs, not the https a password would need.
     let known = format!("[127.0.0.1]:{port} {key}\n");
     let taken = refusal(&repo, &home, &known);
     assert!(
-        taken.contains("Ocelli sent origin no credentials"),
+        taken.contains("Ocelli did not answer origin's request for credentials"),
         "{taken}"
     );
     assert!(taken.contains("SSH agent that holds your key"), "{taken}");
@@ -136,5 +137,6 @@ fn without_an_agent_a_server_that_takes_only_keys_names_the_agent_it_needs() {
     let said = refusal(&repo, &home, &format!("[127.0.0.1]:{port} {key}\n"));
     assert!(said.contains("origin refused the credentials"), "{said}");
     assert!(said.contains("the SSH agent gave no key"), "{said}");
+    assert!(said.contains("an SSH agent that holds your key"), "{said}");
     assert!(!said.contains("helper"), "{said}");
 }

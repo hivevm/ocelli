@@ -200,7 +200,7 @@ impl<'p> Transfer<'p> {
             }
             ErrorCode::Auth if self.tried.borrow().refused_here => {
                 anyhow::anyhow!(
-                    "Ocelli sent {name} no credentials: {}",
+                    "Ocelli did not answer {name}'s request for credentials: {}",
                     cleaned(e.message())
                 )
             }
@@ -849,8 +849,8 @@ struct Tried {
     username: bool,
     agent: bool,
     helper: bool,
-    /// Whether Ocelli refused to answer, before it sent the server anything for the request:
-    /// the refusal is then Ocelli's, not the server's.
+    /// Whether Ocelli refused to answer the server's request for credentials: the refusal is
+    /// then Ocelli's, not the server's.
     refused_here: bool,
 }
 
@@ -904,12 +904,24 @@ impl Tried {
             }
             return git2::Cred::credential_helper(&config, url, user);
         }
-        // Every way was tried, and the server took none of what they gave.
-        let why = if is_ssh(url) {
-            "the SSH agent gave no key the server accepted: Ocelli needs an SSH agent that holds \
-             your key, added with ssh-add"
-        } else {
-            "the credential helper of your configuration gave no credentials the server accepted"
+        // Nothing is left to try. The reason names the way that was tried, or else says that the
+        // server asked for none of the ways Ocelli has.
+        let why = match (is_ssh(url), self.agent, self.helper) {
+            (true, true, _) => {
+                "the SSH agent gave no key the server accepted: Ocelli needs an SSH agent that \
+                 holds your key, added with ssh-add"
+            }
+            (true, false, _) => {
+                "the server asks for no key, the one way Ocelli signs in over SSH: it needs an \
+                 SSH agent that holds your key, added with ssh-add"
+            }
+            (false, _, true) => {
+                "the credential helper of your configuration gave no credentials the server \
+                 accepted"
+            }
+            (false, _, false) => {
+                "the server asks for no password, the one way Ocelli signs in over https"
+            }
         };
         Err(git2::Error::new(
             ErrorCode::Auth,
@@ -918,7 +930,7 @@ impl Tried {
         ))
     }
 
-    /// Refuses to answer the server, before anything is sent for the request.
+    /// Refuses to answer the server's request for credentials.
     fn refuse(&mut self, why: &str) -> std::result::Result<git2::Cred, git2::Error> {
         self.refused_here = true;
         Err(git2::Error::new(
@@ -1054,6 +1066,7 @@ mod tests {
             Kind::USERNAME | Kind::USER_PASS_PLAINTEXT,
         );
         assert!(message(answer).is_some_and(|m| m.contains("https only")));
+        assert!(tried.refused_here);
         // An SSH server asks for a password: the refusal names the agent, and no helper is asked.
         let mut tried = super::Tried {
             username: true,
@@ -1068,7 +1081,9 @@ mod tests {
                 "{ssh}"
             );
             assert!(tried.helper, "{ssh}");
+            assert!(tried.refused_here, "{ssh}");
             tried.helper = false;
+            tried.refused_here = false;
         }
         // The agent tried, and no password asked for: nothing is left to try.
         let mut tried = super::Tried {
@@ -1102,6 +1117,30 @@ mod tests {
         );
         assert!(!answer.contains("SSH agent"), "{answer}");
         assert!(!tried.refused_here);
+        // A server that asks for none of the ways Ocelli has, such as keyboard-interactive over
+        // SSH or Negotiate over https: the reason says so, and names no way as tried.
+        let mut tried = super::Tried {
+            username: true,
+            agent: false,
+            helper: false,
+            refused_here: false,
+        };
+        let answer = tried.credentials("ssh://git@example.org/r.git", None, Kind::SSH_INTERACTIVE);
+        let answer = message(answer).unwrap_or_default();
+        assert!(answer.contains("the server asks for no key"), "{answer}");
+        assert!(
+            answer.contains("an SSH agent that holds your key"),
+            "{answer}"
+        );
+        assert!(!tried.agent && !tried.refused_here);
+        let answer = tried.credentials("https://example.org/repo.git", None, Kind::DEFAULT);
+        let answer = message(answer).unwrap_or_default();
+        assert!(
+            answer.contains("the server asks for no password"),
+            "{answer}"
+        );
+        assert!(!answer.contains("helper"), "{answer}");
+        assert!(!tried.helper && !tried.refused_here);
     }
 
     #[test]
@@ -1120,7 +1159,10 @@ mod tests {
         assert_eq!(said.to_string(), "origin refused the credentials: why");
         transfer.tried.borrow_mut().refused_here = true;
         let said = transfer.refusal(auth(), "ssh://git@example.org/r.git", "fetching from");
-        assert_eq!(said.to_string(), "Ocelli sent origin no credentials: why");
+        assert_eq!(
+            said.to_string(),
+            "Ocelli did not answer origin's request for credentials: why"
+        );
     }
 
     #[test]
@@ -1162,6 +1204,7 @@ mod tests {
                 "{user:?}: {refused:?}"
             );
             assert!(!tried.helper, "{user:?}: a helper was asked");
+            assert!(tried.refused_here, "{user:?}");
         }
     }
 
