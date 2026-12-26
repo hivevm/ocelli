@@ -105,7 +105,9 @@ None.
 A comment beside each `[[check]]` cites this ADR with a `Verifies:` marker. The self-tests of both
 scripts are `[[check]]`s too.
 
-**Not mechanically decidable:** that a maintainer reads a red run, and what point 3 of the
-*Decision* asks of them. Nor is the rest of point 1: the workflow runs the audit without an
-install, lets its failure fail the job, and grants its token only `contents: read`. Review and the
-human hold it.
+**Not mechanically decidable:** review and the human hold the rest:
+
+- that a maintainer reads a red run, and does what point 3 of the *Decision* asks;
+- that the workflow runs the audit without an install;
+- that a failed audit fails the job;
+- that the workflow's token may only read the contents.
