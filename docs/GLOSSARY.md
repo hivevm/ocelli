@@ -12,7 +12,7 @@ inside a longer term of this glossary, such as "shape" in **Node shape**, is no 
 - **Block** — a run of a conflicted file from a `<<<<<<<` line to its `>>>>>>>` line: ours,
   theirs, and the base where the file or a merge of the index's stages holds one, which the merge
   editor sets apart.
-  _Avoid:_ hunk, conflict region, chunk (a run of commits).
+  _Avoid:_ hunk, conflict region, chunk.
 - **Branch edge** — an edge that leaves the lane of a commit to reach a child in another lane,
   where a branch forks off.
   _Avoid:_ fork line.
@@ -67,7 +67,7 @@ inside a longer term of this glossary, such as "shape" in **Node shape**, is no 
 - **Lane colour** — the colour a lane is drawn in, taken from one theme-independent list so a
   commit keeps its colour across a theme switch; deliberately not a theme token
   ([VIEW-themes-tokens-and-palettes](adr/VIEW-themes-tokens-and-palettes.md)).
-  _Avoid:_ branch colour, since a branch is a ref and a lane outlives it.
+  _Avoid:_ branch colour.
 - **Late child** — a commit the walk yields after its parent, because its committer date runs
   backwards against it; it is laid out in its chunk, below its parent.
 - **Layout** — the rows, lanes, and edges the core computes for a loaded repository. A front end
@@ -88,7 +88,7 @@ inside a longer term of this glossary, such as "shape" in **Node shape**, is no 
 - **Merge editor** — the editor in which a front end resolves a conflict whose sides both hold
   text: its blocks set apart, a side taken for a block, the text edited, and the result saved as
   the file's resolution.
-  _Avoid:_ merge tool, mergetool (a program `git`'s configuration names).
+  _Avoid:_ merge tool, mergetool.
 - **Operation in progress** — a merge, rebase, cherry-pick, or revert stopped on a conflict, in
   `git`'s own state, whoever started it; continued or aborted once its conflicts are resolved.
   _Avoid:_ stopped write, pending merge.
@@ -121,13 +121,13 @@ inside a longer term of this glossary, such as "shape" in **Node shape**, is no 
   fast-forwards, or a push. A transfer tells its progress as it goes, the repository is read again
   after it whether it was written or refused, and a fetch, a pull's fetch included, can be stopped
   while it runs.
-  _Avoid:_ sync, network write, a write that takes long.
+  _Avoid:_ sync, network write.
 - **Turn** — a repository's turn to be written to by one of the remote server's tabs; a write of
   another tab to it waits until it is given back.
   _Avoid:_ lock, mutex.
 - **Upstream** — the remote branch a local branch follows, which a pull fetches and fast-forwards
   to and a push sends to; set where the branch tracks one.
-  _Avoid:_ tracking branch (that is the local branch), remote counterpart.
+  _Avoid:_ tracking branch, remote counterpart.
 - **View state** — what a front end remembers between sessions: the theme, the sidebar's width or
   minimised rail, and the diff layout; never anything read from a repository.
 - **Window** — the range of rows a front end is drawing, the same term in both front ends since
@@ -141,5 +141,4 @@ inside a longer term of this glossary, such as "shape" in **Node shape**, is no 
   tag or applying a stash, naming the state it expects to find and refused with nothing changed
   where the repository no longer holds it; a write that discards work runs only once the
   developer has confirmed it.
-  _Avoid:_ operation, which names a history operation or an operation in progress, action,
-  mutation.
+  _Avoid:_ operation, action, mutation.
