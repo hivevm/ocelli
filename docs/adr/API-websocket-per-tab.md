@@ -20,7 +20,8 @@ answers the core
 decides from the refs ([API-host-answers-core-decisions](API-host-answers-core-decisions.md)), and
 writes
 go through the core's port ([GIT-writes-what-git-writes](GIT-writes-what-git-writes.md)).
-[ARCH-rust-core-typescript-web](ARCH-rust-core-typescript-web.md) writes the servers in Rust, and
+[ARCH-rust-typescript-by-nuc-gate](ARCH-rust-typescript-by-nuc-gate.md) writes the servers in Rust,
+and
 [ARCH-ports-and-adapters](ARCH-ports-and-adapters.md) makes every front end an adapter of `core`.
 
 A browser can open the same server in several tabs. The web interface asks one command at a time
@@ -151,7 +152,8 @@ commands and confirmations, one write per repository at a time.
 (SEC-localhost-tls-session-cookie); which
 repositories a browser may open (SEC-server-root-confinement); the HTTP and WebSocket library, axum
 and hyper over
-Tokio within ARCH-rust-core-typescript-web; credentials entered in the browser; accounts, roles, or
+Tokio within ARCH-rust-typescript-by-nuc-gate; credentials entered in the browser; accounts, roles,
+or
 several developers
 on one server; writes the desktop application does not offer; which tabs may write, all of them
 may; a cap on how long a write waits for another; the memory each tab's load session holds; the

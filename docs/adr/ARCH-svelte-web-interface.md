@@ -7,7 +7,8 @@
 
 ## Context
 
-[ARCH-rust-core-typescript-web](ARCH-rust-core-typescript-web.md) writes the one web interface,
+[ARCH-rust-typescript-by-nuc-gate](ARCH-rust-typescript-by-nuc-gate.md) writes the one web
+interface,
 shared by the
 desktop application and the remote server, in TypeScript on Bun, and leaves its framework open.
 Other decisions already need what only a component model provides:

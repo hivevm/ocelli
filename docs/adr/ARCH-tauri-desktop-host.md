@@ -14,7 +14,8 @@ separate runtime. Being lighter than an Electron application is half of the prob
 Q-3 allows showing the commit graph of a repository of 100 000 commits to add less than 150 MB to
 the desktop application's memory, its WebView's processes included.
 
-[ARCH-rust-core-typescript-web](ARCH-rust-core-typescript-web.md) decides the languages: Rust for
+[ARCH-rust-typescript-by-nuc-gate](ARCH-rust-typescript-by-nuc-gate.md) decides the languages: Rust
+for
 the core and the
 desktop host, TypeScript for the one web interface that the desktop application and the remote
 server share. It leaves the desktop host open. The host is what joins the two: it runs the Rust
@@ -43,7 +44,8 @@ interface by a protocol of its own
   names as the reason GitKraken is no option.
 - **A native Rust GUI toolkit (egui, iced, GTK bindings)** — no WebView and one language
   throughout, but a second interface next to the web interface the remote server needs, which is
-  the duplication [ARCH-rust-core-typescript-web](ARCH-rust-core-typescript-web.md) avoids; the
+  the duplication [ARCH-rust-typescript-by-nuc-gate](ARCH-rust-typescript-by-nuc-gate.md) avoids;
+  the
   toolkits are also
   less mature for rich text, diffs, and styling.
 - **The remote server on the local machine, opened in the developer's browser** — no desktop host

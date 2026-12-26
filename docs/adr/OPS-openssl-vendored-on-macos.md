@@ -3,7 +3,7 @@
 - **Status:** 🟢 accepted
 - **Date:** 2026-10-10
 - **Deciders:** Markus Brigl
-- **Applies to:** the OpenSSL that `crates/git/Cargo.toml` links on macOS, `Cargo.lock`, and the macOS linkage check of the `build` job in `.github/workflows/checks.yml`
+- **Applies to:** the OpenSSL that `crates/git/Cargo.toml` links on macOS, `Cargo.lock`, and the macOS linkage check of the `build` job in `.github/workflows/platforms.yml`
 
 ## Context
 
@@ -91,6 +91,6 @@ learns of a vulnerability in the OpenSSL it ships (see Follow-ups).
 
 ## Enforcement
 
-A step of the `build` job on `macos-latest` in `.github/workflows/checks.yml`, citing this ADR
+A step of the `build` job on `macos-latest` in `.github/workflows/platforms.yml`, citing this ADR
 with a `Verifies:` marker, lists the libraries the built `ocelli`, `ocelli-cli`, and
 `ocelli-server` load (`otool -L`) and fails on any outside `/usr/lib/` and `/System/Library/`.

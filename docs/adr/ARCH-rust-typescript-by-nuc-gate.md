@@ -4,7 +4,6 @@
 - **Date:** 2026-12-25
 - **Deciders:** Markus Brigl
 - **Applies to:** the workspace manifests, `rust-toolchain.toml`, `package.json` and `bun.lock`, `scripts/check-build.sh`, its `[[check]]` in `nuc.toml`, the job of `.github/workflows/checks.yml`, `.github/workflows/platforms.yml`, and the Build, Test & Run section of `README.md`
-- **Supersedes:** [ARCH-one-check-job-rust-typescript](ARCH-one-check-job-rust-typescript.md)
 - **Narrows:** NUC-host-is-an-adapter §4
 - **Role:** toolchain
 
@@ -24,14 +23,11 @@ Two front ends draw in a browser engine: the desktop application in the system's
 web interface in the developer's browser. One web interface can serve both; a second one is the
 duplication G-18 would have to keep in step.
 
-ARCH-one-check-job-rust-typescript built on Linux in the one job of `checks.yml`, through the
-runner `scripts/check-all.sh`, and on macOS and Windows in `platforms.yml` beside it
-([NUC-host-is-an-adapter §4](NUC-host-is-an-adapter.md)). NUC v0.15.0 removes that runner and
-the template's scripts. `nuc gate` runs the checks instead, locally and in CI. It runs the
-project's own checks as the `[[check]]` tables of `nuc.toml` declare them. Its CI step is
-`nuc gate --ci`, and its job needs a POSIX shell, so the gate does not run on Windows. Code gated
-to macOS or Windows still has to compile where it runs. The languages, the commands, and the
-split between the two workflows stay as they were decided.
+`nuc gate` runs the checks, locally and in CI. It runs the project's own checks as the
+`[[check]]` tables of `nuc.toml` declare them. Its CI step is `nuc gate --ci`, and its job needs a
+POSIX shell, so the gate does not run on Windows. Code gated to macOS or Windows still has to
+compile where it runs, so a workflow beside the one check job builds there, which narrows
+[NUC-host-is-an-adapter §4](NUC-host-is-an-adapter.md).
 
 ## Decision
 
@@ -94,8 +90,14 @@ None.
 - **One job as a matrix of three systems** — follows the template without a narrowing, but runs
   every check of the template three times, and needs a newer bash, ShellCheck, and `nuc` on macOS
   and Windows first.
-- **The `build` job kept in `checks.yml`** — CI stays as it was, but the rule
-  `github/check-lists` of nuc refuses a job of `checks.yml` that runs a script itself.
+- **A `build` job of `checks.yml` on three systems** — the first form of this decision:
+  `scripts/check-all.sh` invoked `scripts/check-build.sh`, and a `build` job of `checks.yml` ran it
+  on Linux, macOS, and Windows. CI stayed in one workflow. The template's check of the workflows
+  then needed an exception of the project's own, merged again at every take-up, and the rule
+  `github/check-lists` of nuc now refuses a job of `checks.yml` that runs a script itself.
+- **A runner script in the one check job** — the second form: the one job of `checks.yml` called
+  `scripts/check-all.sh`, and `platforms.yml` built on macOS and Windows beside it. It stood until
+  NUC v0.15.0 removed that runner and the template's scripts, whose checks `nuc gate` runs now.
 - **npm or pnpm instead of Bun** — equally workable; Bun is what GitGraph ran on, one tool for
   install, scripts, and tests.
 
@@ -126,9 +128,6 @@ None.
   `scripts/measure-memory.sh`.
 - Negative: no check compares the two required check runs of `platforms.yml` with the ruleset, so
   a ruleset without them lets a change through that breaks macOS or Windows.
-- Follow-ups: the ADRs on the vendored OpenSSL and on the Dev Container name the `build` job of
-  `checks.yml` in their enforcement, whose steps now stand in `platforms.yml` and in `nuc gate`.
-  Their decisions hold, and a normalization corrects the wording.
 
 ## Enforcement
 

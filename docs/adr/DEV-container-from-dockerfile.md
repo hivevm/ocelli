@@ -13,7 +13,8 @@ Container's reach, locks its Features, and mounts each project under a path of i
 to the project which base image and Features the container uses, and whether an engine runs
 inside it.
 
-Ocelli's toolchain ([ARCH-rust-core-typescript-web](ARCH-rust-core-typescript-web.md)) needs Rust
+Ocelli's toolchain ([ARCH-rust-typescript-by-nuc-gate](ARCH-rust-typescript-by-nuc-gate.md)) needs
+Rust
 and Bun, and
 the desktop host ([ARCH-tauri-desktop-host](ARCH-tauri-desktop-host.md)) builds on Linux against
 system
@@ -39,7 +40,7 @@ container engine runs inside it.
 [ARCH-tauri-desktop-host](ARCH-tauri-desktop-host.md). Which extensions the project picks, and
 whether it pins
 them. Running the desktop application's window from inside the container, which needs display
-forwarding from the host. macOS and Windows, which the build job covers.
+forwarding from the host. macOS and Windows, which the `build` job of `platforms.yml` covers.
 
 ## Alternatives considered
 
@@ -63,15 +64,17 @@ forwarding from the host. macOS and Windows, which the build job covers.
 
 ## Enforcement
 
-[`scripts/check-devcontainer-toolchain.sh`](../../scripts/check-devcontainer-toolchain.sh) (job
-`build` of [`checks.yml`](../../.github/workflows/checks.yml)) fails in four cases. One:
+[`scripts/check-devcontainer-toolchain.sh`](../../scripts/check-devcontainer-toolchain.sh) fails
+in four cases. One:
 [`devcontainer.json`](../../.devcontainer/devcontainer.json) names an image instead of building
 the Dockerfile. Two: the Dockerfile starts from another base or does not install WebKitGTK.
-Three: the Rust or the Bun Feature is missing. Four: `rust-toolchain.toml` pins no channel. Its
+Three: the Rust or the Bun Feature is missing. Four: `rust-toolchain.toml` pins no channel.
+A `[[check]]` of `nuc.toml` declares the script, so `nuc gate` runs it on Linux in the `checks`
+job of [`checks.yml`](../../.github/workflows/checks.yml). The `build` job of
+[`platforms.yml`](../../.github/workflows/platforms.yml) runs it on macOS and Windows. Its
 self-test cites this ADR with a `Verifies:` marker
 ([NUC-decisions-cite-tests §2](NUC-decisions-cite-tests.md)). Not checked: the container itself — no
-CI job
-builds it.
+CI job builds it.
 
 **Not mechanically decidable:** that no engine runs inside, because a Feature or a package can
 add one under any name; review reads every change to `.devcontainer/`.
