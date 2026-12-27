@@ -63,7 +63,18 @@ printf '#!/usr/bin/env bash\nexit 0\n' > "$work/exits"
   printf 'if [[ -e "%s/ran" ]]; then big=$(head -c 30000000 /dev/zero | tr "\\\\0" a); fi\n' "$work"
   printf 'touch "%s/ran"\nsleep %s &\nwait\n' "$work" "$pause"
 } > "$work/grows"
-chmod +x "$work/runs" "$work/exits" "$work/silent" "$work/grows"
+# The light one holds nothing of its own, so that a run of it settles on the first samples that
+# may count, and the samples its first run takes are the settle.
+# shellcheck disable=SC2016
+printf '#!/usr/bin/env bash\necho "1 commits" >&2\nsleep %s &\nwait\n' "$pause" > "$work/light"
+# The measurement waits between samples through sleep, which bash does not build in. This one,
+# first on PATH, writes down each wait it is asked for, with the run that asks, and waits a
+# hundredth of a second; the stand-ins' own sleep passes through unchanged.
+mkdir "$work/bin"
+# shellcheck disable=SC2016
+printf '#!/usr/bin/env bash\n[[ "$1" == %s ]] && exec -a sleep %s "$1"\necho "$PPID $1" >> %s\nexec %s 0.01\n' \
+  "$pause" "$(type -P sleep)" "$work/waits" "$(type -P sleep)" > "$work/bin/sleep"
+chmod +x "$work/runs" "$work/exits" "$work/silent" "$work/grows" "$work/light" "$work/bin/sleep"
 
 export OCELLI_MEMORY_COMMITS=120 OCELLI_MEMORY_WRAPPER="" OCELLI_MEMORY_INTERVAL=0.1 OCELLI_MEMORY_SETTLE=3
 
@@ -137,6 +148,24 @@ expect "an application that never reports a loaded graph fails the run" 1 \
 cases+=("$!")
 expect "two runs far apart give no verdict and fail the run" 1 "no verdict" \
   OCELLI_DESKTOP="$work/grows" OCELLI_MEMORY_LIMIT_MB=1000 &
+cases+=("$!")
+# Without OCELLI_MEMORY_INTERVAL and OCELLI_MEMORY_SETTLE, as the weekly workflow runs it, the
+# measurement waits a second between samples and takes 10 before a sum may count as settled.
+defaults() {
+  env -u OCELLI_MEMORY_INTERVAL -u OCELLI_MEMORY_SETTLE PATH="$work/bin:$PATH" \
+    OCELLI_DESKTOP="$work/light" bash "$SCRIPT" >/dev/null 2>&1
+  local first waits others
+  first="$(awk 'NR == 1 { print $1 }' "$work/waits" 2>/dev/null)"
+  waits="$(awk -v run="$first" '$1 == run' "$work/waits" 2>/dev/null | wc -l)"
+  others="$(awk '$2 != "1"' "$work/waits" 2>/dev/null | wc -l)"
+  [[ -n "$first" ]] && ((waits >= 10 && others == 0)) && return 0
+  {
+    echo "FAIL: without the variables the measurement waits 1 s between samples and settles on 10 (first run $waits samples, $others other waits):"
+    sed 's/^/    /' "$work/waits" 2>/dev/null
+  } >&2
+  return 1
+}
+defaults &
 cases+=("$!")
 for pid in "${cases[@]}"; do
   if wait "$pid"; then
