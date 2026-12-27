@@ -69,7 +69,8 @@ vocabulary in [`docs/GLOSSARY.md`](docs/GLOSSARY.md).
   [Dev Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)
   extension, or any DevContainer-compatible IDE
 - Docker / Podman (rootless) available on the host
-- Outside the Dev Container: bash 4.4 or later for the template's scripts and their self-tests
+- Outside the Dev Container: bash 4.4 or later for the scripts, the template's and those under
+  `scripts/`, and their self-tests
   ([NUC-checks-run-by-nuc §6](docs/adr/NUC-checks-run-by-nuc.md)), which macOS does not ship, and
   [`nuc`](https://github.com/hivevm/nuc-tools/releases) for the git hooks
   ([NUC-hooks-run-nuc](docs/adr/NUC-hooks-run-nuc.md))

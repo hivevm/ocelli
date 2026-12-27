@@ -26,8 +26,8 @@ take in `ghcr.io/hivevm/features/nuc`: a group whose `patterns` match it and who
 - Touches: `.github/scripts/check-dependabot.sh`, `.github/scripts/test-check-dependabot.sh`,
   `.github/dependabot.yml`
 - `.github/scripts/check-nuc-release.sh`, for what the nuc Feature's pull request needs.
-- The conventions *A check's cases are a table* and *A self-test asserts what it builds* of
-  `docs/CONVENTIONS.md`.
+- The convention *A self-test asserts what it builds* of `docs/CONVENTIONS.md`; a check's
+  cases are a table, as the rule `docs/check-tables` holds.
 
 ## Blocked by
 

@@ -27,8 +27,8 @@ Authority runs **specification → accepted ADRs → task**
    `nuc gate` locally before pushing
    ([§5](AGENTS.md#5-quality-bar--definition-of-done)). It runs the same checks CI runs on every
    pull request, and where `nuc` is installed, the repository's git hooks run its list for you
-   ([Git hooks](#git-hooks)). Its declared self-tests need bash 4.4 or later and coreutils, already
-   in the Dev Container. The checks `ShellCheck` and `ShellCheck (project)` of
+   ([Git hooks](#git-hooks)). Its declared checks need bash 4.4 or later and coreutils, already in
+   the Dev Container. The checks `ShellCheck` and `ShellCheck (project)` of
    [`nuc.toml`](nuc.toml) additionally need [ShellCheck](https://www.shellcheck.net), which the
    Dev Container installs and CI's runner ships; elsewhere they fail until it is installed. On
    Linux a test of the git adapter starts OpenSSH's `sshd`, which the Dev Container installs too,
