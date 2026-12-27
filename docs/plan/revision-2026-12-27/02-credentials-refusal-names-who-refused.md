@@ -18,7 +18,8 @@ the transfer reads back. The session chooses the shape and states it in its hand
 
 - [ ] Given the unit tests of `Tried::credentials` and
   `a_refusal_of_credentials_says_whether_ocelli_or_the_remote_refused`, when they run against
-  the new shape, then each passes with its assertions on the messages unchanged.
+  the new shape, then each passes, with its assertions on the messages unchanged and its
+  assertions on `refused_here` turned into assertions on whose refusal it is.
 - [ ] Given each final arm of `Tried::credentials`, when a reader reads it, then the arm names its
   reason and whose the refusal is in one expression.
 - [ ] Given the integration tests of the git adapter that refuse credentials, when

@@ -1,11 +1,11 @@
-# Ticket: The memory measurement's self-test ends within the build's time
+# Ticket: The memory measurement's self-test ends within 15 seconds
 
 ## What to build
 
-`nuc gate` took 62 s on 2026-12-27, and `scripts/test-measure-memory.sh` took 61 s of it: the gate
-runs its checks side by side, so the self-test alone sets the length of every run, before every
-push included, while the build, test, and lint took 51 s. No commit in scope changed the
-measurement but a comment. The self-test runs stand-ins of the desktop application through
+`nuc gate` runs its checks side by side, and `scripts/test-measure-memory.sh` is among the
+slowest of them: with the build cached, as before most pushes, the self-test took 61 to 71 s
+against the build's 51 s on 2026-12-27. No commit in scope changed what the measurement samples
+or when it settles. The self-test runs stand-ins of the desktop application through
 `scripts/measure-memory.sh`, which samples once a second and needs `OCELLI_MEMORY_SETTLE`
 samples, 10 by default, before a sum counts as settled.
 
@@ -15,8 +15,7 @@ time. The weekly measurement keeps its defaults.
 
 ## Acceptance criteria
 
-- [ ] Given the self-test, when `nuc gate` runs, then the self-test takes less than the
-  *Build, test, lint* check.
+- [ ] Given the self-test, when `nuc gate` runs, then it takes under 15 s.
 - [ ] Given the self-test, when it runs, then it passes the same cases it passes today, and none
   of them decides by the clock (*A self-test decides by what it sees, never by the clock* of
   `docs/CONVENTIONS.md`).
@@ -36,5 +35,5 @@ time. The weekly measurement keeps its defaults.
 ## Mode
 
 unattended: the self-test and the times `nuc gate` prints decide it. The session stops when the
-self-test cannot pass its cases below the build's time in three attempts, and leaves its state
+self-test cannot pass its cases under 15 s in three attempts, and leaves its state
 here.

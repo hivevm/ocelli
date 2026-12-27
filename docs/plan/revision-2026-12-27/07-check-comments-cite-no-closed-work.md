@@ -3,9 +3,9 @@
 ## What to build
 
 #73 found comments in `scripts/`, the workflows, `crates/measure`, and a self-test that cited
-feature specs #11 and #27, which had closed: `98793ce`, and `0073590` for the places its first
-pass missed. A spec closes, so its number stops meaning anything to a reader, while a goal or an
-ADR stays. No check would have caught it.
+feature specs #11 and #27, which had closed: `0073590` answered the review of #73, which found
+the citations `98793ce` had missed. A spec closes, so its number stops meaning anything to a
+reader, while a goal or an ADR stays. No check would have caught it.
 
 A check fails where a comment line of a tracked file outside `docs/` cites a feature spec, or an
 issue or pull request of this repository by a bare `#<n>`. A citation of another repository, such

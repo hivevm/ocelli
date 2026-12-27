@@ -5,13 +5,14 @@
 Review asks for comment lines of at most 100 columns, and branches rework them: `6f6e04f` and
 `fa505d1` on #52, the re-wrap in #68 (`98ffaf5` names it), and the review finding of #73
 (`0073590`). No document states the width for comments; the rule `docs/prose-width` holds only
-Markdown. On 2026-12-27, 287 comment lines in 97 tracked files are wider than 100 columns.
+Markdown. nuc 0.15.0, the release CI runs, has the rule `comments/width`, off until the rules of
+`nuc.toml` name it; turned on, on 2026-12-27, it reports 239 lines in 86 files.
 
 The human chooses one of two ends:
 
-- a check: a rule of `nuc` for comment width, where the release the project takes up carries
-  one, or a `[[check]]` of the project's own, with the lines over the width rewrapped or exempted
-  first, so that `nuc gate` stays green;
+- a check: the rule `comments/width` of nuc 0.15.0, named in `rules` of `nuc.toml`, with
+  `minimum` and the Dev Container's nuc raised to 0.15.0, and the 239 lines it finds today
+  rewrapped first;
 - no width for comments: reviewers stop asking for it, and the hand-off of this ticket says so.
 
 ## Acceptance criteria
@@ -26,8 +27,7 @@ The human chooses one of two ends:
 ## Read first
 
 - Touches: `nuc.toml`, the files with comment lines over 100 columns
-- `docs/backlog/template-take-up-after-v0-15-0.md`: a newer `nuc` may carry the rule.
-- `docs/adr/NUC-checks-are-bash.md`, for a check of the project's own.
+- `nuc explain comments/width`, with nuc 0.15.0.
 
 ## Blocked by
 
@@ -35,5 +35,4 @@ The human chooses one of two ends:
 
 ## Mode
 
-with the human: whether comments get a width at all is the human's choice, and a check of the
-project's own may wait for the take-up of a newer release of `nuc`.
+with the human: whether comments get a width at all is the human's choice.
