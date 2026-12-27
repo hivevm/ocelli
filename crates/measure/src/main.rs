@@ -1,4 +1,5 @@
-//! `ocelli-measure`: measures Ocelli's quality goals on a real repository (#11).
+//! `ocelli-measure`: measures Ocelli's quality goals on a real repository
+//! (docs/SPECIFICATION.md, *Quality Goals*).
 //!
 //! `ocelli-measure crossings PATH` lays out the first chunk of the repository at `PATH` as every
 //! front end does (GRAPH-history-loads-in-chunks), its main line in the leftmost lane (GRAPH-main-line-leftmost-lane), hands git exactly the commits laid out, and prints the number of

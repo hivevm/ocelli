@@ -2,7 +2,7 @@ name: Measure
 
 # Measures the quality goals the checks cannot hold on every push, because they download, build,
 # and measure for minutes (ARCH-rust-typescript-by-nuc-gate), weekly and on demand from the Actions tab:
-# - Q-1, the edge crossings in Ocelli's layout on the corpus of feature spec #11 against the count
+# - Q-1, the edge crossings in Ocelli's layout on a fixed corpus against the count
 #   recorded for each repository's fixed commit, with git's count beside it, by
 #   scripts/measure-crossings.sh.
 # - Q-2, the wait for the first window of rows of a generated repository of a million commits, for

@@ -14,7 +14,7 @@
 # far more than 10 percent each fail the run instead of giving a verdict. The verdict alone is
 # tried at its boundaries: one kB less added than the limit, exactly the limit, which of the runs make the added memory, and a spread of exactly 10 percent in either pair.
 #
-# The script it tests reads /proc and is Linux-only by design (#11), so off Linux the self-test
+# The script it tests reads /proc and is Linux-only by design (Q-3), so off Linux the self-test
 # skips with a notice, and CI runs it on Linux.
 #
 # Usage:
