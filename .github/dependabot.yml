@@ -15,8 +15,8 @@
 # Dependabot offers no security updates for Bun, and GitHub's dependency graph does not read
 # bun.lock: .github/workflows/audit.yml audits it weekly instead.
 #
-# .github/scripts/check-dependabot.sh checks the github-actions and bun entries. Its header states
-# what it fails on.
+# .github/scripts/check-dependabot.sh checks the github-actions and bun entries, and the groups of
+# the devcontainers entry. Its header states what it fails on.
 #
 # Each entry groups its minor and patch updates, the nuc Feature's aside, into one pull request a
 # month: a pull request merges into main only once it is up to date with main, so each merge sends

@@ -112,7 +112,8 @@ label = "Dependabot self-test (adapter)"
 run = ["bash", ".github/scripts/test-check-dependabot.sh"]
 
 # Verifies: SEC-actions-pinned-to-sha SEC-bun-lock-audited-weekly — it checks the github-actions
-# and bun entries of .github/dependabot.yml. The script's header states what it fails on.
+# and bun entries of .github/dependabot.yml, and the groups of its devcontainers entry. The
+# script's header states what it fails on.
 [[check]]
 label = "Dependabot (adapter, SEC-actions-pinned-to-sha, SEC-bun-lock-audited-weekly)"
 run = ["bash", ".github/scripts/check-dependabot.sh"]
