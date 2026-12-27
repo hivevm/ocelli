@@ -17,20 +17,37 @@
 # bun.lock: .github/workflows/audit.yml audits it weekly instead.
 # .github/scripts/check-dependabot.sh fails where the bun entry for / is gone, or does not update
 # the main branch.
+#
+# Each entry groups its minor and patch updates into one pull request a month: a pull request
+# merges into main only once it is up to date with main, so each merge sends the others back to CI. A major
+# update matches no group and gets a pull request of its own, so one that fails the checks holds
+# up no other. Security updates are not grouped.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
   - package-ecosystem: devcontainers
     directory: /
     schedule:
       interval: monthly
+    groups:
+      devcontainers:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
   - package-ecosystem: bun
     directory: /
     schedule:
       interval: monthly
+    groups:
+      bun:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
     # typescript 7 needs more than a version bump: svelte-check 4.7.6 refuses it, and 4.8.2 takes
     # it only in an experimental mode, with @sveltejs/ts-content-mapper registered in
     # src-web/tsconfig.json. Until the web interface moves to it on purpose, no major update of
