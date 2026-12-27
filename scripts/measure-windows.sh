@@ -1,18 +1,19 @@
 #!/usr/bin/env bash
 #
-# Measures Q-2 (feature spec #27): how long a developer waits on a generated repository of a
+# Measures Q-2 of docs/SPECIFICATION.md: how long a developer waits on a generated repository of a
 # million commits, thirty branch lines side by side and some dates running backwards (the wide
 # shape of scripts/measure/generate-history.sh). Verifies: Q-2, GRAPH-history-loads-in-chunks
 #
-# ocelli-measure loads the whole history as the front ends do, chunk by chunk through the
-# repository port into the core's History, and reports the time from opening the repository until
-# the first window of rows is read, the slowest chunk taken in while the rest loads, with a
-# selection's lineage grown and the window in view read again as a front end does, and the slowest
-# window read across the loaded history. Q-2 holds when the first window takes less than the
-# first-window limit and neither a chunk taken in nor a window takes the window limit or more; otherwise the run fails, as it does when the repository cannot be
-# generated or measured. The time of the whole load, of the newest commit's lineage, and of a
-# search through the whole history are reported beside them and decide nothing. The script reports
-# a table, and appends it to the job summary when GITHUB_STEP_SUMMARY is set.
+# ocelli-measure loads the whole history as the front ends do, chunk by chunk through the repository
+# port into the core's History, and reports the time from opening the repository until the first
+# window of rows is read, the slowest chunk taken in while the rest loads, with a selection's
+# lineage grown and the window in view read again as a front end does, and the slowest window read
+# across the loaded history. Q-2 holds when the first window takes less than the first-window limit
+# and neither a chunk taken in nor a window takes the window limit or more; otherwise the run fails,
+# as it does when the repository cannot be generated or measured. The time of the whole load, of the
+# newest commit's lineage, and of a search through the whole history are reported beside them and
+# decide nothing. The script reports a table, and appends it to the job summary when
+# GITHUB_STEP_SUMMARY is set.
 #
 # Usage:
 #     scripts/measure-windows.sh [--root <dir>]

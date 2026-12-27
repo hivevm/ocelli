@@ -3,8 +3,8 @@
 # Build, test, and lint gate for this repository.
 #
 # AGENTS.md §5 makes a change done only when it builds, its tests pass, and linters and formatters
-# are clean. The commands below are the ones ARCH-rust-typescript-by-nuc-gate names and README.md → "Build, Test & Run"
-# lists; a command changed there is changed here in the same change.
+# are clean. The commands below are the ones ARCH-rust-typescript-by-nuc-gate names and README.md
+# → "Build, Test & Run" lists; a command changed there is changed here in the same change.
 #
 # This script exists so that the local gate and CI run one list instead of two. The job of
 # .github/workflows/checks.yml calls it on Linux through nuc gate, as a [[check]] of nuc.toml, and

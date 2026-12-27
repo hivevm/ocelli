@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
-# Measures Q-3 (feature spec #11): what showing the commit graph of a repository of 100 000 commits
-# adds to the memory of the desktop application, its WebView's processes included, over the
+# Measures Q-3 of docs/SPECIFICATION.md: what showing the commit graph of a repository of 100 000
+# commits adds to the memory of the desktop application, its WebView's processes included, over the
 # application with no repository open, on Linux. Verifies: Q-3
 #
 # The repository is generated, the same each time: a main line with a feature branch of five

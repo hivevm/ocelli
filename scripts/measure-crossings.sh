@@ -1,16 +1,17 @@
 #!/usr/bin/env bash
 #
-# Measures Q-1 on the corpus of feature spec #11: for each repository, the edge crossings in
-# Ocelli's layout, by ocelli-measure, against the count recorded for its fixed commit.
+# Measures Q-1 of docs/SPECIFICATION.md on the corpus below: for each repository, the edge
+# crossings in Ocelli's layout, by ocelli-measure, against the count recorded for its fixed commit.
 # Verifies: Q-1, GRAPH-main-line-leftmost-lane
 #
 # Each repository is fetched at a fixed commit as a single ref, history only and no file contents,
-# so the measurement sees the same commits every week; the ref is checked out, as in a clone, so
-# the layout measured carries its main line in the leftmost lane, as the front ends draw it. Q-1 holds when Ocelli's layout draws no more
-# edge crossings than recorded; git's count over the same commits, which the straight-branch layout
-# trades crossings against, is reported beside it and decides nothing. The script reports a table,
-# and appends it to the job summary when GITHUB_STEP_SUMMARY is set. It fails when Q-1 is missed on
-# any repository, or a repository cannot be fetched or measured.
+# so the measurement sees the same commits every week; the ref is checked out, as in a clone, so the
+# layout measured carries its main line in the leftmost lane, as the front ends draw it. Q-1 holds
+# when Ocelli's layout draws no more edge crossings than recorded; git's count over the same
+# commits, which the straight-branch layout trades crossings against, is reported beside it and
+# decides nothing. The script reports a table, and appends it to the job summary when
+# GITHUB_STEP_SUMMARY is set. It fails when Q-1 is missed on any repository, or a repository cannot
+# be fetched or measured.
 #
 # Usage:
 #     scripts/measure-crossings.sh [--root <dir>] [CORPUS]
