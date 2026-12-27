@@ -24,7 +24,8 @@
 # memory the graph may add (150); OCELLI_MEMORY_WRAPPER, what starts the application on a display
 # ("xvfb-run -a"); OCELLI_MEMORY_INTERVAL, the seconds between two samples, a fraction as sleep
 # takes it (1); OCELLI_MEMORY_SETTLE, the samples taken before a sum may count as settled (10);
-# OCELLI_MEMORY_TIMEOUT, the seconds a run may take (180).
+# OCELLI_MEMORY_TIMEOUT, the whole seconds on the clock a run may take, the first counted from its
+# start (180).
 # Exit code 0 when Q-3 holds, 1 when it is missed or the memory cannot be measured.
 
 set -uo pipefail
