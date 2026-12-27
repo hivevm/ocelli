@@ -41,9 +41,13 @@ binds it.
 A hand-off commit binds the head when its diff is empty and both trailers match:
 
 - its `Reviewed-base:` names the merge base of the head with the tip of `main` the run reads;
-- its `Reviewed-tree:` names what `git rev-parse <commit>^{tree}` prints for a commit of the
-  branch, the head or an earlier one. The hand-off names each commit after that one as a fix
-  NUC-main-only-via-pr §8 exempts.
+- its `Reviewed-tree:` names what `git rev-parse <commit>^{tree}` prints for a commit between
+  the merge base and the head, the head or an earlier one. The hand-off names each commit after
+  the latest commit with that content as a fix NUC-main-only-via-pr §8 exempts.
+
+The hand-off names each commit after that one by its id in its message, so a rebase of those
+commits needs a new hand-off. A fold that takes in an exempt fix needs a new review round and
+hand-off.
 
 A pull request that `dependabot[bot]` opened passes.
 
@@ -94,6 +98,7 @@ None.
   the whole branch, and a new hand-off commit before it merges. Parallel branches pay that once
   per merge before them.
 - Negative / trade-offs: a pull request a human writes by hand needs a hand-off commit too.
+- Negative / trade-offs: a commit pushed onto a Dependabot pull request passes unreviewed.
 - Follow-ups: `CONTRIBUTING.md` recommends GitHub's update with rebase for a pull request into a
   `feat/` branch, which drops the hand-off there too.
 - Follow-ups: the up-to-date requirement of `main` and the cost it puts on parallel branches are a
@@ -105,7 +110,7 @@ None.
 `.github/scripts/test-check-hand-off.sh` will cite this ADR with a `Verifies:` marker. Its cases:
 
 - a head with a changed diff fails;
-- a head without either trailer fails;
+- a head that lacks one of the trailers fails;
 - a base that differs from its trailer fails;
 - a `Reviewed-tree:` that matches no commit of the branch fails, and so does one with a commit
   after it the hand-off does not name;
