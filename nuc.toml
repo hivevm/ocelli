@@ -143,6 +143,14 @@ label = "Dev Container toolchain"
 run = ["bash", "scripts/check-devcontainer-toolchain.sh"]
 
 [[check]]
+label = "Comment citations self-test"
+run = ["bash", "scripts/test-check-comment-citations.sh"]
+
+[[check]]
+label = "Comment citations"
+run = ["bash", "scripts/check-comment-citations.sh"]
+
+[[check]]
 label = "Build gate self-test"
 run = ["bash", "scripts/test-check-build.sh"]
 
@@ -194,6 +202,7 @@ run = [
   ".github/scripts/check-nuc-release.sh", ".github/scripts/test-check-nuc-release.sh",
   "scripts/check-adr-text.sh", "scripts/test-check-adr-text.sh",
   "scripts/check-build.sh", "scripts/test-check-build.sh",
+  "scripts/check-comment-citations.sh", "scripts/test-check-comment-citations.sh",
   "scripts/check-devcontainer-toolchain.sh", "scripts/test-check-devcontainer-toolchain.sh",
   "scripts/measure-crossings.sh", "scripts/test-measure-crossings.sh",
   "scripts/measure-memory.sh", "scripts/test-measure-memory.sh",
