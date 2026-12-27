@@ -8,9 +8,10 @@
 # tag and built from the digest .devcontainer/devcontainer-lock.json resolves
 # (NUC-container-hides-host-daemon §3), so a new release reaches the container only when the lock
 # moves. Dependabot raises a pull request that moves the lock, the nuc Feature's included, which
-# the git hooks hand their work to (NUC-hooks-run-nuc §4). That one fails
+# the git hooks hand their work to (NUC-hooks-run-nuc §4). The nuc Feature's pull request fails
 # .github/scripts/check-nuc-release.sh until it carries the release's VERSION and SHA256SUMS
-# under .github/nuc/ too.
+# under .github/nuc/ too, so the devcontainers group leaves nuc out and it gets a pull request of
+# its own.
 #
 # Keeps bun.lock current, the web interface's packages, monthly (SEC-bun-lock-audited-weekly).
 # Dependabot offers no security updates for Bun, and GitHub's dependency graph does not read
@@ -19,9 +20,9 @@
 # the main branch.
 #
 # Each entry groups its minor and patch updates into one pull request a month: a pull request
-# merges into main only once it is up to date with main, so each merge sends the others back to CI. A major
-# update matches no group and gets a pull request of its own, so one that fails the checks holds
-# up no other. Security updates are not grouped.
+# merges into main only once it is up to date with main, so each merge sends the others back to
+# CI. A major update matches no group and gets a pull request of its own, so one that fails the
+# checks holds up no other. Security updates are not grouped.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -39,6 +40,7 @@ updates:
     groups:
       devcontainers:
         patterns: ["*"]
+        exclude-patterns: ["ghcr.io/hivevm/features/nuc"]
         update-types: ["minor", "patch"]
   - package-ecosystem: bun
     directory: /
