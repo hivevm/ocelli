@@ -1,6 +1,7 @@
 //! The web interface's build, embedded in the binary, and the policy it is served under: the
-//! headers SEC-no-egress-hardened-webview sets for the WebView, as HTTP headers (API-websocket-per-tab), with the framing and
-//! referrer rules of SEC-localhost-tls-session-cookie.
+//! headers SEC-no-egress-hardened-webview sets for the WebView, as HTTP headers
+//! (API-websocket-per-tab), with the framing and referrer rules of
+//! SEC-localhost-tls-session-cookie.
 
 use base64::Engine as _;
 use sha2::{Digest, Sha256};
@@ -66,8 +67,8 @@ pub fn inline_script_hashes(html: &str) -> Vec<String> {
 
 /// The Content-Security-Policy of every answer to a request made to `host`: the bundle's own
 /// scripts and styles, a connection to the server itself, avatars from Gravatar and nothing else
-/// beyond it (SEC-no-egress-hardened-webview, API-websocket-per-tab), and no page that frames the server (SEC-localhost-tls-session-cookie). Over TLS the
-/// socket is `wss`.
+/// beyond it (SEC-no-egress-hardened-webview, API-websocket-per-tab), and no page that frames the
+/// server (SEC-localhost-tls-session-cookie). Over TLS the socket is `wss`.
 pub fn csp(host: &str, tls: bool, script_hashes: &[String]) -> String {
     let scripts = std::iter::once("'self'".to_string())
         .chain(script_hashes.iter().cloned())
@@ -86,7 +87,8 @@ mod tests {
     use super::*;
 
     #[test]
-    // Verifies: API-websocket-per-tab, SEC-localhost-tls-session-cookie, SEC-no-egress-hardened-webview
+    // Verifies: API-websocket-per-tab, SEC-localhost-tls-session-cookie
+    // Verifies: SEC-no-egress-hardened-webview
     fn the_policy_grants_one_origin_beyond_the_server_and_no_framing() {
         assert!(csp("h:1", true, &[]).contains("; connect-src 'self' wss://h:1;"));
         let policy = csp("localhost:8000", false, &["'sha256-x'".into()]);

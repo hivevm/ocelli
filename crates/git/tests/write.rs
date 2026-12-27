@@ -388,7 +388,8 @@ fn writing_a_repository_runs_none_of_its_programs() {
     // Outside the repository, so that stashing the untracked files leaves them be.
     let tools = Scratch::new("programs-ran");
     let markers = programs::set_everywhere(d, &tools.0);
-    // Ocelli refuses what these would have git sign (GIT-writes-what-git-writes); the writes here go through.
+    // Ocelli refuses what these would have git sign (GIT-writes-what-git-writes); the writes here
+    // go through.
     let mut config = git2::Repository::open(d).unwrap().config().unwrap();
     for (key, _) in programs::SWITCHES {
         config.remove(key).unwrap();
@@ -2891,7 +2892,8 @@ fn names_one_where_case_is_not_told_apart_are_refused_where_the_repository_says_
 }
 
 #[test]
-// Verifies: GIT-writes-what-git-writes, GIT-conflict-labels-path-safe, SEC-server-root-confinement, Q-7
+// Verifies: GIT-writes-what-git-writes, GIT-conflict-labels-path-safe, SEC-server-root-confinement
+// Verifies: Q-7
 fn a_conflict_side_is_written_under_the_commit_id_not_its_subject() {
     // libgit2 names the side of a rename collision `<path>~<label>`, and left to itself takes
     // the label from the commit subject, which can hold `/` and `..`: a crafted subject would
@@ -3060,7 +3062,8 @@ fn rename_collision(name: &str) -> (Scratch, Scratch, String, String) {
 }
 
 #[test]
-// Verifies: GIT-writes-what-git-writes, GIT-conflict-labels-path-safe, SEC-server-root-confinement, Q-7
+// Verifies: GIT-writes-what-git-writes, GIT-conflict-labels-path-safe, SEC-server-root-confinement
+// Verifies: Q-7
 fn a_link_beside_a_conflict_is_found_as_the_file_system_folds_its_name() {
     // Where case is not told apart, `C~HEAD` is the `c~HEAD` libgit2 writes a side of `c` to.
     let (scratch, outside, main, side) = rename_collision("folded-sibling");

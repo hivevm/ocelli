@@ -18,8 +18,8 @@
   // both yields the home directory on every host (the pattern the Dev Containers documentation
   // recommends). The container shares the host's gh login only where the host keeps the token in
   // this directory rather than its keyring, and on Windows not at all, whose gh keeps its config
-  // under %AppData%: the "Dev Container" section of CONTRIBUTING.md, and SECURITY.md for what the container
-  // can then reach.
+  // under %AppData%: the "Dev Container" section of CONTRIBUTING.md, and SECURITY.md for what the
+  // container can then reach.
   "mounts": [
     "source=${localEnv:HOME}${localEnv:USERPROFILE}/.claude,target=/home/vscode/.claude,type=bind",
     "source=${localEnv:HOME}${localEnv:USERPROFILE}/.config/gh,target=/home/vscode/.config/gh,type=bind"
@@ -57,7 +57,8 @@
     // credential helper. A push and every gh action wait for a human instruction
     // (NUC-main-only-via-pr §2).
     "ghcr.io/devcontainers/features/github-cli:1": {},
-    // Rust through rustup; rust-toolchain.toml pins the version and the components (ARCH-rust-typescript-by-nuc-gate).
+    // Rust through rustup; rust-toolchain.toml pins the version and the components
+    // (ARCH-rust-typescript-by-nuc-gate).
     "ghcr.io/devcontainers/features/rust:1": {},
     // Bun, the web interface's package manager and task runner (ARCH-rust-typescript-by-nuc-gate).
     "ghcr.io/devcontainers-extra/features/bun:1": {

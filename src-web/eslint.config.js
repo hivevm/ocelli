@@ -1,5 +1,6 @@
-// ESLint for the web interface (ARCH-rust-typescript-by-nuc-gate): the type check is svelte-check's; ESLint holds the
-// size and complexity sensors the toolchain ADR names, on TypeScript and Svelte alike.
+// ESLint for the web interface (ARCH-rust-typescript-by-nuc-gate): the type check is
+// svelte-check's; ESLint holds the size and complexity sensors the toolchain ADR names, on
+// TypeScript and Svelte alike.
 import ts from 'typescript-eslint';
 import svelte from 'eslint-plugin-svelte';
 import globals from 'globals';

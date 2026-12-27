@@ -1,6 +1,6 @@
-//! The writes of the repository port, with git2 (GIT-writes-what-git-writes). libgit2 runs no hook and no program
-//! a repository's configuration names, so writing, like reading, runs no code the repository
-//! brings (Q-4). Every write checks the state it expects before it changes anything.
+//! The writes of the repository port, with git2 (GIT-writes-what-git-writes). libgit2 runs no hook
+//! and no program a repository's configuration names, so writing, like reading, runs no code the
+//! repository brings (Q-4). Every write checks the state it expects before it changes anything.
 
 use crate::checkout::{check_out, entry_as_in};
 use crate::git::{INDEX, WORKTREE};

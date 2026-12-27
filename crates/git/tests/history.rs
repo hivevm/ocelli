@@ -1445,10 +1445,10 @@ fn what_only_git_finishes_is_named_alike_by_every_refusal() {
     assert_eq!(GitReader.load_refs(d).unwrap().in_progress, None);
 }
 
-/// `git`'s conflicted file with the difference GIT-conflict-labels-path-safe decides taken out of its markers' labels:
-/// the subject `git` appends to a commit's label, ` (<subject>)`, dropped, and a `/` in a branch's
-/// name flattened to `_`, as the labels the writer gives libgit2 are path-safe. The side's label
-/// and the base's, which `git`'s `diff3` and `zdiff3` styles write, alike.
+/// `git`'s conflicted file with the difference GIT-conflict-labels-path-safe decides taken out of
+/// its markers' labels: the subject `git` appends to a commit's label, ` (<subject>)`, dropped, and
+/// a `/` in a branch's name flattened to `_`, as the labels the writer gives libgit2 are path-safe.
+/// The side's label and the base's, which `git`'s `diff3` and `zdiff3` styles write, alike.
 fn without_the_label_departure(text: &str) -> String {
     text.lines()
         .map(|line| {
@@ -1470,8 +1470,9 @@ fn without_the_label_departure(text: &str) -> String {
 /// Asserts that the conflicted `path` reads in `ours`, stopped by the writer, as in `theirs`,
 /// stopped by `git`, but for the label departure; returns the writer's file. libgit2 labels a
 /// `diff3` base line only where the file has a base (`merge_file.c`): a file both sides added
-/// has a bare `|||||||` line where `git` labels it, another departure of GIT-conflict-labels-path-safe, taken out
-/// here only where the writer's base line is bare and `base_unlabelled` says the file has none.
+/// has a bare `|||||||` line where `git` labels it, another departure of
+/// GIT-conflict-labels-path-safe, taken out here only where the writer's base line is bare and
+/// `base_unlabelled` says the file has none.
 fn markers_as_git_with(
     ours: &Path,
     theirs: &Path,

@@ -1,8 +1,8 @@
-//! The merge editor's file (VIEW-own-merge-editor, G-15): a conflicted file's text as the working directory
-//! holds it, and its blocks, found here once for every front end. A block runs from a `<<<<<<<`
-//! line to its `>>>>>>>` line, ours before `=======` and theirs after it, its base the `|||||||`
-//! section where the file holds one, as the `merge`, `diff3`, and `zdiff3` styles write them,
-//! else the bases of the run of blocks holding the same ours and theirs in a merge of the
+//! The merge editor's file (VIEW-own-merge-editor, G-15): a conflicted file's text as the working
+//! directory holds it, and its blocks, found here once for every front end. A block runs from a
+//! `<<<<<<<` line to its `>>>>>>>` line, ours before `=======` and theirs after it, its base the
+//! `|||||||` section where the file holds one, as the `merge`, `diff3`, and `zdiff3` styles write
+//! them, else the bases of the run of blocks holding the same ours and theirs in a merge of the
 //! index's three stages in memory in the `diff3` style.
 
 use serde::Serialize;

@@ -1,15 +1,16 @@
-//! The server root (SEC-server-root-confinement): the folder the remote server was started with, below which alone a
-//! browser opens a repository. A path from the browser is relative to it; the server resolves
-//! it, links included, and opens only a repository whose working directory, git directory,
-//! common directory, and object stores all lie below the server root, checking it again before
-//! every command that reaches it.
+//! The server root (SEC-server-root-confinement): the folder the remote server was started with,
+//! below which alone a browser opens a repository. A path from the browser is relative to it; the
+//! server resolves it, links included, and opens only a repository whose working directory, git
+//! directory, common directory, and object stores all lie below the server root, checking it again
+//! before every command that reaches it.
 
 use ocelli_git::confine::{Refused, WALK_CAP, below, check_below, still_below};
 use serde::Serialize;
 use std::path::{Component, Path, PathBuf};
 
 /// A folder of a listing: its name, its path relative to the server root, and whether it holds a
-/// `.git` of its own, which marks it as a repository to open; opening decides (SEC-server-root-confinement).
+/// `.git` of its own, which marks it as a repository to open; opening decides
+/// (SEC-server-root-confinement).
 #[derive(Debug, PartialEq, Eq, Serialize)]
 pub struct Folder {
     pub name: String,
@@ -140,9 +141,9 @@ impl Root {
     /// The repository at `relative`, a path from the browser. An absolute path, `..` leading
     /// out, a link out of the server root, a folder that is not a repository's working directory
     /// itself, and a repository that reaches outside the server root are refused alike
-    /// (SEC-server-root-confinement); one whose git directory holds more than the walk for links checks is refused
-    /// as too large. It reads the file system: on the async runtime, call it on the blocking
-    /// pool.
+    /// (SEC-server-root-confinement); one whose git directory holds more than the walk for links
+    /// checks is refused as too large. It reads the file system: on the async runtime, call it on
+    /// the blocking pool.
     pub fn open(&self, relative: &str) -> Result<Opened, String> {
         let given = Path::new(relative);
         if absolute(given) {
@@ -162,11 +163,11 @@ impl Root {
     }
 
     /// The folders below `relative`, a path from the browser, in place of the desktop's folder
-    /// dialog (SEC-server-root-confinement): resolved as `open` resolves it, refused alike where it leads to no
-    /// folder below the server root, and listing no entry that is not a folder below it, so that
-    /// a link out of the server root is not followed, nor shown. It reads at most `LIST_READ`
-    /// entries and lists at most `LIST_FOLDERS` folders, saying where there are more. It reads
-    /// the file system: on the async runtime, call it on the blocking pool.
+    /// dialog (SEC-server-root-confinement): resolved as `open` resolves it, refused alike where it
+    /// leads to no folder below the server root, and listing no entry that is not a folder below
+    /// it, so that a link out of the server root is not followed, nor shown. It reads at most
+    /// `LIST_READ` entries and lists at most `LIST_FOLDERS` folders, saying where there are more.
+    /// It reads the file system: on the async runtime, call it on the blocking pool.
     pub fn list(&self, relative: &str) -> Result<Listing, String> {
         let given = Path::new(relative);
         if absolute(given) || through_git(given) {

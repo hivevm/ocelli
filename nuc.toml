@@ -1,12 +1,14 @@
 # The nuc the git hooks hand their work to (NUC-hooks-run-nuc §3): the minimum release, at least
 # the one the shims under .githooks/ come from, and the rules it runs: every hook/ rule of it, none
-# of which a project removes, and each rule of the list nuc carries for the template release.
+# of which a project removes, each rule of the list nuc carries for the template release, and
+# comments/width, which this project turns on to hold comment lines to 100 columns.
 minimum = "0.15.0"
 rules = [
   "boundary/core",
   "budget/list",
   "budget/size",
   "checks/declared",
+  "comments/width",
   "devcontainer/definition",
   "devcontainer/git-settings",
   "devcontainer/lock",

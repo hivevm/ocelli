@@ -15,7 +15,8 @@
 # with a normalization's line 'ADR map:', a branch's normalization merged into main, the template
 # repository, and a base of zeros, with main and without, pass. An edit already on main, which the
 # merge base does not show, fails by the base ADR_TEXT_BASE names, and an argument goes before it.
-# A normalize skill whose step 5 of section 2 does not name the line fails, and one that does passes.
+# A normalize skill whose step 5 of section 2 does not name the line fails, and one that does
+# passes.
 #
 # Verifies: NUC-decisions-are-proposed-then-accepted
 # Inputs: scripts/check-adr-text.sh scripts/lib/adr-text.sh .agents/lib/
@@ -299,7 +300,8 @@ g "$d" branch -q -D main
 expect 0 "a base of zeros and no main to compare with" "$d" "nothing to compare" \
   0000000000000000000000000000000000000000
 
-# skill <dir> <step 5 of section 2> — a normalize skill whose other steps and sections name the line.
+# skill <dir> <step 5 of section 2> — a normalize skill whose other steps and sections name the
+# line.
 skill() {
   mkdir -p "$1/.agents/skills/normalize"
   # shellcheck disable=SC2016 # Markdown, no expansion

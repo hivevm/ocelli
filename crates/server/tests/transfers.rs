@@ -1,14 +1,15 @@
-//! Fetching, pulling, and pushing through the remote server (API-websocket-per-tab, GIT-remotes-through-libgit2-transports): each made in a
-//! tab of a server started with `--allow-writes` and by the shared `Host` as the desktop host
-//! performs it, the two ending alike; a transfer's progress reaches the tab that started it, a
-//! fetch and a pull's fetch stop on `cancel_write` (G-17), and a repository's own credential
-//! helper does not run (Q-6).
+//! Fetching, pulling, and pushing through the remote server (API-websocket-per-tab,
+//! GIT-remotes-through-libgit2-transports): each made in a tab of a server started with
+//! `--allow-writes` and by the shared `Host` as the desktop host performs it, the two ending alike;
+//! a transfer's progress reaches the tab that started it, a fetch and a pull's fetch stop on
+//! `cancel_write` (G-17), and a repository's own credential helper does not run (Q-6).
 //!
 //! A remote on this machine is reached only where it lies below the server root, since libgit2
-//! opens it in-process (SEC-server-root-confinement, API-websocket-per-tab): the tests' remote lies below it, beside the
-//! repository, and one outside is refused; a remote over the network is the server account's to
-//! reach, with its own credentials. libgit2 reads the developer's global configuration from its search path, which holds
-//! for the whole process: these tests run in a binary of their own, every test setting it first.
+//! opens it in-process (SEC-server-root-confinement, API-websocket-per-tab): the tests' remote lies
+//! below it, beside the repository, and one outside is refused; a remote over the network is the
+//! server account's to reach, with its own credentials. libgit2 reads the developer's global
+//! configuration from its search path, which holds for the whole process: these tests run in a
+//! binary of their own, every test setting it first.
 
 #![allow(
     clippy::disallowed_methods,
@@ -194,7 +195,8 @@ async fn fetching_pulling_and_pushing_in_the_browser_end_as_the_desktop_leaves_t
     assert_eq!(rev(&pair.root, "follow"), rev(&seed, "follow"));
 
     // A pull of a branch that has diverged is refused after its fetch moved the remote branch,
-    // and the other tab is told to load again all the same (GIT-remotes-through-libgit2-transports, API-websocket-per-tab).
+    // and the other tab is told to load again all the same (GIT-remotes-through-libgit2-transports,
+    // API-websocket-per-tab).
     commit(&seed, "g", "upstream again");
     git(&seed, &["push", "--quiet", "origin", "follow"]);
     pair.on_both(|d| commit(d, "h", "mine on follow"));

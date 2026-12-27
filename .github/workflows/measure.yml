@@ -1,7 +1,8 @@
 name: Measure
 
 # Measures the quality goals the checks cannot hold on every push, because they download, build,
-# and measure for minutes (ARCH-rust-typescript-by-nuc-gate), weekly and on demand from the Actions tab:
+# and measure for minutes (ARCH-rust-typescript-by-nuc-gate), weekly and on demand from the Actions
+# tab:
 # - Q-1, the edge crossings in Ocelli's layout on a fixed corpus against the count
 #   recorded for each repository's fixed commit, with git's count beside it, by
 #   scripts/measure-crossings.sh.
@@ -64,7 +65,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # The desktop host links against WebKitGTK (ARCH-tauri-desktop-host); Xvfb is the virtual display.
+      # The desktop host links against WebKitGTK (ARCH-tauri-desktop-host); Xvfb is the virtual
+      # display.
       - name: Install the desktop host's Linux libraries and a virtual display
         run: |
           sudo apt-get update

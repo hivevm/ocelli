@@ -1,8 +1,8 @@
-//! What `--allow-writes` lets through to a repository and what it holds back (API-websocket-per-tab): without
-//! the switch every write is refused; with it the server answers every write the desktop host
-//! answers, a write git refuses changes nothing and names no path, a path that names no file of
-//! the working directory is refused without a panic in git2, the writes to one repository take
-//! their turn, and none of them runs a program the repository names (Q-4).
+//! What `--allow-writes` lets through to a repository and what it holds back
+//! (API-websocket-per-tab): without the switch every write is refused; with it the server answers
+//! every write the desktop host answers, a write git refuses changes nothing and names no path, a
+//! path that names no file of the working directory is refused without a panic in git2, the writes
+//! to one repository take their turn, and none of them runs a program the repository names (Q-4).
 //!
 //! The panics in git2 are counted for the whole process: a test that asserts on the count reads
 //! it at its start, which installs the count, and compares it at its end.
@@ -500,7 +500,8 @@ fn with_programs(base: &Path, port: u16, tools: &Path) -> programs::Markers {
     let far = format!("ssh://127.0.0.1:{port}/x");
     git(&root, &["remote", "add", "far", &far]);
     let markers = programs::set_everywhere(&root, tools);
-    // Ocelli refuses what these would have git sign (GIT-writes-what-git-writes); the writes here go through.
+    // Ocelli refuses what these would have git sign (GIT-writes-what-git-writes); the writes here
+    // go through.
     let mut config = git2::Repository::open(&root).unwrap().config().unwrap();
     for (key, _) in programs::SWITCHES {
         config.remove(key).unwrap();

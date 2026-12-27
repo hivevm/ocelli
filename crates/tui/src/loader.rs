@@ -1,8 +1,8 @@
 //! Background git access. git2 never runs on the thread that draws: the
 //! repository load and every per-commit read happen on worker threads, and
-//! their results come back to the event loop as [`Msg`] values (ARCH-ratatui-terminal-application, the
-//! terminal counterpart of GIT-git2-reads-repositories). A write runs on a thread of its own too
-//! (GIT-writes-what-git-writes).
+//! their results come back to the event loop as [`Msg`] values (ARCH-ratatui-terminal-application,
+//! the terminal counterpart of GIT-git2-reads-repositories). A write runs on a thread of its own
+//! too (GIT-writes-what-git-writes).
 
 use ocelli_core::load::{self, Event};
 use ocelli_core::merge::MergeFile;
@@ -57,8 +57,9 @@ pub fn spawn_load(path: PathBuf, tx: Sender<Msg>) {
 
 /// Performs a write on a thread of its own: unlike reads, a write is never
 /// collapsed into a newer one. The core refuses one that discards work
-/// without the developer's confirmation (GIT-discard-only-after-confirmation). A write that reports its
-/// progress sends it along, and stops once `cancel` is set (GIT-remotes-through-libgit2-transports).
+/// without the developer's confirmation (GIT-discard-only-after-confirmation). A write that reports
+/// its progress sends it along, and stops once `cancel` is set
+/// (GIT-remotes-through-libgit2-transports).
 pub fn spawn_write(
     path: PathBuf,
     write: Write,

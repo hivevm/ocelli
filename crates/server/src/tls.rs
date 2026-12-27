@@ -1,8 +1,9 @@
-//! TLS on an address the developer names with `--listen` (SEC-localhost-tls-session-cookie): through rustls with its
-//! defaults, TLS 1.2 and 1.3, with the certificate and key the developer gives, or a self-signed
-//! certificate made on the first start for the host name and the address listened on, kept with
-//! its key in the user's configuration directory readable by the developer's account alone, and
-//! reused on every later start. Its SHA-256 fingerprint is printed at each start.
+//! TLS on an address the developer names with `--listen` (SEC-localhost-tls-session-cookie):
+//! through rustls with its defaults, TLS 1.2 and 1.3, with the certificate and key the developer
+//! gives, or a self-signed certificate made on the first start for the host name and the address
+//! listened on, kept with its key in the user's configuration directory readable by the developer's
+//! account alone, and reused on every later start. Its SHA-256 fingerprint is printed at each
+//! start.
 
 use rustls::pki_types::pem::PemObject;
 use rustls::pki_types::{CertificateDer, PrivateKeyDer, ServerName};
@@ -118,7 +119,8 @@ impl Tls {
 
     /// Whether the certificate is valid for `name`, the name part of a request's `Host`: an
     /// address, an IPv6 one in brackets, or a DNS name. A name the certificate does not carry is
-    /// what a page reaching the server through DNS rebinding sends (SEC-localhost-tls-session-cookie).
+    /// what a page reaching the server through DNS rebinding sends
+    /// (SEC-localhost-tls-session-cookie).
     pub fn names(&self, name: &str) -> bool {
         let name = name
             .strip_prefix('[')

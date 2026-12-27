@@ -1,6 +1,6 @@
-//! The registry of the server's tabs (API-websocket-per-tab): each tab with a repository open is kept by the
-//! repository's common directory, so that a write done, or refused after it moved a ref, tells
-//! every other tab on the repository to load again before its turn is given back.
+//! The registry of the server's tabs (API-websocket-per-tab): each tab with a repository open is
+//! kept by the repository's common directory, so that a write done, or refused after it moved a
+//! ref, tells every other tab on the repository to load again before its turn is given back.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};

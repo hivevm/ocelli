@@ -1,7 +1,7 @@
-// The merge editor's blocks in CodeMirror's state (VIEW-own-merge-editor, G-15): where each block's markers
-// are now, moved along with the edits around them, whether a side was taken for it, and whether
-// its base is open. Taking a side is one change with an effect undo inverts, so undo puts the
-// block back as it was.
+// The merge editor's blocks in CodeMirror's state (VIEW-own-merge-editor, G-15): where each block's
+// markers are now, moved along with the edits around them, whether a side was taken for it, and
+// whether its base is open. Taking a side is one change with an effect undo inverts, so undo puts
+// the block back as it was.
 import { StateEffect, StateField, type EditorState, type TransactionSpec } from '@codemirror/state';
 import { invertedEffects } from '@codemirror/commands';
 import { lineKinds, markerLines, sideText, type BlockLine, type Side } from './mergeEditor.ts';

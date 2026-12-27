@@ -1,5 +1,6 @@
 //! Resolving a stopped operation's conflicts file by file, and continuing or aborting the
-//! operation, whoever started it, running no program the repository names (GIT-writes-what-git-writes).
+//! operation, whoever started it, running no program the repository names
+//! (GIT-writes-what-git-writes).
 
 use crate::checkout::{entry_as_in, named};
 use crate::git::WORKTREE;
@@ -139,8 +140,8 @@ fn restore(repo: &Repository, path: &str, stages: [&Option<IndexEntry>; 3]) -> R
 }
 
 /// Whether both sides of `conflict`, ours and theirs, are files holding text, the conflicts the
-/// merge editor opens (VIEW-own-merge-editor): neither deleted, a link, or a submodule, and neither holding a
-/// NUL byte or anything but UTF-8.
+/// merge editor opens (VIEW-own-merge-editor): neither deleted, a link, or a submodule, and neither
+/// holding a NUL byte or anything but UTF-8.
 pub(crate) fn editable(repo: &Repository, conflict: &IndexConflict) -> bool {
     [&conflict.our, &conflict.their].into_iter().all(|side| {
         side.as_ref().is_some_and(|e| {

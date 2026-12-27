@@ -1,7 +1,8 @@
-//! The transfers of the checked-out branch, decided once for both front ends (GIT-remotes-through-libgit2-transports): which
-//! fetch, pull, and push the refs a front end holds make possible, or why there is none, and
-//! which write is a transfer and which of those can be stopped while it runs. The desktop host
-//! sends the answers to the web interface as `Transfers`, which it restates none of (API-host-answers-core-decisions).
+//! The transfers of the checked-out branch, decided once for both front ends
+//! (GIT-remotes-through-libgit2-transports): which fetch, pull, and push the refs a front end holds
+//! make possible, or why there is none, and which write is a transfer and which of those can be
+//! stopped while it runs. The desktop host sends the answers to the web interface as `Transfers`,
+//! which it restates none of (API-host-answers-core-decisions).
 
 use crate::model::RepoRefs;
 use crate::port::Write;

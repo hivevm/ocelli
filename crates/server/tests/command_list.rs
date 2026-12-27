@@ -1,8 +1,8 @@
-//! The shared list of commands (API-websocket-per-tab, G-18): each host answers the commands the list gives it
-//! and no other, the web interface sends no command the list does not name and listens for no
-//! event the hosts do not report, and the server's own events are its alone. The commands are
-//! read off the sources of the web interface, the desktop host, and the server's dispatch, and the
-//! running server is asked each of them.
+//! The shared list of commands (API-websocket-per-tab, G-18): each host answers the commands the
+//! list gives it and no other, the web interface sends no command the list does not name and
+//! listens for no event the hosts do not report, and the server's own events are its alone. The
+//! commands are read off the sources of the web interface, the desktop host, and the server's
+//! dispatch, and the running server is asked each of them.
 
 #![allow(
     clippy::disallowed_methods,
@@ -156,9 +156,9 @@ fn unanswered(
     commands.chain(events).collect()
 }
 
-/// Where the server's own events and the list of them part (API-websocket-per-tab): each the list names that
-/// the server never reports, and each the shared commands report too, which the desktop host
-/// would then send.
+/// Where the server's own events and the list of them part (API-websocket-per-tab): each the list
+/// names that the server never reports, and each the shared commands report too, which the desktop
+/// host would then send.
 fn misplaced(
     server_events: &[&str],
     by_server: &std::collections::BTreeSet<String>,
@@ -379,7 +379,8 @@ async fn both_hosts_answer_the_shared_list_of_commands_and_the_web_interface_sen
 
     // The running server answers what its dispatch names and only that: the desktop's command
     // it answers in place of is unknown to it. Started without --allow-writes it refuses a write
-    // before reading it; with it, it reads the write, which these commands lack (API-websocket-per-tab).
+    // before reading it; with it, it reads the write, which these commands lack
+    // (API-websocket-per-tab).
     let tree = Tree::new("parity");
     let refused = Err(ocelli_server::socket::WRITES_REFUSED.to_string());
     for writes in [false, true] {

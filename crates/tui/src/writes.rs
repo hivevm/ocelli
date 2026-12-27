@@ -1,7 +1,7 @@
-//! The terminal application's side of a write (GIT-writes-what-git-writes), following the web interface's
-//! `writes.ts`: the requests built from what the developer typed, and the one write that runs at
-//! a time. [`App`](crate::app::App) keeps the keys that start a write and hands each to
-//! [`OneWrite::queue`], the only way into the slot the event loop takes it from.
+//! The terminal application's side of a write (GIT-writes-what-git-writes), following the web
+//! interface's `writes.ts`: the requests built from what the developer typed, and the one write
+//! that runs at a time. [`App`](crate::app::App) keeps the keys that start a write and hands each
+//! to [`OneWrite::queue`], the only way into the slot the event loop takes it from.
 
 use ocelli_core::model::FileChange;
 use ocelli_core::port::{Confirmation, Write};
@@ -77,7 +77,8 @@ pub struct OneWrite {
     /// Whether the write that runs is a transfer, after which the repository is read again
     /// even where it is refused (GIT-remotes-through-libgit2-transports).
     transferring: bool,
-    /// Whether the write that runs can be stopped, as the core says (GIT-remotes-through-libgit2-transports).
+    /// Whether the write that runs can be stopped, as the core says
+    /// (GIT-remotes-through-libgit2-transports).
     cancellable: bool,
     /// Asks the event loop to stop the write that runs.
     cancel: bool,

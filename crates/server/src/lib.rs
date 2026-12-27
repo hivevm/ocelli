@@ -1,9 +1,10 @@
-//! The remote server (API-websocket-per-tab): it serves the web interface to a browser and carries the desktop
-//! host's commands and events over one WebSocket per tab, answering them through the commands
-//! both hosts share. It listens on the machine's loopback addresses, or over TLS alone on an
-//! address the developer names, and admits a browser only by
-//! the connection token it prints, exchanged for a session cookie, from its own origin (SEC-localhost-tls-session-cookie),
-//! and opens only the repositories below its server root (SEC-server-root-confinement).
+//! The remote server (API-websocket-per-tab): it serves the web interface to a browser and carries
+//! the desktop host's commands and events over one WebSocket per tab, answering them through the
+//! commands both hosts share. It listens on the machine's loopback addresses, or over TLS alone on
+//! an address the developer names, and admits a browser only by
+//! the connection token it prints, exchanged for a session cookie, from its own origin
+//! (SEC-localhost-tls-session-cookie), and opens only the repositories below its server root
+//! (SEC-server-root-confinement).
 
 pub mod auth;
 pub mod root;
@@ -190,7 +191,8 @@ pub struct Running {
     pub root: PathBuf,
     /// The addresses it listens on.
     pub addresses: Vec<SocketAddr>,
-    /// The SHA-256 fingerprint of its certificate, where it speaks TLS (SEC-localhost-tls-session-cookie).
+    /// The SHA-256 fingerprint of its certificate, where it speaks TLS
+    /// (SEC-localhost-tls-session-cookie).
     pub fingerprint: Option<String>,
     sessions: socket::Sessions,
     writes: Option<turns::Turns>,
@@ -203,15 +205,16 @@ impl Running {
         self.sessions.count()
     }
 
-    /// The turns its tabs' writes take, where it was started with `--allow-writes` (API-websocket-per-tab).
+    /// The turns its tabs' writes take, where it was started with `--allow-writes`
+    /// (API-websocket-per-tab).
     pub fn turns(&self) -> Option<&turns::Turns> {
         self.writes.as_ref()
     }
 }
 
-/// Starts the server (SEC-localhost-tls-session-cookie): by default on the loopback addresses over plain HTTP, IPv4
-/// always, IPv6 where the machine has it, on the same port; with `--listen` on that address
-/// alone, over TLS alone.
+/// Starts the server (SEC-localhost-tls-session-cookie): by default on the loopback addresses over
+/// plain HTTP, IPv4 always, IPv6 where the machine has it, on the same port; with `--listen` on
+/// that address alone, over TLS alone.
 pub async fn start(options: Options) -> Result<Running, String> {
     let root = Root::new(&options.root)?.with_walk_cap(options.limits.walk);
     let tls = match &options.listen {
@@ -384,8 +387,8 @@ fn refuse(status: StatusCode, why: &'static str) -> Response {
     (status, why).into_response()
 }
 
-/// Answers one request, after the checks of SEC-localhost-tls-session-cookie and with the headers of API-websocket-per-tab and
-/// SEC-localhost-tls-session-cookie on every answer.
+/// Answers one request, after the checks of SEC-localhost-tls-session-cookie and with the headers
+/// of API-websocket-per-tab and SEC-localhost-tls-session-cookie on every answer.
 async fn handle(State(server): State<Arc<Server>>, request: Request) -> Response {
     let host = header_str(request.headers(), header::HOST).map(str::to_string);
     // On the loopback addresses the names of the machine itself; over TLS a name the
@@ -443,7 +446,8 @@ async fn admit(server: &Server, host: &str, request: Request) -> Response {
     let path = request.uri().path().to_string();
     if let Some(token) = auth::query_param(request.uri().query(), "token") {
         // The right token is answered at once; a wrong one waits for its turn, one at a time for
-        // the whole server, and then for what the wrong ones before it earned (SEC-localhost-tls-session-cookie).
+        // the whole server, and then for what the wrong ones before it earned
+        // (SEC-localhost-tls-session-cookie).
         return match server.gate.exchange(token) {
             auth::Exchange::Session(id) => Response::builder()
                 .status(StatusCode::SEE_OTHER)

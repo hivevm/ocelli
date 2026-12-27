@@ -5,9 +5,10 @@
 //! passes them; the server answers `{"id", "ok"}` with the value the Tauri command returns, or
 //! `{"id", "err"}` with the reason it rejects with. An event is `{"event", "payload"}`. Every
 //! event, and the failure of every command that reached the repository, leaves the server through
-//! `scrub`, so that no path outside the server root leaves it (SEC-server-root-confinement). A write runs only where
-//! the server was started with `--allow-writes`, through the shared `Host` as in the desktop
-//! host, taking turns with the other tabs' writes to its repository (API-websocket-per-tab).
+//! `scrub`, so that no path outside the server root leaves it (SEC-server-root-confinement). A
+//! write runs only where the server was started with `--allow-writes`, through the shared `Host` as
+//! in the desktop host, taking turns with the other tabs' writes to its repository
+//! (API-websocket-per-tab).
 
 pub mod scrub;
 
@@ -63,7 +64,8 @@ pub struct ToSocket {
 }
 
 /// How many tabs' load sessions the server holds: each counted from its connection's start until
-/// the last of what holds it, the connection, a command, or a load, has let it go (API-websocket-per-tab).
+/// the last of what holds it, the connection, a command, or a load, has let it go
+/// (API-websocket-per-tab).
 #[derive(Clone, Default)]
 pub struct Sessions(Arc<AtomicUsize>);
 
@@ -123,8 +125,9 @@ struct Tab {
 }
 
 /// Serves one connection until the browser closes it, or until it does not read what it is sent
-/// in time, then stops its load and drops its load session (API-websocket-per-tab). Its writes take turns with
-/// the other tabs' in `writes`, none where the server refuses every write (API-websocket-per-tab).
+/// in time, then stops its load and drops its load session (API-websocket-per-tab). Its writes take
+/// turns with the other tabs' in `writes`, none where the server refuses every write
+/// (API-websocket-per-tab).
 pub async fn serve(
     mut socket: WebSocket,
     root: Arc<Root>,
@@ -356,7 +359,8 @@ async fn answer(tab: &Arc<Tab>, cmd: &str, a: Value) -> Result<Value, String> {
             value(())
         }
         // The counterpart of the desktop's folder dialog `browse_repo`, which the server does not
-        // answer: a command of the same name never answers otherwise (API-websocket-per-tab, SEC-server-root-confinement).
+        // answer: a command of the same name never answers otherwise (API-websocket-per-tab,
+        // SEC-server-root-confinement).
         "list_folders" => {
             let Folder { path } = args(a)?;
             let root = Arc::clone(&tab.root);

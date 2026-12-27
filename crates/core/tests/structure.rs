@@ -1,11 +1,12 @@
 //! The structural tests of the core's shape.
 //!
-//! ARCH-ports-and-adapters keeps every technology and every adapter out of `ocelli-core`: its manifest may name
-//! only the pure libraries listed here, and the git adapter reaches no front end. GRAPH-layout-pure-functions-by-chunk keeps the layout a functional core: the layout
-//! module reaches no file, network, process, thread, clock, environment, or randomness. GIT-git2-reads-repositories
-//! and G-17 keep the thread that draws free of repository reads and of laying a history out: the
-//! terminal application's event loop does neither, and every command of the desktop host that
-//! reads the history or the repository runs off its main thread.
+//! ARCH-ports-and-adapters keeps every technology and every adapter out of `ocelli-core`: its
+//! manifest may name only the pure libraries listed here, and the git adapter reaches no front end.
+//! GRAPH-layout-pure-functions-by-chunk keeps the layout a functional core: the layout module
+//! reaches no file, network, process, thread, clock, environment, or randomness.
+//! GIT-git2-reads-repositories and G-17 keep the thread that draws free of repository reads and of
+//! laying a history out: the terminal application's event loop does neither, and every command of
+//! the desktop host that reads the history or the repository runs off its main thread.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -235,7 +236,8 @@ fn commands_on_the_main_thread(source: &str) -> Vec<String> {
                 .to_string();
             let off_main =
                 attribute.contains("async") || rest.split('{').next()?.contains("async fn");
-            // The shared `Host` holds the session and calls the git adapter (API-websocket-per-tab).
+            // The shared `Host` holds the session and calls the git adapter
+            // (API-websocket-per-tab).
             let reads = ["session", "GitReader", "GitWriter", ".host."]
                 .iter()
                 .any(|uses| rest.contains(uses));

@@ -1,5 +1,6 @@
-//! The repository ports (ARCH-ports-and-adapters): what the core needs from a repository, owned by the core and
-//! implemented by an adapter. Every `repo` path names a directory inside the repository.
+//! The repository ports (ARCH-ports-and-adapters): what the core needs from a repository, owned by
+//! the core and implemented by an adapter. Every `repo` path names a directory inside the
+//! repository.
 
 use crate::merge::MergeFile;
 use crate::model::{CommitData, DiffLine, FileChange, RepoRefs};
@@ -10,9 +11,10 @@ use std::path::Path;
 /// Reads a repository's history and state.
 pub trait RepositoryReader {
     /// Loads the whole history in chunks of [`crate::model::CHUNK_COMMITS`] in walk order, the
-    /// first with the stash and working-directory nodes added (GRAPH-synthetic-nodes-first-chunk), handing each to
-    /// `on_chunk` as it is read; `on_chunk` returns whether to go on, so a new load session can cancel the walk
-    /// (GRAPH-history-loads-in-chunks). `progress` receives one message per step.
+    /// first with the stash and working-directory nodes added (GRAPH-synthetic-nodes-first-chunk),
+    /// handing each to `on_chunk` as it is read; `on_chunk` returns whether to go on, so a new load
+    /// session can cancel the walk (GRAPH-history-loads-in-chunks). `progress` receives one message
+    /// per step.
     fn load_chunks(
         &self,
         repo: &Path,
@@ -20,9 +22,9 @@ pub trait RepositoryReader {
         on_chunk: &mut dyn FnMut(Vec<CommitData>) -> bool,
     ) -> Result<()>;
 
-    /// The tip of the main line (GRAPH-main-line-leftmost-lane): the commit of the local branch `origin/HEAD` names,
-    /// else of `main`, else of `master`, else the checked-out commit; none where `HEAD` does not
-    /// resolve either.
+    /// The tip of the main line (GRAPH-main-line-leftmost-lane): the commit of the local branch
+    /// `origin/HEAD` names, else of `main`, else of `master`, else the checked-out commit; none
+    /// where `HEAD` does not resolve either.
     fn load_main_tip(&self, repo: &Path) -> Result<Option<String>>;
 
     /// Loads every ref category the repository sidebar shows.
@@ -36,14 +38,14 @@ pub trait RepositoryReader {
     /// uncommitted diff.
     fn load_file_diff(&self, repo: &Path, sha: &str, file_path: &str) -> Result<Vec<DiffLine>>;
 
-    /// Reads the conflicted file `path` for the merge editor (VIEW-own-merge-editor): refused, saying why,
-    /// where the editor does not open it.
+    /// Reads the conflicted file `path` for the merge editor (VIEW-own-merge-editor): refused,
+    /// saying why, where the editor does not open it.
     fn load_merge_file(&self, repo: &Path, path: &str) -> Result<MergeFile>;
 }
 
-/// A write to a repository (GIT-writes-what-git-writes), naming the state it expects to find: a write whose expected
-/// state the repository no longer holds is refused with nothing changed. A front end out of process
-/// hands it over as JSON, its kind in `kind`.
+/// A write to a repository (GIT-writes-what-git-writes), naming the state it expects to find: a
+/// write whose expected state the repository no longer holds is refused with nothing changed. A
+/// front end out of process hands it over as JSON, its kind in `kind`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum Write {
@@ -130,7 +132,8 @@ pub enum Write {
         commit: String,
         name: Option<String>,
     },
-    /// Rebases the checked-out branch `branch`, expected at `tip`, onto `onto` (GIT-writes-what-git-writes).
+    /// Rebases the checked-out branch `branch`, expected at `tip`, onto `onto`
+    /// (GIT-writes-what-git-writes).
     Rebase {
         branch: String,
         tip: String,
@@ -177,7 +180,8 @@ pub enum Write {
     /// Continues the operation in progress, `HEAD` expected at `head`, once nothing conflicts
     /// (GIT-writes-what-git-writes).
     Continue { operation: Operation, head: String },
-    /// Aborts the operation in progress, back to where the developer was (GIT-writes-what-git-writes).
+    /// Aborts the operation in progress, back to where the developer was
+    /// (GIT-writes-what-git-writes).
     Abort { operation: Operation, head: String },
 }
 
@@ -300,8 +304,8 @@ pub trait RepositoryWriter {
 }
 
 /// Hands `write` to `writer`, refusing a write that discards work before it reaches the
-/// repository unless the developer has confirmed it (GIT-discard-only-after-confirmation). Every front end writes through
-/// here.
+/// repository unless the developer has confirmed it (GIT-discard-only-after-confirmation). Every
+/// front end writes through here.
 pub fn perform(
     writer: &impl RepositoryWriter,
     repo: &Path,

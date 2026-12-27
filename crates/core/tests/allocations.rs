@@ -1,9 +1,9 @@
 //! What a load holds in memory, counted by a global allocator of this test binary alone.
 //!
-//! GRAPH-layout-pure-functions-by-chunk keeps the layout's arena and its SHA index for the whole load at a few allocations
-//! per chunk, not several per commit; GRAPH-core-serves-row-windows and Q-3 keep the history the front ends read
-//! compact. A history of 30 000 commits in chunks of 3 000 is laid out and taken in, and what
-//! each holds afterwards is held to a budget.
+//! GRAPH-layout-pure-functions-by-chunk keeps the layout's arena and its SHA index for the whole
+//! load at a few allocations per chunk, not several per commit; GRAPH-core-serves-row-windows and
+//! Q-3 keep the history the front ends read compact. A history of 30 000 commits in chunks of 3 000
+//! is laid out and taken in, and what each holds afterwards is held to a budget.
 
 use ocelli_core::graph::Layout;
 use ocelli_core::history::History;

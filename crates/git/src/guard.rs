@@ -1,8 +1,8 @@
 //! What a write checks before it changes anything: that the repository still holds what the
 //! developer saw, that nothing is in progress that the write would mix with, that an identity
-//! is configured and no signature is asked for (GIT-writes-what-git-writes). Each check is written once here, for
-//! the local writes, the transfers, and the operations alike, with the wrappers through which
-//! alone a git2 method that would panic on a string is called (`clippy.toml`).
+//! is configured and no signature is asked for (GIT-writes-what-git-writes). Each check is written
+//! once here, for the local writes, the transfers, and the operations alike, with the wrappers
+//! through which alone a git2 method that would panic on a string is called (`clippy.toml`).
 
 use crate::refs::operation_of;
 use anyhow::{Context, Result, bail};

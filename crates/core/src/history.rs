@@ -1,7 +1,7 @@
-//! The laid-out commit graph as the core keeps it (GRAPH-core-serves-row-windows). The history grows chunk by chunk
-//! (GRAPH-layout-pure-functions-by-chunk), and the front ends read from it only what they draw, a window of rows with the
-//! edges that cross it, and ask it to search and to compute lineage, so that none of them needs
-//! the whole graph.
+//! The laid-out commit graph as the core keeps it (GRAPH-core-serves-row-windows). The history
+//! grows chunk by chunk (GRAPH-layout-pure-functions-by-chunk), and the front ends read from it
+//! only what they draw, a window of rows with the edges that cross it, and ask it to search and to
+//! compute lineage, so that none of them needs the whole graph.
 
 use crate::graph::{LaidChunk, LaidCommit, Layout, node_json};
 use crate::model::{CommitData, CommitKind, Edge, NodeJson};
@@ -121,7 +121,8 @@ pub struct History {
     spans: Vec<Span>,
     /// The rows of every commit's children, which `Row::children` indexes.
     children: Vec<u32>,
-    /// Children laid out after their parent, late children (GRAPH-layout-pure-functions-by-chunk), by their parent's row.
+    /// Children laid out after their parent, late children (GRAPH-layout-pure-functions-by-chunk),
+    /// by their parent's row.
     late: HashMap<u32, Vec<u32>>,
     edges: Vec<Edge>,
     /// Each row's first link to a parent laid out, or [`NO_LINK`]; a link holds a parent's row and
@@ -362,8 +363,8 @@ impl History {
     }
 
     /// The label of a link to the commit `sha`, a parent or a child: its short SHA, or for the
-    /// working-directory node, whose short SHA is empty, its name (GRAPH-synthetic-nodes-first-chunk). A commit not laid
-    /// out is labelled by its SHA.
+    /// working-directory node, whose short SHA is empty, its name
+    /// (GRAPH-synthetic-nodes-first-chunk). A commit not laid out is labelled by its SHA.
     pub fn link_label(&self, sha: &str) -> String {
         match self.row_of(sha).map(|row| &self.rows[row]) {
             Some(r) if r.kind == CommitKind::Working => "Uncommitted".to_string(),
@@ -479,9 +480,10 @@ impl History {
     /// computed; the cost follows the rows added, not the history.
     ///
     /// A row joins the ancestors when one of its children is an ancestor; its children lie in
-    /// rows above it, so one pass in row order finds them, and where a late child (GRAPH-layout-pure-functions-by-chunk)
-    /// joins, its parent laid out before brings its own ancestors along. The rows added hold a
-    /// descendant only below a late child of a descendant, which brings its own descendants.
+    /// rows above it, so one pass in row order finds them, and where a late child
+    /// (GRAPH-layout-pure-functions-by-chunk) joins, its parent laid out before brings its own
+    /// ancestors along. The rows added hold a descendant only below a late child of a descendant,
+    /// which brings its own descendants.
     pub fn extend_lineage(&self, lineage: &mut Lineage, from: usize) {
         lineage.ancestors.grow(self.rows.len());
         lineage.descendants.grow(self.rows.len());

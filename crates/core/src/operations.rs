@@ -1,7 +1,8 @@
 //! The operations of G-13 a commit offers on the checked-out branch, decided once for both front
-//! ends (GIT-writes-what-git-writes): which of merging it in, rebasing onto it, cherry-picking it, reverting it,
-//! and resetting to it make sense, each with the write it hands the writer. The desktop host sends
-//! the answer to the web interface as `Offered`, which it restates none of (API-host-answers-core-decisions).
+//! ends (GIT-writes-what-git-writes): which of merging it in, rebasing onto it, cherry-picking it,
+//! reverting it, and resetting to it make sense, each with the write it hands the writer. The
+//! desktop host sends the answer to the web interface as `Offered`, which it restates none of
+//! (API-host-answers-core-decisions).
 
 use crate::model::RepoRefs;
 use crate::port::{ResetMode, Write};

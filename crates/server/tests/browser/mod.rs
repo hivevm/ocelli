@@ -510,8 +510,8 @@ impl Desktop {
 
 /// A repository below a writing server's root, open in a tab, and its twin, open in the shared
 /// `Host` as the desktop host holds it: each write made on both, from what each side shows, ends
-/// alike on both (API-websocket-per-tab). The twin is copied with `cp`, as the writer's own tests, which run
-/// on unix, copy theirs.
+/// alike on both (API-websocket-per-tab). The twin is copied with `cp`, as the writer's own tests,
+/// which run on unix, copy theirs.
 #[cfg(unix)]
 pub struct Pair {
     pub root: PathBuf,
@@ -620,9 +620,9 @@ impl Pair {
         (here, there)
     }
 
-    /// The write `make` makes, which discards work (GIT-discard-only-after-confirmation): refused on both sides without a
-    /// confirmation, nothing changed, and then performed with it, as [`Pair::alike`] performs it.
-    /// The server's answer to the confirmed write.
+    /// The write `make` makes, which discards work (GIT-discard-only-after-confirmation): refused
+    /// on both sides without a confirmation, nothing changed, and then performed with it, as
+    /// [`Pair::alike`] performs it. The server's answer to the confirmed write.
     pub async fn confirmed(&mut self, make: impl Fn(&Path) -> Write) -> Result<Value, String> {
         let write = make(&self.root);
         assert!(

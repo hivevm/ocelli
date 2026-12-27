@@ -18,7 +18,8 @@
 #
 # Usage:
 #     scripts/measure-memory.sh [--root <dir>]
-#     scripts/measure-memory.sh [--root <dir>] --verdict EMPTY_KB EMPTY_KB LOADED_KB LOADED_KB   (the verdict only)
+#     scripts/measure-memory.sh [--root <dir>] --verdict EMPTY_KB EMPTY_KB LOADED_KB LOADED_KB
+#         (the verdict only)
 # Environment, all optional: OCELLI_DESKTOP, the application (built here with the Tauri CLI when
 # unset); OCELLI_MEMORY_COMMITS, the size of the repository (100000); OCELLI_MEMORY_LIMIT_MB, the
 # memory the graph may add (150); OCELLI_MEMORY_WRAPPER, what starts the application on a display

@@ -1,7 +1,8 @@
-//! Verifies: ARCH-rust-typescript-by-nuc-gate, GRAPH-layout-pure-functions-by-chunk, GRAPH-edges-take-own-tracks, G-2, G-4, G-5, G-8
+//! Verifies: ARCH-rust-typescript-by-nuc-gate, GRAPH-layout-pure-functions-by-chunk
+//! Verifies: GRAPH-edges-take-own-tracks, G-2, G-4, G-5, G-8
 //!
-//! The layout matches the reference implementation: for 500 generated histories, with merges, octopus
-//! merges, several roots, equal commit times, parents outside the loaded set, and stash and
+//! The layout matches the reference implementation: for 500 generated histories, with merges,
+//! octopus merges, several roots, equal commit times, parents outside the loaded set, and stash and
 //! working-directory nodes, the serialized graph hashes to the value the reference
 //! implementation produced. A difference in a single row, lane, edge, or field fails.
 

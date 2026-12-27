@@ -1,8 +1,8 @@
-//! The commands and events of a host of the web interface, once for both hosts (API-websocket-per-tab): the
-//! desktop host adapts them to Tauri's commands and events, the remote server to its WebSocket,
-//! and neither adds anything to what a command answers. A `Host` holds what one window, or one
-//! browser tab, has open: its repository, its load session, and its write in flight. Events go to
-//! a `Report`, the window or the socket.
+//! The commands and events of a host of the web interface, once for both hosts
+//! (API-websocket-per-tab): the desktop host adapts them to Tauri's commands and events, the remote
+//! server to its WebSocket, and neither adds anything to what a command answers. A `Host` holds
+//! what one window, or one browser tab, has open: its repository, its load session, and its write
+//! in flight. Events go to a `Report`, the window or the socket.
 
 pub mod session;
 
@@ -85,8 +85,9 @@ pub const COMMANDS: &[(&str, Answered)] = &[
 ];
 
 /// The events only the remote server sends, beside those of the shared commands: a tab with a
-/// repository open is told that another tab wrote to it, and loads it again (API-websocket-per-tab). The
-/// desktop host, with one window per repository it shows, never sends them.
+/// repository open is told that another tab wrote to it, and loads it again
+/// (API-websocket-per-tab). The desktop host, with one window per repository it shows, never sends
+/// them.
 pub const SERVER_EVENTS: &[&str] = &["repo-written"];
 
 /// What a host checks a repository's path against before every command that reaches it: the
@@ -94,8 +95,9 @@ pub const SERVER_EVENTS: &[&str] = &["repo-written"];
 pub type Guard = Arc<dyn Fn(&Path) -> Result<(), String> + Send + Sync>;
 
 /// What a host waits for before a write reaches the repository at the path: the remote server's
-/// turn among its tabs' writes to one repository, held until the write ends (API-websocket-per-tab). It reads
-/// the file system and waits for another tab's write: it runs on the blocking pool.
+/// turn among its tabs' writes to one repository, held until the write ends
+/// (API-websocket-per-tab). It reads the file system and waits for another tab's write: it runs on
+/// the blocking pool.
 pub type TakeTurn = Arc<dyn Fn(&Path) -> Result<Box<dyn Turn>, HostError> + Send + Sync>;
 
 /// A repository's turn, held while a write runs and told how the write ended before it is given
@@ -109,7 +111,8 @@ pub trait Turn: Send {
 
 /// Why a command of the `Host` failed. The kind, not the words, tells a host what it may pass
 /// on: the remote server lets a refusal's reason through to the browser and replaces what git
-/// said, which may name a path on the server (SEC-server-root-confinement). The desktop host shows each as it reads.
+/// said, which may name a path on the server (SEC-server-root-confinement). The desktop host shows
+/// each as it reads.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum HostError {
     /// No repository is open for the command to reach.
@@ -189,9 +192,9 @@ impl Host {
     /// Loads the repository at `path`, labelled `label` for the web interface. Returns as soon as
     /// the load is spawned; the history arrives chunk by chunk, each announced by a
     /// `history-grew` event, and the refs as a `load-refs` event right after the first chunk,
-    /// read with it so the two describe the same state (GRAPH-history-loads-in-chunks, VIEW-repository-sidebar). `select` names the
-    /// commit a write left selected, which a `history-grew` event names the row of once it is
-    /// laid out (GIT-writes-what-git-writes).
+    /// read with it so the two describe the same state (GRAPH-history-loads-in-chunks,
+    /// VIEW-repository-sidebar). `select` names the commit a write left selected, which a
+    /// `history-grew` event names the row of once it is laid out (GIT-writes-what-git-writes).
     ///
     /// A guarded host checks `path` here, reading the file system: a caller on an async runtime
     /// calls this on its blocking pool.
@@ -304,8 +307,8 @@ impl Host {
     }
 
     /// The conflicted file `path` read for the merge editor, as JSON, or why the editor does not
-    /// open it (VIEW-own-merge-editor): a refusal of Ocelli's own, which names the file below the repository
-    /// alone and so reaches the browser as it stands (SEC-server-root-confinement).
+    /// open it (VIEW-own-merge-editor): a refusal of Ocelli's own, which names the file below the
+    /// repository alone and so reaches the browser as it stands (SEC-server-root-confinement).
     pub async fn get_merge_file(&self, path: String) -> Result<String, HostError> {
         let (repo_path, guard) = self.repo()?;
         let file = tokio::task::spawn_blocking(move || {
@@ -329,9 +332,10 @@ impl Host {
     }
 
     /// Performs `write` (G-16): a write that discards work only where the developer `confirmed`
-    /// it in the web interface's dialog, which the core decides (GIT-discard-only-after-confirmation). A write refused
-    /// changes nothing and says why; the web interface reloads after a write done, the commit
-    /// selected again, or the commit the write made, which this returns (GIT-writes-what-git-writes).
+    /// it in the web interface's dialog, which the core decides
+    /// (GIT-discard-only-after-confirmation). A write refused changes nothing and says why; the web
+    /// interface reloads after a write done, the commit selected again, or the commit the write
+    /// made, which this returns (GIT-writes-what-git-writes).
     pub async fn perform_write<R: Report + Send + 'static>(
         &self,
         write: Write,
@@ -357,7 +361,8 @@ impl Host {
         let written = tokio::task::spawn_blocking(move || {
             checked(&guard, &repo_path)?;
             // Another host's write to the repository ends first; the root is checked again after
-            // the wait, and the write checks what it expects as it runs (SEC-server-root-confinement, API-websocket-per-tab).
+            // the wait, and the write checks what it expects as it runs
+            // (SEC-server-root-confinement, API-websocket-per-tab).
             let mut turn = match &take_turn {
                 Some(take) => {
                     let turn = take(&repo_path)?;
@@ -424,9 +429,9 @@ impl<'a> LoadedRefs<'a> {
     }
 }
 
-/// Loads the history of `path` into `session` (GRAPH-history-loads-in-chunks), laying each chunk out on this thread,
-/// and tells the web interface how far it has come. A newer load refuses this one's chunks,
-/// which stops its walk, and keeps it from writing the status line.
+/// Loads the history of `path` into `session` (GRAPH-history-loads-in-chunks), laying each chunk
+/// out on this thread, and tells the web interface how far it has come. A newer load refuses this
+/// one's chunks, which stops its walk, and keeps it from writing the status line.
 fn load(
     reader: &impl RepositoryReader,
     path: &Path,
@@ -626,7 +631,8 @@ mod tests {
     }
 
     #[test]
-    // Verifies: GRAPH-history-loads-in-chunks, GRAPH-core-serves-row-windows, API-websocket-per-tab, G-17
+    // Verifies: GRAPH-history-loads-in-chunks, GRAPH-core-serves-row-windows, API-websocket-per-tab
+    // Verifies: G-17
     fn a_load_reports_each_chunk_the_refs_after_the_first_and_the_end() {
         let fake = Fake {
             chunks: vec![three(9), three(6)],
@@ -728,7 +734,8 @@ mod tests {
     }
 
     #[test]
-    // Verifies: API-host-answers-core-decisions, GIT-remotes-through-libgit2-transports, GIT-writes-what-git-writes
+    // Verifies: API-host-answers-core-decisions, GIT-remotes-through-libgit2-transports
+    // Verifies: GIT-writes-what-git-writes
     fn the_refs_arrive_with_the_core_s_transfers_and_the_selection_with_its_operations() {
         let fake = Fake {
             chunks: vec![three(9)],

@@ -985,9 +985,9 @@ fn stopped_note(app: &App) -> String {
     }
 }
 
-/// The merge editor full screen, in one column at any width (VIEW-own-merge-editor): the path and what the
-/// editor says, the text with each block's lines set apart, ours above theirs, and the base of
-/// the block under the cursor beneath it while open.
+/// The merge editor full screen, in one column at any width (VIEW-own-merge-editor): the path and
+/// what the editor says, the text with each block's lines set apart, ours above theirs, and the
+/// base of the block under the cursor beneath it while open.
 fn draw_merge(frame: &mut Frame, editor: &mut MergeEditor, p: &Palette, area: Rect) {
     let base = editor
         .base_open
@@ -1066,7 +1066,8 @@ fn draw_merge(frame: &mut Frame, editor: &mut MergeEditor, p: &Palette, area: Re
     }
 }
 
-/// The conflicted files of the operation in progress, the cursor on `selected` (GIT-writes-what-git-writes).
+/// The conflicted files of the operation in progress, the cursor on `selected`
+/// (GIT-writes-what-git-writes).
 fn draw_conflicts(frame: &mut Frame, app: &App, selected: usize, p: &Palette, main: Rect) {
     let Some(stopped) = app.data.as_ref().and_then(|d| d.in_progress.as_ref()) else {
         return;
