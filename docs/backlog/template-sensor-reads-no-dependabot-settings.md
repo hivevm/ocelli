@@ -12,3 +12,5 @@ them. The project reads them with a sensor of its own,
 The settings walk of the template's `normalize` skill names only the template's sensor, so a take-up
 that follows it does not run the project's. A proposal: the template's sensor reads both, as a
 fourth point of its list.
+
+Drafted: 2026-12-27
