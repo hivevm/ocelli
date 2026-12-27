@@ -99,7 +99,8 @@ while read -r name url commit recorded; do
     failed+=("$name")
     continue
   fi
-  # A layout without the main line is one no front end shows (GRAPH-main-line-leftmost-lane): no measurement at all.
+  # A layout without the main line is one no front end shows (GRAPH-main-line-leftmost-lane):
+  # no measurement at all.
   if [[ -z "$main_line" || "$main_line" == none ]]; then
     echo "measure: $name has no main line to lay out, so its layout is not the one the front ends show" >&2
     failed+=("$name")
