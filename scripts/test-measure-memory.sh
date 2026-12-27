@@ -35,16 +35,20 @@ export OCELLI_MEASURE_ALL=1
 work="$(mktemp -d)"
 # The stand-in the bound below is read from, and its child, while they run.
 probe=()
-trap 'kill "${probe[@]}" 2>/dev/null; rm -rf "$work"' EXIT
+# The cases run side by side, each in a process group of its own, which the exit stops with every
+# measurement and stand-in in it.
+cases=()
+trap 'kill "${probe[@]}" 2>/dev/null; for pid in "${cases[@]}"; do kill -- "-$pid" 2>/dev/null; done; rm -rf "$work"' EXIT
 trap 'exit 1' INT TERM
 # The stand-ins' child sleeps for a time this run alone uses, so that the check for one left
 # running sees this run's and no other session's.
 pause="301.${$}"
 
-# The stand-ins' own "$1" and "$(...)" are theirs, not this script's.
+# The stand-ins' own "$1" and "$(...)" are theirs, not this script's. They take their 128 MB
+# with printf -v, which takes about a sixth of the time that reading it through head and tr took.
 # shellcheck disable=SC2016
 {
-  printf '#!/usr/bin/env bash\nheld=$(head -c 128000000 /dev/zero | tr "\\0" a)\n'
+  printf '#!/usr/bin/env bash\nprintf -v held "%%*s" 128000000 ""\n'
   printf 'if [[ -n "${1:-}" ]]; then\n  [[ -d "$1" ]] || exit 3\n'
   printf '  big=$(head -c 20000000 /dev/zero | tr "\\0" a)\n'
   printf '  echo "$(git -C "$1" rev-list --count --all) commits" >&2\nfi\nsleep %s &\nwait\n' "$pause"
@@ -54,7 +58,7 @@ printf '#!/usr/bin/env bash\nexit 0\n' > "$work/exits"
 # others' do, and never reports a loaded graph.
 # shellcheck disable=SC2016
 {
-  printf '#!/usr/bin/env bash\nheld=$(head -c 128000000 /dev/zero | tr "\\0" a)\n'
+  printf '#!/usr/bin/env bash\nprintf -v held "%%*s" 128000000 ""\n'
   printf 'sleep %s &\nwait\n' "$pause"
 } > "$work/silent"
 # shellcheck disable=SC2016
@@ -63,25 +67,37 @@ printf '#!/usr/bin/env bash\nexit 0\n' > "$work/exits"
   printf 'if [[ -e "%s/ran" ]]; then big=$(head -c 30000000 /dev/zero | tr "\\\\0" a); fi\n' "$work"
   printf 'touch "%s/ran"\nsleep %s &\nwait\n' "$work" "$pause"
 } > "$work/grows"
-chmod +x "$work/runs" "$work/exits" "$work/silent" "$work/grows"
+# The light one holds nothing of its own, so that a run of it settles on the first samples that
+# may count, and the samples its first run takes are the settle.
+# shellcheck disable=SC2016
+printf '#!/usr/bin/env bash\necho "1 commits" >&2\nsleep %s &\nwait\n' "$pause" > "$work/light"
+# The measurement waits between samples through sleep, which bash does not build in. This one,
+# first on PATH, writes down each wait it is asked for, with the run that asks, and waits a
+# hundredth of a second; the stand-ins' own sleep passes through unchanged.
+mkdir "$work/bin"
+# shellcheck disable=SC2016
+printf '#!/usr/bin/env bash\n[[ "$1" == %s ]] && exec -a sleep %s "$1"\necho "$PPID $1" >> %s\nexec %s 0.01\n' \
+  "$pause" "$(type -P sleep)" "$work/waits" "$(type -P sleep)" > "$work/bin/sleep"
+chmod +x "$work/runs" "$work/exits" "$work/silent" "$work/grows" "$work/light" "$work/bin/sleep"
 
-export OCELLI_MEMORY_COMMITS=120 OCELLI_MEMORY_WRAPPER="" OCELLI_MEMORY_SETTLE=3
+export OCELLI_MEMORY_COMMITS=120 OCELLI_MEMORY_WRAPPER="" OCELLI_MEMORY_INTERVAL=0.1 OCELLI_MEMORY_SETTLE=3
 
 failed=0
 passed=0
 
+# expect <name> <exit> <needle> <variable=value>... — run the measurement and fail when its exit or
+# output is not the one wanted. Its cases run side by side, so it reports through its own exit.
 expect() {
   local name="$1" want_rc="$2" needle="$3"
   shift 3
   local out rc
   out="$(env "$@" bash "$SCRIPT" 2>&1)"; rc=$?
-  if [[ $rc -eq $want_rc && "$out" == *"$needle"* ]]; then
-    passed=$((passed + 1))
-    return
-  fi
-  failed=$((failed + 1))
-  echo "FAIL: $name (expected exit $want_rc with \"$needle\", exit $rc)" >&2
-  while IFS= read -r l; do printf '    %s\n' "$l"; done <<< "$out" >&2
+  [[ $rc -eq $want_rc && "$out" == *"$needle"* ]] && return 0
+  {
+    echo "FAIL: $name (expected exit $want_rc with \"$needle\", exit $rc)"
+    while IFS= read -r l; do printf '    %s\n' "$l"; done <<< "$out"
+  } >&2
+  return 1
 }
 
 # The stand-in's PSS lies between its private dirty pages, which no other process can come to
@@ -117,18 +133,53 @@ else
   echo "FAIL: the stand-in's memory that load can move, $((rss - fixed)) kB, is a ninth or more of the $fixed kB it holds alone" >&2
 fi
 
+# The cases that start a stand-in run side by side, each with its own work directory, so that the
+# self-test takes as long as its slowest case. Job control gives each its own process group.
+set -m
 expect "a generated repository of 120 commits, all laid out, holds a generous limit" 0 \
-  "| 120 | 120 |" OCELLI_DESKTOP="$work/runs" OCELLI_MEMORY_LIMIT_MB=1000
+  "| 120 | 120 |" OCELLI_DESKTOP="$work/runs" OCELLI_MEMORY_LIMIT_MB=1000 &
+cases+=("$!")
 expect "less than the stand-in adds is missed and fails the run" 1 \
-  "| 10 MB | missed |" OCELLI_DESKTOP="$work/runs" OCELLI_MEMORY_LIMIT_MB=10
+  "| 10 MB | missed |" OCELLI_DESKTOP="$work/runs" OCELLI_MEMORY_LIMIT_MB=10 &
+cases+=("$!")
 expect "an application that exits fails the run" 1 "the application exited" \
-  OCELLI_DESKTOP="$work/exits"
+  OCELLI_DESKTOP="$work/exits" &
+cases+=("$!")
 # The time limit holds the empty runs too, which settle within it first.
 expect "an application that never reports a loaded graph fails the run" 1 \
   "never reported a loaded graph" OCELLI_DESKTOP="$work/silent" OCELLI_MEMORY_COMMITS=10 \
-  OCELLI_MEMORY_TIMEOUT=12
+  OCELLI_MEMORY_TIMEOUT=5 &
+cases+=("$!")
 expect "two runs far apart give no verdict and fail the run" 1 "no verdict" \
-  OCELLI_DESKTOP="$work/grows" OCELLI_MEMORY_LIMIT_MB=1000
+  OCELLI_DESKTOP="$work/grows" OCELLI_MEMORY_LIMIT_MB=1000 &
+cases+=("$!")
+# Without OCELLI_MEMORY_INTERVAL and OCELLI_MEMORY_SETTLE, as the weekly workflow runs it, the
+# measurement waits a second between samples and takes 10 before a sum may count as settled.
+defaults() {
+  env -u OCELLI_MEMORY_INTERVAL -u OCELLI_MEMORY_SETTLE PATH="$work/bin:$PATH" \
+    OCELLI_DESKTOP="$work/light" bash "$SCRIPT" >/dev/null 2>&1
+  local first waits others
+  first="$(awk 'NR == 1 { print $1 }' "$work/waits" 2>/dev/null)"
+  waits="$(awk -v run="$first" '$1 == run' "$work/waits" 2>/dev/null | wc -l)"
+  others="$(awk '$2 != "1"' "$work/waits" 2>/dev/null | wc -l)"
+  [[ -n "$first" ]] && ((waits >= 10 && others == 0)) && return 0
+  {
+    echo "FAIL: without the variables the measurement waits 1 s between samples and settles on 10 (first run $waits samples, $others other waits):"
+    sed 's/^/    /' "$work/waits" 2>/dev/null
+  } >&2
+  return 1
+}
+defaults &
+cases+=("$!")
+set +m
+for pid in "${cases[@]}"; do
+  if wait "$pid"; then
+    passed=$((passed + 1))
+  else
+    failed=$((failed + 1))
+  fi
+done
+cases=()
 
 # verdict <name> <empty> <empty> <loaded> <loaded> <exit> <verdict> — the verdict alone, in kB,
 # at its boundaries, against a limit of 150 MB added (153600 kB).
