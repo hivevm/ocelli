@@ -497,9 +497,15 @@ fn format_commit_time(epoch_secs: i64) -> String {
 /// The nodes before the chunk are laid out already, so the traversal stops at them; a late
 /// child's parent among them stays above it.
 fn temporal_topological_sort(nodes: &mut [Node], chunk: &Chunk, next_row: &mut i32) {
-    // Sort the chunk's indices by commit_time descending (newest first)
+    // Sort the chunk's indices by commit_time descending (newest first). The working-directory
+    // node's time is the second it was read in, which a stash or commit made in that second shares;
+    // at such a tie it goes first, so that it takes row 0 (GRAPH-synthetic-nodes-first-chunk)
+    // whatever the order the load listed the tied nodes in.
     let mut by_date_desc: Vec<usize> = chunk.indices().collect();
-    by_date_desc.sort_by_key(|&i| std::cmp::Reverse(chunk.commit_time(i)));
+    by_date_desc.sort_by_key(|&i| {
+        let working = chunk.commits[i - chunk.first].kind == CommitKind::Working;
+        (std::cmp::Reverse(chunk.commit_time(i)), !working)
+    });
 
     // Only the chunk's commits are explored: the chunks before have their rows, which stay.
     let mut explored = vec![false; chunk.commits.len()];
@@ -1054,6 +1060,28 @@ pub(crate) mod tests {
 
         assert_eq!(node.short_sha, "");
         assert_eq!(node.row, 0, "uncommitted changes sort to the top");
+    }
+
+    /// The working-directory node's time is the second of reading, so a stash or a commit made in
+    /// that second ties with it; it still takes row 0, whichever node the load lists first.
+    #[test]
+    // Verifies: GRAPH-synthetic-nodes-first-chunk
+    fn uncommitted_changes_stay_on_top_of_a_stash_made_in_the_same_second() {
+        let mut wip = commit("WORKING_DIRECTORY", 900, &["A"]);
+        wip.kind = CommitKind::Working;
+        let mut stash = commit("S", 900, &["A"]);
+        stash.kind = CommitKind::Stash;
+        let other = commit("B", 900, &["A"]);
+
+        for commits in [
+            vec![stash.clone(), wip.clone(), commit("A", 100, &[])],
+            vec![other.clone(), wip.clone(), commit("A", 100, &[])],
+            vec![wip.clone(), stash.clone(), commit("A", 100, &[])],
+        ] {
+            let order: Vec<String> = commits.iter().map(|c| c.sha.clone()).collect();
+            let g = build_graph(commits);
+            assert_eq!(row_of(&g, "WORKING_DIRECTORY"), 0, "listed as {order:?}");
+        }
     }
 
     /// The avatar URL uses Gravatar's SHA-256 identifier of the trimmed,
