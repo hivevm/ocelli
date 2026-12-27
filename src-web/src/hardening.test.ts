@@ -1,9 +1,10 @@
 // Verifies: SEC-no-egress-hardened-webview, ARCH-rust-typescript-by-nuc-gate
 //
 // Two decisions that live in configuration rather than in code, where a regression is silent:
-// the WebView's granted surface (SEC-no-egress-hardened-webview) and the single package manager (ARCH-rust-typescript-by-nuc-gate). A wrong
-// value here opens egress or lets a second lockfile decide what gets installed, and nothing in
-// the running application says so. These tests read the files that ship.
+// the WebView's granted surface (SEC-no-egress-hardened-webview) and the single package manager
+// (ARCH-rust-typescript-by-nuc-gate). A wrong value here opens egress or lets a second lockfile
+// decide what gets installed, and nothing in the running application says so. These tests read the
+// files that ship.
 
 import { describe, expect, it } from 'bun:test';
 import { existsSync } from 'node:fs';

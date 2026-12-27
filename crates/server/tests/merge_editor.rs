@@ -1,8 +1,8 @@
-//! The merge editor through the remote server (API-websocket-per-tab, VIEW-own-merge-editor): a tab reads a conflicted
-//! file's text and blocks and saves its result over its connection, as the shared commands answer
-//! them; a server without `--allow-writes` reads but refuses the save, one confined to its root
-//! opens nothing outside it, and a save waits for the repository's turn and checks the file again
-//! after the wait.
+//! The merge editor through the remote server (API-websocket-per-tab, VIEW-own-merge-editor): a tab
+//! reads a conflicted file's text and blocks and saves its result over its connection, as the
+//! shared commands answer them; a server without `--allow-writes` reads but refuses the save, one
+//! confined to its root opens nothing outside it, and a save waits for the repository's turn and
+//! checks the file again after the wait.
 
 #![allow(
     clippy::disallowed_methods,

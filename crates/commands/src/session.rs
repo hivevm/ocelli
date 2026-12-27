@@ -57,8 +57,9 @@ pub struct Relative {
 }
 
 /// The selected commit with its parents and children, and the history operations it offers on
-/// the checked-out branch as the core decides them from the load's refs (API-host-answers-core-decisions): none for a
-/// stash or the working directory, and none until the load has read its refs.
+/// the checked-out branch as the core decides them from the load's refs
+/// (API-host-answers-core-decisions): none for a stash or the working directory, and none until the
+/// load has read its refs.
 #[derive(Debug, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct Selected {

@@ -9,13 +9,13 @@ pub fn build_graph(commits: Vec<CommitData>) -> Graph {
     chunk.graph(&layout)
 }
 
-/// A commit graph laid out chunk by chunk (GRAPH-layout-pure-functions-by-chunk). Each chunk is laid out with both of
-/// Vigier's phases, rows via the temporal topological sort over the chunk alone and lanes via
-/// straight branches carried on from the chunks before, and placed below them. A chunk holds
-/// commits the walk yields after every commit of the chunks before it, so each of its commits is
-/// an ancestor of commits laid out before, but for a late child, whose date runs backwards and
-/// whose parent stands above it: what is laid out never moves when a chunk is added, and the first
-/// chunk is laid out exactly as it is alone.
+/// A commit graph laid out chunk by chunk (GRAPH-layout-pure-functions-by-chunk). Each chunk is
+/// laid out with both of Vigier's phases, rows via the temporal topological sort over the chunk
+/// alone and lanes via straight branches carried on from the chunks before, and placed below them.
+/// A chunk holds commits the walk yields after every commit of the chunks before it, so each of its
+/// commits is an ancestor of commits laid out before, but for a late child, whose date runs
+/// backwards and whose parent stands above it: what is laid out never moves when a chunk is added,
+/// and the first chunk is laid out exactly as it is alone.
 ///
 /// The layout keeps its nodes in an index arena for the whole load, every reference between them
 /// an index, and finds a commit by its SHA through one index keyed by the SHA's first eight bytes;
@@ -65,7 +65,8 @@ struct Chunk {
     commits: Vec<CommitData>,
     parents: Vec<Vec<usize>>,
     children: Vec<Vec<usize>>,
-    /// The track of each merge out of the main line, by its parent and child (GRAPH-edges-take-own-tracks).
+    /// The track of each merge out of the main line, by its parent and child
+    /// (GRAPH-edges-take-own-tracks).
     tracks: HashMap<(usize, usize), i32>,
 }
 
@@ -149,8 +150,9 @@ fn index_key(sha: &[u8; 20]) -> u64 {
 pub struct LaidChunk {
     pub commits: Vec<LaidCommit>,
     pub edges: Vec<Edge>,
-    /// The chunk's late children (GRAPH-layout-pure-functions-by-chunk) as rows of a parent laid out before and of its child
-    /// in this chunk: the parent gains a child, and the edge between them is among `edges`.
+    /// The chunk's late children (GRAPH-layout-pure-functions-by-chunk) as rows of a parent laid
+    /// out before and of its child in this chunk: the parent gains a child, and the edge between
+    /// them is among `edges`.
     pub late_children: Vec<(i32, i32)>,
 }
 
@@ -232,7 +234,8 @@ impl Layout {
         Self::default()
     }
 
-    /// A layout that keeps lane 0 for the main line from `tip` down (GRAPH-main-line-leftmost-lane).
+    /// A layout that keeps lane 0 for the main line from `tip` down
+    /// (GRAPH-main-line-leftmost-lane).
     pub fn with_main_line(tip: String) -> Self {
         Self {
             main_line: true,
@@ -356,8 +359,8 @@ impl Layout {
         }
         // A parent arriving in a later chunk joins its child after the parents laid out with it:
         // the child's lines are drawn already, and its first line stays the branch it was laid
-        // out on (GRAPH-layout-pure-functions-by-chunk). A child with no parent laid out takes the first to arrive in commit
-        // order as the branch it continues.
+        // out on (GRAPH-layout-pure-functions-by-chunk). A child with no parent laid out takes the
+        // first to arrive in commit order as the branch it continues.
         for (child, parents) in arrived {
             // A main-line commit waits for its first parent alone, so another parent arriving
             // first leaves it waiting (GRAPH-main-line-leftmost-lane).
@@ -378,8 +381,9 @@ impl Layout {
             let i = first + k;
             for parent_sha in &chunk.commits[k].parent_shas {
                 match self.find(parent_sha) {
-                    // A parent laid out before makes this commit a late child (GRAPH-layout-pure-functions-by-chunk): it is
-                    // laid out in its chunk, below its parent.
+                    // A parent laid out before makes this commit a late child
+                    // (GRAPH-layout-pure-functions-by-chunk): it is laid out in its chunk, below
+                    // its parent.
                     Some(p) => {
                         chunk.parents[k].push(p);
                         if p >= first {
@@ -422,7 +426,8 @@ impl Layout {
             self.main_next = chunk.commits[k].parent_shas.first().cloned();
             // The main line continues through its first parent alone: until that parent is laid
             // out, no other parent is the branch the commit continues, so its edge stays a merge
-            // and the main line's edge, once it arrives, a branch edge down lane 0 (GRAPH-main-line-leftmost-lane).
+            // and the main line's edge, once it arrives, a branch edge down lane 0
+            // (GRAPH-main-line-leftmost-lane).
             let i = chunk.first + k;
             if let Some(parent) = &self.main_next
                 && self.find(parent).is_none()
@@ -446,7 +451,8 @@ impl Layout {
     }
 
     /// The edge from the commit at index `p` to its child at index `c`: a branch edge where `p`
-    /// is the child's first parent as laid out, a merge edge otherwise, up `track` where it has one.
+    /// is the child's first parent as laid out, a merge edge otherwise, up `track` where it has
+    /// one.
     fn edge(&self, p: usize, c: usize, track: Option<i32>) -> Edge {
         let nodes = &self.nodes;
         let (src_row, tgt_row) = (nodes[p].row, nodes[c].row);
@@ -510,8 +516,8 @@ fn temporal_topological_sort(nodes: &mut [Node], chunk: &Chunk, next_row: &mut i
     // Only the chunk's commits are explored: the chunks before have their rows, which stay.
     let mut explored = vec![false; chunk.commits.len()];
     // Reused across every start commit: allocating it per start would make the
-    // pass O(n · starts) instead of the near-linear cost GRAPH-layout-pure-functions-by-chunk states. Safe to
-    // share, because a completed traversal leaves a row assigned on every node it
+    // pass O(n · starts) instead of the near-linear cost GRAPH-layout-pure-functions-by-chunk
+    // states. Safe to share, because a completed traversal leaves a row assigned on every node it
     // marked, and only nodes still lacking a row are ever pushed again.
     let mut expanded = vec![false; chunk.commits.len()];
 
@@ -662,7 +668,8 @@ fn straight_branches(
             col_start_row[0] = nodes[c_idx].row;
             nodes[c_idx].col = 0;
             // Each merge out of the main line runs up a track of its own: the first lane from 1
-            // on that J(c) leaves free over its rows, used over them from now on (GRAPH-edges-take-own-tracks).
+            // on that J(c) leaves free over its rows, used over them from now on
+            // (GRAPH-edges-take-own-tracks).
             for &t in &merge_children {
                 let mut taken = compute_forbidden(
                     nodes,
@@ -692,8 +699,8 @@ fn straight_branches(
 
         let c_row = nodes[c_idx].row;
         last_used_row[nodes[c_idx].col as usize] = c_row;
-        // A late child's first parent stands above it (GRAPH-layout-pure-functions-by-chunk): its line runs up to that parent,
-        // not down, so its lane is free below it.
+        // A late child's first parent stands above it (GRAPH-layout-pure-functions-by-chunk): its
+        // line runs up to that parent, not down, so its lane is free below it.
         let first_parent = nodes[c_idx].first_parent;
         if first_parent != NO_NODE && (first_parent as usize) < chunk.first {
             active_branches[nodes[c_idx].col as usize] = None;
@@ -1205,7 +1212,7 @@ pub(crate) mod tests {
         }
     }
 
-    // ── Chunk by chunk (GRAPH-layout-pure-functions-by-chunk) ────────────────────────────────────────────
+    // ── Chunk by chunk (GRAPH-layout-pure-functions-by-chunk) ────────────────────────────────────
 
     /// A generated history, newest first: every commit before its parents, as the walk yields
     /// them, so that consecutive slices are chunks.
@@ -1244,7 +1251,8 @@ pub(crate) mod tests {
     }
 
     /// A generated history in which dates run backwards: five commits the walk yields only some
-    /// commits later than it would, after a parent of theirs where the move passes one (GRAPH-history-loads-in-chunks).
+    /// commits later than it would, after a parent of theirs where the move passes one
+    /// (GRAPH-history-loads-in-chunks).
     pub(crate) fn skewed_history(seed: u64, len: usize) -> Vec<CommitData> {
         let mut history = generated_history(seed, len);
         let mut state = seed;
@@ -1602,7 +1610,8 @@ pub(crate) mod tests {
     }
 
     #[test]
-    // Verifies: GRAPH-layout-pure-functions-by-chunk, GRAPH-main-line-leftmost-lane, GRAPH-edges-take-own-tracks, G-3, G-4, G-5
+    // Verifies: GRAPH-layout-pure-functions-by-chunk, GRAPH-main-line-leftmost-lane
+    // Verifies: GRAPH-edges-take-own-tracks, G-3, G-4, G-5
     fn every_layout_keeps_its_rows_parents_edges_and_main_line() {
         // Over both generators, in one chunk and in several, with and without a main line: rows
         // run 0..n; a parent stands below its children and no edge runs through a commit, but

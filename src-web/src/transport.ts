@@ -1,6 +1,6 @@
-// The way the web interface reaches its host (API-websocket-per-tab): the desktop host's Tauri commands and
-// events, or the remote server's WebSocket, which carries the same commands and events with the
-// same names and payloads. The components see neither; `host.ts` picks one at start-up.
+// The way the web interface reaches its host (API-websocket-per-tab): the desktop host's Tauri
+// commands and events, or the remote server's WebSocket, which carries the same commands and events
+// with the same names and payloads. The components see neither; `host.ts` picks one at start-up.
 
 /** An event as a listener receives it, the shape Tauri's `listen` hands over. */
 export interface HostEvent<T> {

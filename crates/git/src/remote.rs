@@ -1,7 +1,7 @@
 //! The transfers of the repository port, with git2: fetching, pulling, and pushing through
 //! libgit2's own transports, the credentials a remote is given, the host keys it is checked
-//! against, and the server timeouts (GIT-remotes-through-libgit2-transports). No transfer runs a program the repository names
-//! (Q-4).
+//! against, and the server timeouts (GIT-remotes-through-libgit2-transports). No transfer runs a
+//! program the repository names (Q-4).
 
 use crate::checkout::check_out;
 use crate::guard::{branch_as_shown, refname_of};
@@ -9,7 +9,8 @@ use anyhow::{Context, Result, bail};
 use git2::{BranchType, ErrorCode, Oid, Repository};
 
 /// Fetches `remote` through libgit2's own transports, as `git fetch <remote>` does, telling
-/// `progress` how far it has come and stopping where it says so (GIT-remotes-through-libgit2-transports).
+/// `progress` how far it has come and stopping where it says so
+/// (GIT-remotes-through-libgit2-transports).
 pub(crate) fn fetch(
     repo: &Repository,
     name: &str,
@@ -28,12 +29,13 @@ pub(crate) fn fetch(
     fetched.map_err(|e| transfer.refusal(e, &url, "fetching from"))
 }
 
-/// One transfer with a remote, a fetch or a push, through libgit2's own transports (GIT-remotes-through-libgit2-transports):
-/// what it tells `progress`, whether the developer stopped it, and how a failure reads. No
-/// credential helper or command the repository's configuration names runs, and no server is
-/// trusted unseen: libgit2 verifies a certificate against the system's trust store and an SSH
-/// host key against the developer's `known_hosts`, since no certificate check of Ocelli's own
-/// overrides it. A server that stalls is given up after [`SERVER_TIMEOUT_MS`].
+/// One transfer with a remote, a fetch or a push, through libgit2's own transports
+/// (GIT-remotes-through-libgit2-transports): what it tells `progress`, whether the developer
+/// stopped it, and how a failure reads. No credential helper or command the repository's
+/// configuration names runs, and no server is trusted unseen: libgit2 verifies a certificate
+/// against the system's trust store and an SSH host key against the developer's `known_hosts`,
+/// since no certificate check of Ocelli's own overrides it. A server that stalls is given up after
+/// [`SERVER_TIMEOUT_MS`].
 struct Transfer<'p> {
     doing: &'static str,
     name: String,
@@ -116,7 +118,8 @@ impl<'p> Transfer<'p> {
             self.answered(answer)
         });
         // libgit2 checks an SSH host key against the developer's known_hosts after this; a key
-        // that a revoked line lists, which libssh2 does not read, is refused first (GIT-remotes-through-libgit2-transports).
+        // that a revoked line lists, which libssh2 does not read, is refused first
+        // (GIT-remotes-through-libgit2-transports).
         if self.checks_host_key {
             self.check_host_key(&mut callbacks);
         }
@@ -294,8 +297,9 @@ pub(crate) fn pull(
 }
 
 /// Pushes the checked-out branch `name`, still at `tip`, as `git push` does, never by force: to
-/// its upstream, or to the default remote under its own name, which then becomes its upstream. A push the remote refuses, one that is not a fast-forward, changes
-/// nothing (GIT-remotes-through-libgit2-transports).
+/// its upstream, or to the default remote under its own name, which then becomes its upstream. A
+/// push the remote refuses, one that is not a fast-forward, changes nothing
+/// (GIT-remotes-through-libgit2-transports).
 pub(crate) fn push(
     repo: &Repository,
     name: &str,
@@ -597,7 +601,8 @@ fn set_server_timeouts() {
 
 /// The developer's and the system's `known_hosts`, by path and text, the developer's first; a file
 /// that cannot be read counts as empty. The home is found as libgit2 finds it: `HOME`, else on
-/// Windows `USERPROFILE` or `HOMEDRIVE` and `HOMEPATH`; the system's file is where OpenSSH keeps it.
+/// Windows `USERPROFILE` or `HOMEDRIVE` and `HOMEPATH`; the system's file is where OpenSSH keeps
+/// it.
 fn known_hosts_files() -> Vec<(String, String)> {
     let var = |name: &str| std::env::var(name).ok().filter(|v| !v.is_empty());
     let home = var("HOME")
@@ -885,7 +890,8 @@ impl From<git2::Error> for NoCredentials {
 }
 
 /// The ways to authenticate, each tried once: the SSH agent, then the credential helper of the
-/// developer's global and system configuration, never one the repository's own names (GIT-remotes-through-libgit2-transports).
+/// developer's global and system configuration, never one the repository's own names
+/// (GIT-remotes-through-libgit2-transports).
 #[derive(Default)]
 struct Tried {
     username: bool,

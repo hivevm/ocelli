@@ -1,6 +1,7 @@
-//! The repository ports of `ocelli-core` implemented with git2 (ARCH-ports-and-adapters, GIT-git2-reads-repositories, GIT-writes-what-git-writes).
-//! git2 runs no hooks, no `core.fsmonitor`, and no external diff or filter driver, so reading or
-//! writing a repository starts no program the repository names (Q-4).
+//! The repository ports of `ocelli-core` implemented with git2 (ARCH-ports-and-adapters,
+//! GIT-git2-reads-repositories, GIT-writes-what-git-writes). git2 runs no hooks, no
+//! `core.fsmonitor`, and no external diff or filter driver, so reading or writing a repository
+//! starts no program the repository names (Q-4).
 
 mod checkout;
 pub mod confine;
@@ -27,8 +28,8 @@ use std::path::Path;
 pub struct GitReader;
 
 impl GitReader {
-    /// The first chunk of the history alone (GRAPH-history-loads-in-chunks), for what measures or tests the newest
-    /// commits; the front ends load through [`RepositoryReader::load_chunks`].
+    /// The first chunk of the history alone (GRAPH-history-loads-in-chunks), for what measures or
+    /// tests the newest commits; the front ends load through [`RepositoryReader::load_chunks`].
     pub fn load_first_chunk(
         &self,
         repo: &Path,

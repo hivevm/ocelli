@@ -1,9 +1,9 @@
-//! Whether a repository lies wholly below a folder (SEC-server-root-confinement): the remote server opens for a
-//! browser only a repository whose working directory, git directory, common directory, and object
-//! stores all resolve below its server root. A repository can point outside itself through a
-//! `.git` file or link, a worktree's common directory, `core.worktree`, a link anywhere inside
-//! its git directory, and the stores `objects/info/alternates` borrows, and a search upwards can
-//! leave the folder it started in.
+//! Whether a repository lies wholly below a folder (SEC-server-root-confinement): the remote server
+//! opens for a browser only a repository whose working directory, git directory, common directory,
+//! and object stores all resolve below its server root. A repository can point outside itself
+//! through a `.git` file or link, a worktree's common directory, `core.worktree`, a link anywhere
+//! inside its git directory, and the stores `objects/info/alternates` borrows, and a search upwards
+//! can leave the folder it started in.
 //!
 //! Under the remote server the adapter is confined to its server root for the whole process
 //! (`confine_to`): every open then takes the folder it is given as the repository's own, never
@@ -108,8 +108,9 @@ fn over_the_network(url: &str) -> bool {
 /// transport unless it is an absolute path, or a `file://` address of one, that resolves below
 /// the root the repository at `repo_path` lies below: a fetch from a repository outside the root
 /// would copy its objects inside, where the browser reads them, and a push would write it, which
-/// API-websocket-per-tab rules out however a repository inside points outside. An address over the network is
-/// the server account's to reach (API-websocket-per-tab). Not confined, every address passes.
+/// API-websocket-per-tab rules out however a repository inside points outside. An address over the
+/// network is the server account's to reach (API-websocket-per-tab). Not confined, every address
+/// passes.
 pub(crate) fn remote_within_root(repo_path: &Path, name: &str, url: &str) -> anyhow::Result<()> {
     let root = match root_of(repo_path) {
         Ok(None) => return Ok(()),

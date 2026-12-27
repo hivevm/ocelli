@@ -1,8 +1,9 @@
-//! One write per repository at a time across the server's tabs (API-websocket-per-tab): a write takes its
-//! repository's turn, keyed by the canonical common directory, so that a worktree and the working
-//! directory it belongs to count as one, and a write of another tab to it waits until the turn is
-//! given back. The write checks what it expects only once its turn has come, so a write overtaken
-//! is refused with nothing changed where the first changed it (GIT-writes-what-git-writes).
+//! One write per repository at a time across the server's tabs (API-websocket-per-tab): a write
+//! takes its repository's turn, keyed by the canonical common directory, so that a worktree and the
+//! working directory it belongs to count as one, and a write of another tab to it waits until the
+//! turn is given back. The write checks what it expects only once its turn has come, so a write
+//! overtaken is refused with nothing changed where the first changed it
+//! (GIT-writes-what-git-writes).
 //!
 //! A waiting write holds a thread of the blocking pool, so a bounded number wait for each
 //! repository, one past them refused at once, and a write whose tab has closed gives up its wait

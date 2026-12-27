@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 
-/// The most commits one chunk of a load holds (GRAPH-history-loads-in-chunks); the history loads chunk by chunk.
+/// The most commits one chunk of a load holds (GRAPH-history-loads-in-chunks); the history loads
+/// chunk by chunk.
 pub const CHUNK_COMMITS: usize = 3000;
 
 /// Synthetic SHA used for the working-directory ("uncommitted changes") node.
@@ -31,13 +32,15 @@ pub struct CommitData {
     pub refs: Vec<String>,
     pub parent_shas: Vec<String>,
     pub kind: CommitKind,
-    /// A stash node's place `n` in the stash, `stash@{n}` (GRAPH-synthetic-nodes-first-chunk); `None` for every other node.
+    /// A stash node's place `n` in the stash, `stash@{n}` (GRAPH-synthetic-nodes-first-chunk);
+    /// `None` for every other node.
     pub stash: Option<usize>,
 }
 
 /// A connection between a child commit and one of its parents.
 /// `is_branch` marks a BRANCH edge, to the child's first parent, which runs up the child's
-/// lane; otherwise it is a MERGE edge, which runs up the parent's lane or its track (GRAPH-edges-take-own-tracks).
+/// lane; otherwise it is a MERGE edge, which runs up the parent's lane or its track
+/// (GRAPH-edges-take-own-tracks).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Edge {
@@ -48,8 +51,8 @@ pub struct Edge {
     pub is_branch: bool,
     pub min_row: i32,
     pub max_row: i32,
-    /// The lane a merge out of the main line runs up between its ends (GRAPH-edges-take-own-tracks); none for every
-    /// other edge, and then left out of the JSON.
+    /// The lane a merge out of the main line runs up between its ends
+    /// (GRAPH-edges-take-own-tracks); none for every other edge, and then left out of the JSON.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub track: Option<i32>,
 }
@@ -64,10 +67,11 @@ pub enum Run {
 
 impl Edge {
     /// The corners the edge is drawn through, from the parent to the child, as rows and lanes,
-    /// after its type (GRAPH-edges-take-own-tracks): a branch edge along the parent's row and up the child's lane, a
-    /// merge edge up the parent's lane and along the child's row, a merge out of the main line
-    /// along the parent's row to its track, up the track, and along the child's row, and an edge
-    /// within one lane down that lane alone. A corner that would repeat the one before is left out.
+    /// after its type (GRAPH-edges-take-own-tracks): a branch edge along the parent's row and up
+    /// the child's lane, a merge edge up the parent's lane and along the child's row, a merge out
+    /// of the main line along the parent's row to its track, up the track, and along the child's
+    /// row, and an edge within one lane down that lane alone. A corner that would repeat the one
+    /// before is left out.
     pub fn path(&self) -> Vec<(i32, i32)> {
         let (sr, sc, tr, tc) = (
             self.source_row,
@@ -410,7 +414,8 @@ pub struct FileChange {
 }
 
 /// How a file of the working-directory node stands in the index: how much of its change is
-/// staged, and the content shown, which staging and unstaging expect to find (GIT-writes-what-git-writes).
+/// staged, and the content shown, which staging and unstaging expect to find
+/// (GIT-writes-what-git-writes).
 #[derive(Debug, Serialize, Clone, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct Staging {

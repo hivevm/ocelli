@@ -2,9 +2,11 @@
 //! (docs/SPECIFICATION.md, *Quality Goals*).
 //!
 //! `ocelli-measure crossings PATH` lays out the first chunk of the repository at `PATH` as every
-//! front end does (GRAPH-history-loads-in-chunks), its main line in the leftmost lane (GRAPH-main-line-leftmost-lane), hands git exactly the commits laid out, and prints the number of
-//! commits and the edge crossings in Ocelli's layout and in `git log --graph` over them (Q-1).
-//! The stash and working-directory nodes are left out, since git draws neither (GRAPH-synthetic-nodes-first-chunk).
+//! front end does (GRAPH-history-loads-in-chunks), its main line in the leftmost lane
+//! (GRAPH-main-line-leftmost-lane), hands git exactly the commits laid out, and prints the number
+//! of commits and the edge crossings in Ocelli's layout and in `git log --graph` over them (Q-1).
+//! The stash and working-directory nodes are left out, since git draws neither
+//! (GRAPH-synthetic-nodes-first-chunk).
 //!
 //! `ocelli-measure windows PATH` loads the whole history of the repository at `PATH` as the front
 //! ends do and prints, in milliseconds, how long the first window of rows took and how long the
@@ -77,7 +79,8 @@ fn measure_crossings(path: &Path) -> Result<Crossings> {
         .into_iter()
         .filter(|c| c.kind == CommitKind::Commit)
         .collect();
-    // Laid out as the front ends lay it out, the main line in the leftmost lane (GRAPH-main-line-leftmost-lane).
+    // Laid out as the front ends lay it out, the main line in the leftmost lane
+    // (GRAPH-main-line-leftmost-lane).
     let tip = GitReader
         .load_main_tip(path)
         .with_context(|| format!("cannot read the main line of {}", path.display()))?;
@@ -106,10 +109,10 @@ fn measure_crossings(path: &Path) -> Result<Crossings> {
 /// that carry a commit.
 ///
 /// The commits Ocelli lays out are the newest of the walk in commit-date order, which yields a
-/// commit after its children unless a date runs backwards (GRAPH-history-loads-in-chunks), so the set is what its heads
-/// reach, short of the ancestors of the parents left outside. git is given exactly those heads and
-/// that boundary; where a date running backwards makes the two sets differ, the measurement says
-/// so and fails.
+/// commit after its children unless a date runs backwards (GRAPH-history-loads-in-chunks), so the
+/// set is what its heads reach, short of the ancestors of the parents left outside. git is given
+/// exactly those heads and that boundary; where a date running backwards makes the two sets differ,
+/// the measurement says so and fails.
 fn git_log_graph(path: &Path, commits: &[CommitData]) -> Result<Vec<(String, Option<String>)>> {
     let inside: HashSet<&str> = commits.iter().map(|c| c.sha.as_str()).collect();
     let parents: HashSet<&str> = commits

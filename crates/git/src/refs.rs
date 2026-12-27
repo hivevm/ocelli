@@ -25,9 +25,9 @@ use ocelli_core::model::{
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 
-/// The tip of the main line (GRAPH-main-line-leftmost-lane): the commit of the local branch `origin/HEAD` names, else
-/// of `main`, else of `master`, else the checked-out commit; none where `HEAD` does not resolve
-/// either. A remote branch alone does not make a main line.
+/// The tip of the main line (GRAPH-main-line-leftmost-lane): the commit of the local branch
+/// `origin/HEAD` names, else of `main`, else of `master`, else the checked-out commit; none where
+/// `HEAD` does not resolve either. A remote branch alone does not make a main line.
 pub fn load_main_tip(repo_path: &Path) -> Result<Option<String>> {
     let repo = crate::confine::open(repo_path)?;
     let local = |name: &str| {
@@ -383,8 +383,9 @@ fn load_submodules(repo: &Repository) -> Vec<Submodule> {
 
         // `workdir_id` is only set once the submodule has a working copy; an
         // absent one is exactly what "uninitialized" means.
-        // Confined, a submodule is opened only where it lies below the root (SEC-server-root-confinement); one
-        // that reaches out of it reads as one without a working copy, a row without its switch.
+        // Confined, a submodule is opened only where it lies below the root
+        // (SEC-server-root-confinement); one that reaches out of it reads as one without a working
+        // copy, a row without its switch.
         let full = workdir.join(&path);
         let readable = match crate::confine::root_of(&full) {
             Ok(None) => true,
@@ -510,7 +511,8 @@ fn load_tags(repo: &Repository) -> Vec<Tag> {
     out
 }
 
-/// The operation in progress `state` names, where Ocelli can continue or abort it (GIT-writes-what-git-writes).
+/// The operation in progress `state` names, where Ocelli can continue or abort it
+/// (GIT-writes-what-git-writes).
 pub(crate) fn operation_of(state: RepositoryState) -> Option<Operation> {
     match state {
         RepositoryState::Merge => Some(Operation::Merge),
@@ -575,8 +577,8 @@ pub(crate) fn conflicts_of(index: &git2::Index) -> Vec<Conflict> {
 
 /// The common directory of the repository at `path`, opened without searching upwards, resolved,
 /// links included: one for a working directory and every worktree that belongs to it, which the
-/// remote server orders its tabs' writes by (API-websocket-per-tab). `None` where no repository opens there or
-/// its common directory does not resolve.
+/// remote server orders its tabs' writes by (API-websocket-per-tab). `None` where no repository
+/// opens there or its common directory does not resolve.
 pub fn common_dir(path: &Path) -> Option<PathBuf> {
     let repo = Repository::open_ext(
         path,
@@ -588,10 +590,10 @@ pub fn common_dir(path: &Path) -> Option<PathBuf> {
 }
 
 /// A digest of where `HEAD` and every ref of the repository at `path` point, opened without
-/// searching upwards: the remote server compares the digest taken before a write with the one after, to
-/// tell its other tabs on the repository to load again where a refused write moved a ref, as a
-/// pull's fetch does before its fast-forward is refused (API-websocket-per-tab). `None` where no repository
-/// opens there or its refs cannot be listed.
+/// searching upwards: the remote server compares the digest taken before a write with the one
+/// after, to tell its other tabs on the repository to load again where a refused write moved a ref,
+/// as a pull's fetch does before its fast-forward is refused (API-websocket-per-tab). `None` where
+/// no repository opens there or its refs cannot be listed.
 pub fn refs_digest(path: &Path) -> Option<u64> {
     use std::hash::{Hash, Hasher};
     let repo = Repository::open_ext(

@@ -36,12 +36,12 @@ pub(crate) fn create(repo: &mut Repository, message: Option<&str>, untracked: bo
     Ok(())
 }
 
-/// Refuses a stash libgit2 would make by writing past what it stashes (GIT-writes-what-git-writes): through a link
-/// that stands where the index has a file or a directory, which writes the file's committed
-/// content wherever the link points, out of the repository too; over an entry the index marks
-/// skip-worktree, assume-unchanged, or intent-to-add, whose content it overwrites or misreads;
-/// and, with the untracked files, over an ignored file in a directory only untracked files make,
-/// which it deletes without stashing it.
+/// Refuses a stash libgit2 would make by writing past what it stashes (GIT-writes-what-git-writes):
+/// through a link that stands where the index has a file or a directory, which writes the file's
+/// committed content wherever the link points, out of the repository too; over an entry the index
+/// marks skip-worktree, assume-unchanged, or intent-to-add, whose content it overwrites or
+/// misreads; and, with the untracked files, over an ignored file in a directory only untracked
+/// files make, which it deletes without stashing it.
 fn stash_keeps_everything(repo: &Repository, untracked: bool) -> Result<()> {
     const ASSUME_UNCHANGED: u16 = 0x8000;
     const INTENT_TO_ADD: u16 = 1 << 13;

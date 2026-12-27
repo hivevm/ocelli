@@ -1,8 +1,9 @@
-//! A load session (GRAPH-history-loads-in-chunks): the history of a repository read chunk by chunk through the
-//! repository port, each chunk laid out as it arrives (GRAPH-layout-pure-functions-by-chunk) and taken into a [`History`]
-//! (GRAPH-core-serves-row-windows). [`load`] runs one on the thread that reads; [`LoadSession`] is what a front end
-//! keeps of it. Both front ends and the measurement load this way, so what a load does, and what
-//! its status line says, exists once.
+//! A load session (GRAPH-history-loads-in-chunks): the history of a repository read chunk by chunk
+//! through the repository port, each chunk laid out as it arrives
+//! (GRAPH-layout-pure-functions-by-chunk) and taken into a [`History`]
+//! (GRAPH-core-serves-row-windows). [`load`] runs one on the thread that reads; [`LoadSession`] is
+//! what a front end keeps of it. Both front ends and the measurement load this way, so what a load
+//! does, and what its status line says, exists once.
 
 use crate::graph::{LaidChunk, Layout};
 use crate::history::History;
@@ -82,7 +83,8 @@ pub struct LoadSession {
     history: History,
     chunks: usize,
     ended: Option<Result<(), String>>,
-    /// The commit to select again once a chunk lays it out, after a write (GIT-writes-what-git-writes).
+    /// The commit to select again once a chunk lays it out, after a write
+    /// (GIT-writes-what-git-writes).
     select_again: Option<String>,
 }
 

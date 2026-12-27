@@ -1,8 +1,8 @@
 // Verifies: VIEW-repository-sidebar
 //! The repository sidebar: what a repository *contains* — the way back to its
 //! parent, local branches, remotes, working trees, tags and submodules
-//! (VIEW-repository-sidebar, in the terminal form of ARCH-ratatui-terminal-application). It mirrors the
-//! desktop's `RepoSidebar.svelte`: collapsible sections, names grouped into
+//! (VIEW-repository-sidebar, in the terminal form of ARCH-ratatui-terminal-application). It mirrors
+//! the desktop's `RepoSidebar.svelte`: collapsible sections, names grouped into
 //! folders at their slashes, a filter, and a minimised rail of section glyphs.
 //!
 //! Rows come in two kinds, as on the desktop. Branches and tags *reveal* their
@@ -208,7 +208,8 @@ impl Data {
             .submodules
             .iter()
             .map(|s| match s.state {
-                // No working copy to open; initialising one is out of scope (VIEW-repository-sidebar).
+                // No working copy to open; initialising one is out of scope
+                // (VIEW-repository-sidebar).
                 SubmoduleState::Uninitialized => item(
                     &s.path,
                     "not initialized",

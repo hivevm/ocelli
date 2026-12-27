@@ -1,6 +1,6 @@
 //! Dark and light palettes, taken from the desktop's tokens
-//! (`src-web/src/theme/palette.ts`, VIEW-themes-tokens-and-palettes) so both frontends share colours.
-//! The frame background is painted too, so a theme looks the same whatever
+//! (`src-web/src/theme/palette.ts`, VIEW-themes-tokens-and-palettes) so both frontends share
+//! colours. The frame background is painted too, so a theme looks the same whatever
 //! the terminal's own background is.
 
 use ratatui::style::Color;
@@ -54,8 +54,8 @@ pub struct Palette {
     pub purple: Color,
     pub add_bg: Color,
     pub del_bg: Color,
-    /// The merge editor's theirs, ours being `add_bg`, and the base of a block (VIEW-own-merge-editor): the
-    /// web interface's `--blue-bg` and `--amber-bg`.
+    /// The merge editor's theirs, ours being `add_bg`, and the base of a block
+    /// (VIEW-own-merge-editor): the web interface's `--blue-bg` and `--amber-bg`.
     pub theirs_bg: Color,
     pub base_bg: Color,
     pub chip_local: Chip,

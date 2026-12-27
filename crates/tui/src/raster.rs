@@ -123,7 +123,8 @@ impl Canvas {
         } else {
             e.source_col
         } as usize;
-        // The runs the core routes the edge along (GRAPH-edges-take-own-tracks); a lane is two cells wide.
+        // The runs the core routes the edge along (GRAPH-edges-take-own-tracks); a lane is two
+        // cells wide.
         for run in e.route() {
             match run {
                 Run::Along { row, from, to } => {

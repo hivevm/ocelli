@@ -1,26 +1,26 @@
 //! Every libgit2 call that writes the working directory, each behind the one guard
-//! (GIT-writes-what-git-writes, GIT-conflict-labels-path-safe). libgit2 follows a link it meets where it expects a directory, and where
-//! the index does not hold a link as one it writes a file through it, out of the repository
-//! perhaps; it opens a conflicted path to write a side of the conflict there, and writes a side of
-//! a conflict between a file and a directory, or between two renames, under the path with `~` and
-//! a label added, which it opens through a link that points nowhere; a name the file system cannot
-//! hold stops it half done; and it does not fsck a tree a hostile remote delivered. So before each
-//! call, every path the call can change is looked at, as the difference between what it writes and
-//! what is there, and every tree it reads along such a path: a link at such a path or a directory
-//! above it that the checked-out commit and the index do not both hold as a link this write
-//! replaces, a name this system cannot give a file, a tree naming one entry twice or two entries
-//! one name where case is folded, a conflict between a file and a directory, or a link at a
-//! conflicted path or beside it under its name with `~` refuses the write before libgit2 is
-//! called. A link only staged is never trusted, and every look reads a link as itself, never what
-//! it points to. Another program that swaps a directory for a link, or a file for a hard link to
-//! one outside, between the look and the write is not caught: a local attacker racing the write,
-//! whom the threat model leaves out. `clippy.toml` disallows these calls everywhere but here.
-//! A write that checks out a result index libgit2 built itself, a merge, a stash's apply or
-//! a rebase step, reads the trees it merged too: libgit2 fills the result from the three trees
-//! without an fsck of its own (`index_from_diff_list`), so a malformed side could in principle
-//! leave a stage-0 link `a` beside `a/x` in the result that the result's own conflict check does
-//! not see. Reaching that state needs a working directory holding a tree git cannot materialise,
-//! so reading the sides is a safeguard, not a path a repository reaches today.
+//! (GIT-writes-what-git-writes, GIT-conflict-labels-path-safe). libgit2 follows a link it meets
+//! where it expects a directory, and where the index does not hold a link as one it writes a file
+//! through it, out of the repository perhaps; it opens a conflicted path to write a side of the
+//! conflict there, and writes a side of a conflict between a file and a directory, or between two
+//! renames, under the path with `~` and a label added, which it opens through a link that points
+//! nowhere; a name the file system cannot hold stops it half done; and it does not fsck a tree a
+//! hostile remote delivered. So before each call, every path the call can change is looked at, as
+//! the difference between what it writes and what is there, and every tree it reads along such a
+//! path: a link at such a path or a directory above it that the checked-out commit and the index do
+//! not both hold as a link this write replaces, a name this system cannot give a file, a tree
+//! naming one entry twice or two entries one name where case is folded, a conflict between a file
+//! and a directory, or a link at a conflicted path or beside it under its name with `~` refuses the
+//! write before libgit2 is called. A link only staged is never trusted, and every look reads a link
+//! as itself, never what it points to. Another program that swaps a directory for a link, or a file
+//! for a hard link to one outside, between the look and the write is not caught: a local attacker
+//! racing the write, whom the threat model leaves out. `clippy.toml` disallows these calls
+//! everywhere but here. A write that checks out a result index libgit2 built itself, a merge, a
+//! stash's apply or a rebase step, reads the trees it merged too: libgit2 fills the result from the
+//! three trees without an fsck of its own (`index_from_diff_list`), so a malformed side could in
+//! principle leave a stage-0 link `a` beside `a/x` in the result that the result's own conflict
+//! check does not see. Reaching that state needs a working directory holding a tree git cannot
+//! materialise, so reading the sides is a safeguard, not a path a repository reaches today.
 
 use crate::checkout::named;
 use crate::guard::exact_path;
@@ -112,7 +112,8 @@ fn windows_refuses(name: &[u8]) -> bool {
 /// path of its own, on every system: libgit2 appends the label to the conflicted path and creates
 /// every directory the result names, so a label holding a separator or `..`, a control character,
 /// a NUL, or a character Windows does not take in a name, or one longer than a name a file system
-/// takes, could write a side anywhere writable or stop the write half done (GIT-conflict-labels-path-safe).
+/// takes, could write a side anywhere writable or stop the write half done
+/// (GIT-conflict-labels-path-safe).
 fn safe_label(label: &str) -> Result<()> {
     let bad = label.is_empty()
         || label.len() > LONGEST_NAME
@@ -208,7 +209,8 @@ fn fold_case(name: &[u8]) -> Vec<u8> {
 
 /// The abbreviated id of `oid`: libgit2's, `core.abbrev` characters where it is a number, seven
 /// otherwise, longer only where that prefix is not unique; `git` lengthens it with the number of
-/// objects instead, the departure GIT-conflict-labels-path-safe lists. A hex prefix, always path-safe.
+/// objects instead, the departure GIT-conflict-labels-path-safe lists. A hex prefix, always
+/// path-safe.
 fn abbrev(repo: &Repository, oid: Oid) -> String {
     repo.find_object(oid, None)
         .ok()
@@ -220,9 +222,9 @@ fn abbrev(repo: &Repository, oid: Oid) -> String {
 /// The labels of a merge of `theirs`: the branch the developer named, where it is a local or a
 /// remote branch at `theirs`, with `/` flattened to `_` as `git` flattens it for the path it
 /// writes a side to, and where that is path-safe; the abbreviated commit otherwise. `git` keeps
-/// the `/` in the marker itself, the departure GIT-conflict-labels-path-safe lists: libgit2 takes one label for both.
-/// The base is the merge base's abbreviated commit, `merged common ancestors` where there are
-/// several, and `empty tree` where there is none, as `git` writes it.
+/// the `/` in the marker itself, the departure GIT-conflict-labels-path-safe lists: libgit2 takes
+/// one label for both. The base is the merge base's abbreviated commit, `merged common ancestors`
+/// where there are several, and `empty tree` where there is none, as `git` writes it.
 fn merge_labels(repo: &Repository, theirs: Oid, name: Option<&str>, bases: &[Oid]) -> Labels {
     let at_theirs = |n: &str| {
         [git2::BranchType::Local, git2::BranchType::Remote]

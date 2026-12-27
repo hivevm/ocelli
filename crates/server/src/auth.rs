@@ -1,7 +1,7 @@
-//! Who the remote server admits (SEC-localhost-tls-session-cookie): a browser that carries the session cookie it got for
-//! the connection token, from the server's own origin, under a name of the machine itself. Every
-//! function here decides on values; the server applies them to each request before it serves a
-//! file or reads a command.
+//! Who the remote server admits (SEC-localhost-tls-session-cookie): a browser that carries the
+//! session cookie it got for the connection token, from the server's own origin, under a name of
+//! the machine itself. Every function here decides on values; the server applies them to each
+//! request before it serves a file or reads a command.
 
 use std::collections::VecDeque;
 use std::sync::Mutex;
@@ -64,7 +64,8 @@ pub struct Gate {
     /// The session ids given out, oldest first, at most `max_sessions` of them.
     sessions: Mutex<VecDeque<[u8; SECRET]>>,
     max_sessions: usize,
-    /// The wrong tokens since the last right one, counted for the whole server (SEC-localhost-tls-session-cookie).
+    /// The wrong tokens since the last right one, counted for the whole server
+    /// (SEC-localhost-tls-session-cookie).
     failures: Mutex<u32>,
     /// The name of the session cookie it admits: `SECURE_COOKIE` over TLS.
     cookie: &'static str,
@@ -87,8 +88,8 @@ pub const FIRST_WAIT: Duration = Duration::from_millis(250);
 pub const MAX_WAIT: Duration = Duration::from_secs(8);
 
 /// How long the server waits before it answers a token after `failures` wrong ones in a row:
-/// nothing for the first few, then a wait doubling up to a cap (SEC-localhost-tls-session-cookie). With 256 bits a token
-/// is not guessed either way; the wait guards the log and the processor.
+/// nothing for the first few, then a wait doubling up to a cap (SEC-localhost-tls-session-cookie).
+/// With 256 bits a token is not guessed either way; the wait guards the log and the processor.
 pub fn wait_after(failures: u32) -> Duration {
     if failures < FREE_FAILURES {
         return Duration::ZERO;

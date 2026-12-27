@@ -1,7 +1,7 @@
-//! What reaches the browser from the server's tabs, scrubbed (SEC-server-root-confinement, API-websocket-per-tab): no path
-//! outside the server root leaves the server, the paths of the sidebar's rows sent relative to it,
-//! or empty where they lie outside; what git says is replaced; and a transfer's progress names no
-//! credential and no path on the server.
+//! What reaches the browser from the server's tabs, scrubbed (SEC-server-root-confinement,
+//! API-websocket-per-tab): no path outside the server root leaves the server, the paths of the
+//! sidebar's rows sent relative to it, or empty where they lie outside; what git says is replaced;
+//! and a transfer's progress names no credential and no path on the server.
 
 use crate::root::Root;
 use ocelli_commands::HostError;
@@ -86,8 +86,8 @@ fn scrub_status(status: &mut Value) {
 
 /// The payload of `event` with no path outside the server root: the sidebar's working trees,
 /// submodules, and parent row carry their path relative to it, or none where they lie outside,
-/// which shows the row without its switch, the web interface saying why (SEC-server-root-confinement); a status
-/// line says what git said only as `READ_FAILED`.
+/// which shows the row without its switch, the web interface saying why
+/// (SEC-server-root-confinement); a status line says what git said only as `READ_FAILED`.
 pub fn outbound(root: &Root, event: &str, payload: &mut Value) {
     let relative = |value: &mut Value| {
         if let Some(path) = value.as_str() {

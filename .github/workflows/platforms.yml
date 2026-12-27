@@ -16,8 +16,8 @@ on:
   push:
     branches: [main]
   # Started by hand on a pushed branch that has no pull request yet, such as a feat/ branch
-  # under rework (NUC-main-only-via-pr §5): gh workflow run platforms.yml --ref <branch>. GitHub offers
-  # it only once this trigger is on the default branch.
+  # under rework (NUC-main-only-via-pr §5): gh workflow run platforms.yml --ref <branch>. GitHub
+  # offers it only once this trigger is on the default branch.
   workflow_dispatch:
   # Once a week against main without a change: catches what moves without a commit, the runner
   # image, a retagged action, a toolchain download. GitHub disables a schedule after 60 days
@@ -64,15 +64,17 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
       - name: Install the web interface's dependencies from the lockfile
         run: bun install --frozen-lockfile
-      # The Dev Container carries the same toolchain this job sets up (DEV-container-from-dockerfile).
+      # The Dev Container carries the same toolchain this job sets up
+      # (DEV-container-from-dockerfile).
       - name: Self-test the Dev Container toolchain check
         run: bash scripts/test-check-devcontainer-toolchain.sh
       - name: Check the Dev Container's toolchain
         run: bash scripts/check-devcontainer-toolchain.sh
       - name: Build, test, and lint
         run: bash scripts/check-build.sh
-      # Verifies: OPS-openssl-vendored-on-macos — no macOS binary loads a library outside the system, such as the
-      # build machine's Homebrew OpenSSL, which a Mac without Homebrew does not have.
+      # Verifies: OPS-openssl-vendored-on-macos — no macOS binary loads a library outside the
+      # system, such as the build machine's Homebrew OpenSSL, which a Mac without Homebrew does not
+      # have.
       - name: Check that the macOS binaries load only the system's libraries
         if: runner.os == 'macOS'
         run: |

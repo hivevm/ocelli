@@ -17,7 +17,8 @@ use ocelli_core::model::Operation;
 use ocelli_core::port::ResetMode;
 
 /// Refuses unless the branch `name` is checked out at `tip`, no operation is in progress, and no
-/// tracked file has an uncommitted change: where every history operation starts (GIT-writes-what-git-writes).
+/// tracked file has an uncommitted change: where every history operation starts
+/// (GIT-writes-what-git-writes).
 fn clean_start<'r>(repo: &'r Repository, name: &str, tip: &str) -> Result<git2::Branch<'r>> {
     let branch = branch_as_shown(repo, name, tip)?;
     if !branch.is_head() {

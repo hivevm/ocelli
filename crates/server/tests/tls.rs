@@ -1,7 +1,7 @@
-//! Where the remote server listens and how it is reached there (SEC-localhost-tls-session-cookie): by default on the
-//! loopback addresses alone over plain HTTP; with `--listen`, over TLS alone, with the developer's
-//! certificate and key or a self-signed pair it makes and keeps for the developer, and a cookie
-//! only a secure connection carries.
+//! Where the remote server listens and how it is reached there (SEC-localhost-tls-session-cookie):
+//! by default on the loopback addresses alone over plain HTTP; with `--listen`, over TLS alone,
+//! with the developer's certificate and key or a self-signed pair it makes and keeps for the
+//! developer, and a cookie only a secure connection carries.
 
 #![allow(
     clippy::disallowed_methods,

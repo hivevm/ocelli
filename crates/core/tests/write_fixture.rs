@@ -246,10 +246,11 @@ fn the_file_fixture_is_what_the_core_writes() {
     }
 }
 
-/// The core's answers as the desktop host sends them (API-host-answers-core-decisions): the transfers of refs that offer
-/// a fetch and a push and refuse a pull, and the operations a commit offers beside a refusal, the
-/// fixture `offers.json` the web interface's `writes.test.ts` reads against its types. It holds
-/// the shape of the answers only; which answer the refs give is the core's own tests'.
+/// The core's answers as the desktop host sends them (API-host-answers-core-decisions): the
+/// transfers of refs that offer a fetch and a push and refuse a pull, and the operations a commit
+/// offers beside a refusal, the fixture `offers.json` the web interface's `writes.test.ts` reads
+/// against its types. It holds the shape of the answers only; which answer the refs give is the
+/// core's own tests'.
 #[test]
 // Verifies: API-host-answers-core-decisions
 fn the_offers_fixture_is_what_the_core_writes() {
@@ -286,10 +287,10 @@ fn the_offers_fixture_is_what_the_core_writes() {
 
 /// What each front end's merge editor does with the blocks the core finds, the fixture
 /// `merge.json` the terminal application's `merge.rs` and the web interface's `mergeBlocks.test.ts`
-/// both read (VIEW-own-merge-editor): for each file, as the core hands it over, the text a side taken for a
-/// block leaves, and, once a run of marker lines is pasted at the start of a line, the first lines
-/// of the blocks still drawn. Which text a take leaves is this test's to say; that both front ends
-/// leave it is theirs.
+/// both read (VIEW-own-merge-editor): for each file, as the core hands it over, the text a side
+/// taken for a block leaves, and, once a run of marker lines is pasted at the start of a line, the
+/// first lines of the blocks still drawn. Which text a take leaves is this test's to say; that both
+/// front ends leave it is theirs.
 #[test]
 // Verifies: VIEW-own-merge-editor, G-15
 fn the_merge_fixture_is_what_the_core_writes() {

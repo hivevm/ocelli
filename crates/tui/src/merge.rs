@@ -1,15 +1,15 @@
-//! The terminal application's merge editor (VIEW-own-merge-editor, G-15, G-18): a conflicted file's text in
-//! `tui-textarea-2`, editable everywhere with undo. Its blocks are those the core found in the file
-//! opened, each followed through every edit as the web interface follows its own: a block an edit
-//! took a marker line from, or moved one out of order, is no block, and a run of marker lines typed
-//! or pasted is none either. Alt-o, Alt-t, and Alt-b take ours, theirs, or both for the block under
-//! the cursor, Alt-n and Alt-p move between blocks, Alt-a opens and closes the block's base, Ctrl-S
-//! saves, and Esc leaves, asking first where the result is not saved (Q-7). Free of terminal I/O,
-//! as [`App`](crate::app::App) is, so that tests drive it.
+//! The terminal application's merge editor (VIEW-own-merge-editor, G-15, G-18): a conflicted file's
+//! text in `tui-textarea-2`, editable everywhere with undo. Its blocks are those the core found in
+//! the file opened, each followed through every edit as the web interface follows its own: a block
+//! an edit took a marker line from, or moved one out of order, is no block, and a run of marker
+//! lines typed or pasted is none either. Alt-o, Alt-t, and Alt-b take ours, theirs, or both for the
+//! block under the cursor, Alt-n and Alt-p move between blocks, Alt-a opens and closes the block's
+//! base, Ctrl-S saves, and Esc leaves, asking first where the result is not saved (Q-7). Free of
+//! terminal I/O, as [`App`](crate::app::App) is, so that tests drive it.
 //!
-//! An 80-column terminal holds one column, not three parts a block (VIEW-own-merge-editor): a base the file
-//! holds between `|||||||` and `=======` is left out of the text the editor opens, which no
-//! resolution keeps, and shown with a base found in memory beneath the text while it is open.
+//! An 80-column terminal holds one column, not three parts a block (VIEW-own-merge-editor): a base
+//! the file holds between `|||||||` and `=======` is left out of the text the editor opens, which
+//! no resolution keeps, and shown with a base found in memory beneath the text while it is open.
 
 use ocelli_core::merge::{MergeBlock, MergeFile};
 use ocelli_core::model::Conflict;

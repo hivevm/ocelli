@@ -1,5 +1,5 @@
-// The host the web interface runs against, picked once at start-up (API-websocket-per-tab): the desktop host
-// inside Tauri's WebView, the remote server's WebSocket in a browser.
+// The host the web interface runs against, picked once at start-up (API-websocket-per-tab): the
+// desktop host inside Tauri's WebView, the remote server's WebSocket in a browser.
 
 import { invoke as tauriInvoke, isTauri } from '@tauri-apps/api/core';
 import { listen as tauriListen } from '@tauri-apps/api/event';

@@ -2,10 +2,11 @@
 //! driven by tests. The functions are those of the desktop application —
 //! sidebar, graph with lineage highlight, search, commit detail with
 //! parent/child links, flat or tree file list, unified or side-by-side diff,
-//! theme switch, open and refresh — with guitar-style keys (ARCH-ratatui-terminal-application). Every
-//! key reads but the writes (GIT-writes-what-git-writes, GIT-remotes-through-libgit2-transports), the G-12 to G-14 and G-16 operations; one that
-//! discards work runs only once the developer has answered `y` (GIT-discard-only-after-confirmation). The keys are here; the
-//! requests they build and the one write that runs are in [`crate::writes`].
+//! theme switch, open and refresh — with guitar-style keys (ARCH-ratatui-terminal-application).
+//! Every key reads but the writes (GIT-writes-what-git-writes,
+//! GIT-remotes-through-libgit2-transports), the G-12 to G-14 and G-16 operations; one that discards
+//! work runs only once the developer has answered `y` (GIT-discard-only-after-confirmation). The
+//! keys are here; the requests they build and the one write that runs are in [`crate::writes`].
 
 use crate::chips::RefContext;
 use crate::files::{self, FileRow, FileView};
@@ -52,7 +53,8 @@ pub struct Loaded {
     pub locals: Vec<LocalBranch>,
     /// The default remote.
     pub default_remote: Option<String>,
-    /// The operation stopped in the repository, with its conflicted files (GIT-writes-what-git-writes).
+    /// The operation stopped in the repository, with its conflicted files
+    /// (GIT-writes-what-git-writes).
     pub in_progress: Option<InProgress>,
 }
 
@@ -183,7 +185,8 @@ pub enum Modal {
     Tag(TagPrompt),
     /// The stash described after `s`.
     Stash(StashPrompt),
-    /// A write that discards work, waiting for the developer's answer (GIT-discard-only-after-confirmation).
+    /// A write that discards work, waiting for the developer's answer
+    /// (GIT-discard-only-after-confirmation).
     Confirm(Write),
     /// The message typed after `c` for a commit on `head`.
     Commit { head: String, message: String },
@@ -372,7 +375,8 @@ impl App {
             Msg::WriteProgress(_) => {}
             Msg::Written(Err(e)) => {
                 // A transfer refused may have moved remote branches by its fetch: the
-                // repository is read again, the refusal kept in view (GIT-remotes-through-libgit2-transports).
+                // repository is read again, the refusal kept in view
+                // (GIT-remotes-through-libgit2-transports).
                 if self.writes.answered() {
                     let select_again = self.selected_sha();
                     self.open_repo(self.repo.clone(), "Reloading…");
@@ -998,7 +1002,8 @@ impl App {
     }
 
     /// `m`, `R`, `C`, `V`, `X` on a commit: merges it in, rebases onto it, cherry-picks it,
-    /// reverts it, or asks how to reset to it, where the core offers it (GIT-writes-what-git-writes).
+    /// reverts it, or asks how to reset to it, where the core offers it
+    /// (GIT-writes-what-git-writes).
     fn start_history(&mut self, key: char) {
         let Some(node) = self.selected_node() else {
             return;
@@ -3076,8 +3081,8 @@ pub(crate) mod tests {
     // Verifies: GRAPH-layout-pure-functions-by-chunk
     fn the_first_parent_key_follows_gits_first_parent_once_it_has_arrived() {
         // `m`'s first parent `x` arrives in the later chunk, so the layout
-        // continues `m` on `b` (GRAPH-layout-pure-functions-by-chunk); `]` still follows git's first
-        // parent, as the detail pane lists it, once `x` is laid out.
+        // continues `m` on `b` (GRAPH-layout-pure-functions-by-chunk); `]` still follows git's
+        // first parent, as the detail pane lists it, once `x` is laid out.
         let mut layout = Layout::new();
         let mut app = App::new("/repo".into(), Glyphs::Unicode);
         let first = vec![commit("m", 3, &["x", "b"], &[]), commit("b", 2, &[], &[])];

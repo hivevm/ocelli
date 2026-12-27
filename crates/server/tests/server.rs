@@ -31,7 +31,8 @@ use tokio::net::TcpStream;
 use tokio_tungstenite::tungstenite::Message;
 
 #[tokio::test]
-// Verifies: API-websocket-per-tab, SEC-localhost-tls-session-cookie, SEC-server-root-confinement, G-18
+// Verifies: API-websocket-per-tab, SEC-localhost-tls-session-cookie, SEC-server-root-confinement
+// Verifies: G-18
 async fn the_printed_url_opens_the_repository_at_the_root_and_its_rows_arrive_as_the_desktop_reads_them()
  {
     let tree = Tree::new("tracer");
@@ -48,7 +49,8 @@ async fn the_printed_url_opens_the_repository_at_the_root_and_its_rows_arrive_as
     }
     let cookie = set.split(';').next().unwrap().to_string();
 
-    // With the cookie the web interface is served, under the headers of API-websocket-per-tab and SEC-localhost-tls-session-cookie.
+    // With the cookie the web interface is served, under the headers of API-websocket-per-tab and
+    // SEC-localhost-tls-session-cookie.
     let page = get(running.port, "/", &[("Cookie", &cookie)]).await;
     if ocelli_server::web::built() {
         assert_eq!(page.status, 200);
@@ -1234,7 +1236,8 @@ fn dated_as_desktop(mut browser: Value, desktop: &Value) -> Value {
 }
 
 #[tokio::test]
-// Verifies: API-websocket-per-tab, API-host-answers-core-decisions, GRAPH-core-serves-row-windows, G-18
+// Verifies: API-websocket-per-tab, API-host-answers-core-decisions, GRAPH-core-serves-row-windows
+// Verifies: G-18
 async fn each_read_the_browser_asks_is_answered_as_the_desktop_host_answers_it() {
     let tree = Tree::new("same-answers");
     let root = tree.root();
