@@ -62,22 +62,25 @@ entry_keeps() {
 # pattern_matches <pattern> <name> — whether a Dependabot pattern matches the whole name, its `*`
 # standing for any run of characters, case ignored. A value may stand in quotes.
 pattern_matches() {
-  local pattern="$1" glob="" i c rc
+  local pattern="$1" re="^" i c rc
   pattern="${pattern#[\"\']}" pattern="${pattern%[\"\']}"
+  # The pattern as an extended regular expression: `*` is `.*`, each other character but a letter
+  # or a digit is escaped.
   for ((i = 0; i < ${#pattern}; i++)); do
     c="${pattern:i:1}"
-    if [[ "$c" == "*" ]]; then glob+="*"; else glob+="\\$c"; fi
+    if [[ "$c" == "*" ]]; then re+=".*"; elif [[ "$c" == [[:alnum:]] ]]; then re+="$c"
+    else re+="\\$c"; fi
   done
+  re+="$"
   shopt -s nocasematch
-  # shellcheck disable=SC2053 # the glob is the pattern, each character but `*` escaped
-  [[ "$2" == $glob ]]; rc=$?
+  [[ "$2" =~ $re ]]; rc=$?
   shopt -u nocasematch
   return "$rc"
 }
 
 # groups_taking <entry> <name> — the groups of one entry that take in the dependency: one of their
 # `patterns` matches it, or they have none, and none of their `exclude-patterns` matches it. A list
-# may stand in brackets or as items below its key.
+# may stand in brackets or as items below its key, and `groups:` may open the entry's list item.
 groups_taking() {
   local line lead text groups=-1 keys=-1 group="" list="" has=0 match=0 exclude=0 value item
   local -a items
@@ -85,7 +88,9 @@ groups_taking() {
     text="${line#"${line%%[![:space:]]*}"}"
     lead=$((${#line} - ${#text}))
     if ((groups < 0)); then
-      [[ "$text" =~ ^groups:[[:space:]]*$ ]] && groups=$lead
+      # A key that opens its list item, `- groups:`, stands at the indentation past the dash.
+      [[ "$text" =~ ^(-[[:space:]]+)?groups:[[:space:]]*$ ]] \
+        && groups=$((lead + ${#BASH_REMATCH[1]}))
       continue
     fi
     ((lead > groups)) || break

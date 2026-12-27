@@ -269,6 +269,18 @@ expect 1 "the second group fails where the first excludes the nuc Feature" "$NUC
       devcontainers:
         patterns: ["*"]
 '
+expect 1 "an entry that opens with its groups fails" "$NUC" 'version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+  - package-ecosystem: bun
+    directory: /
+  - groups:
+      devcontainers:
+        patterns: ["*"]
+    package-ecosystem: devcontainers
+    directory: /
+'
 expect 0 "a group of every action in the github-actions entry passes" - 'version: 2
 updates:
   - package-ecosystem: github-actions
