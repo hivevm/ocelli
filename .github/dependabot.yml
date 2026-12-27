@@ -19,10 +19,10 @@
 # .github/scripts/check-dependabot.sh fails where the bun entry for / is gone, or does not update
 # the main branch.
 #
-# Each entry groups its minor and patch updates into one pull request a month: a pull request
-# merges into main only once it is up to date with main, so each merge sends the others back to
-# CI. A major update matches no group and gets a pull request of its own, so one that fails the
-# checks holds up no other. Security updates are not grouped.
+# Each entry groups its minor and patch updates, the nuc Feature's aside, into one pull request a
+# month: a pull request merges into main only once it is up to date with main, so each merge sends
+# the others back to CI. A major update matches no group and gets a pull request of its own, so one
+# that fails the checks holds up no other. Security updates are not grouped.
 version: 2
 updates:
   - package-ecosystem: github-actions
