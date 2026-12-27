@@ -24,7 +24,7 @@ are a table.
 ## Read first
 
 - Touches: a new script under `scripts/`, its self-test, `nuc.toml`
-- `docs/adr/NUC-checks-are-bash.md`; the convention *A comment says why, and cites the ADR where
+- `docs/adr/NUC-checks-run-by-nuc.md`; the convention *A comment says why, and cites the ADR where
   the shape follows a decision* of `docs/CONVENTIONS.md`.
 - `scripts/check-devcontainer-toolchain.sh` and its self-test, the pattern of a small check.
 

@@ -51,7 +51,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # macOS ships bash 3.2, and the scripts stop below 4.4 (NUC-checks-are-bash §1,
+      # macOS ships bash 3.2, and the scripts stop below 4.4 (NUC-checks-run-by-nuc §6,
       # .agents/lib/bash.sh).
       - name: Install a current bash
         if: runner.os == 'macOS'
