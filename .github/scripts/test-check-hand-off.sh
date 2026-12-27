@@ -13,7 +13,7 @@
 # hand-off does not name, a merge above the hand-off, a binding hand-off, a pull request
 # dependabot[bot] opened, and a run that names no pull request into main.
 #
-# Verifies: DEV-hand-off-binds-pull-requests
+# Verifies: DEV-hand-off-binds-pull-requests NUC-checks-run-by-nuc
 # Inputs: .github/scripts/check-hand-off.sh .agents/lib/
 #
 # Usage:
