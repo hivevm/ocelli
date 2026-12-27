@@ -7,7 +7,7 @@
 # The repository is generated, the same each time: a main line with a feature branch of five
 # commits merged back every fifty. The application starts under a virtual display, once with no
 # repository and once on the repository; the proportional set size (PSS) of the application and
-# every process it starts, the WebKit processes included, is summed once a second until the sum
+# every process it starts, the WebKit processes included, is summed every interval until the sum
 # stops changing. On the repository the sampling starts only once the application reports the
 # loaded graph on standard error; an application that never does fails the run, since its memory
 # would be that of an empty window. Each is measured twice. When the two runs of either differ by
@@ -22,8 +22,9 @@
 # Environment, all optional: OCELLI_DESKTOP, the application (built here with the Tauri CLI when
 # unset); OCELLI_MEMORY_COMMITS, the size of the repository (100000); OCELLI_MEMORY_LIMIT_MB, the
 # memory the graph may add (150); OCELLI_MEMORY_WRAPPER, what starts the application on a display
-# ("xvfb-run -a"); OCELLI_MEMORY_SETTLE, the seconds of samples taken before a sum may count as
-# settled (10); OCELLI_MEMORY_TIMEOUT, the seconds a run may take (180).
+# ("xvfb-run -a"); OCELLI_MEMORY_INTERVAL, the seconds between two samples, a fraction as sleep
+# takes it (1); OCELLI_MEMORY_SETTLE, the samples taken before a sum may count as settled (10);
+# OCELLI_MEMORY_TIMEOUT, the seconds a run may take (180).
 # Exit code 0 when Q-3 holds, 1 when it is missed or the memory cannot be measured.
 
 set -uo pipefail
@@ -52,6 +53,7 @@ fi
 commits="${OCELLI_MEMORY_COMMITS:-100000}"
 limit_mb="${OCELLI_MEMORY_LIMIT_MB:-150}"
 wrapper="${OCELLI_MEMORY_WRAPPER-xvfb-run -a}"
+interval="${OCELLI_MEMORY_INTERVAL:-1}"
 settle="${OCELLI_MEMORY_SETTLE:-10}"
 timeout="${OCELLI_MEMORY_TIMEOUT:-180}"
 
@@ -134,13 +136,14 @@ pss_kb() {
 # the commits it loaded (0 without one) and its settled PSS in kB. It runs in a subshell, so it
 # stops the application itself on every way out.
 measure() {
-  local pid samples=() kb low high i loaded=0 window=$((settle < 5 ? settle : 5))
+  local pid samples=() kb low high loaded=0 window=$((settle < 5 ? settle : 5))
+  local deadline=$((SECONDS + timeout))
   # shellcheck disable=SC2086  # the wrapper is a command and its arguments
   $wrapper "$app" "$@" >"$work/app.log" 2>&1 &
   pid=$!
   trap 'kill_tree "$pid"' RETURN
-  for ((i = 0; i < timeout; i++)); do
-    sleep 1
+  while ((SECONDS < deadline)); do
+    sleep "$interval"
     if ! kill -0 "$pid" 2>/dev/null; then
       echo "memory: the application exited:" >&2
       sed 's/^/    /' "$work/app.log" >&2
