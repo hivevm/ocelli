@@ -327,7 +327,8 @@ tickets, as the `plan-feature` skill says. Each step waits for a human's instruc
    branch moved since the pull request opened, rebase the branch onto it again, push it with
    `git push --force-with-lease`, and wait for green before the fast-forward. Never merge it by
    `gh pr merge` or the web interface, which write a merge commit or new commits. Never use
-   GitHub's "Update branch", which writes a merge; only "Update with rebase" keeps it linear.
+   GitHub's "Update branch", which writes a merge, nor its "Update with rebase", which drops the
+   branch's empty hand-off commit; rebase it as in step 2 instead.
    While it or the `feat/` branch carries a fixup, name it under `ticket/`: the `pre-push` hook
    takes any other name but `feat/` for a branch bound for `main`, and refuses the push.
 4. Rework it as often as needed: rebase it, regroup its commits, or drop what did not hold,
@@ -338,7 +339,9 @@ tickets, as the `plan-feature` skill says. Each step waits for a human's instruc
 5. After a rework, review the whole branch at its head
    ([NUC-main-only-via-pr §8](docs/adr/NUC-main-only-via-pr.md)) and append its hand-off commit,
    as [`after-review.md`](.agents/skills/review/after-review.md) of the `review` skill says.
-   The review binding sensor reads it in CI on every push. A fold
+   The review binding sensor reads it in CI on every push, and on a pull request into `main` the
+   hand-off check fails a head that is no hand-off commit binding it
+   ([DEV-hand-off-binds-pull-requests](docs/adr/DEV-hand-off-binds-pull-requests.md)). A fold
    that keeps the base and the tree of the reviewed head keeps the hand-off commit at the head,
    and needs no new review.
 6. Test it in the pipelines: `git push -u origin feat/<topic>`, then open a draft pull request,
@@ -374,7 +377,9 @@ tickets, as the `plan-feature` skill says. Each step waits for a human's instruc
    mark the pull request ready for review: on GitHub, `gh pr ready`. What `main` gains later is
    taken up by `nuc branch ready` again, and
    the review of step 5 follows it again, since the base changes. Never take `main` up by
-   GitHub's "Update branch", which writes a merge into the branch.
+   GitHub's "Update branch", which writes a merge into the branch, nor by its "Update with
+   rebase", which drops the hand-off commit and changes the base: the hand-off check fails the
+   pull request after either.
 8. Once the pull request into `main` has merged as a merge commit, take it up and drop the branch:
    on it, `nuc branch drop` refuses a branch
    `origin/main` lacks, takes up the remote's `main`, and deletes the local branch; then the

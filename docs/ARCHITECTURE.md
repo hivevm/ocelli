@@ -295,7 +295,9 @@ golden path and the test pattern an agent copies from are named here.
   Dev Container's Features, and `bun.lock` monthly, the minor and patch updates of each in one
   pull request, the nuc Feature's apart. `Cargo.lock` moves only by Dependabot's security updates,
   a setting of the repository. The checks of these files stand in `.github/scripts/`, the
-  GitHub adapter's ([NUC-host-is-an-adapter](adr/NUC-host-is-an-adapter.md)).
+  GitHub adapter's ([NUC-host-is-an-adapter](adr/NUC-host-is-an-adapter.md)). Among them,
+  `check-hand-off.sh` fails a pull request into `main` whose head is no hand-off commit that
+  binds it ([DEV-hand-off-binds-pull-requests](adr/DEV-hand-off-binds-pull-requests.md)).
 
 **The golden path** is the core's chunked layout and its `History` behind the git adapter's
 chunked load: `crates/core/src/graph.rs` and `crates/core/src/history.rs`, fed by `load_chunks`
