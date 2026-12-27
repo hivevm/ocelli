@@ -35,7 +35,10 @@ export OCELLI_MEASURE_ALL=1
 work="$(mktemp -d)"
 # The stand-in the bound below is read from, and its child, while they run.
 probe=()
-trap 'kill "${probe[@]}" 2>/dev/null; rm -rf "$work"' EXIT
+# The cases run side by side, each in a process group of its own, which the exit stops with every
+# measurement and stand-in in it.
+cases=()
+trap 'kill "${probe[@]}" 2>/dev/null; for pid in "${cases[@]}"; do kill -- "-$pid" 2>/dev/null; done; rm -rf "$work"' EXIT
 trap 'exit 1' INT TERM
 # The stand-ins' child sleeps for a time this run alone uses, so that the check for one left
 # running sees this run's and no other session's.
@@ -130,8 +133,8 @@ else
 fi
 
 # The cases that start a stand-in run side by side, each with its own work directory, so that the
-# self-test takes as long as its slowest case.
-cases=()
+# self-test takes as long as its slowest case. Job control gives each its own process group.
+set -m
 expect "a generated repository of 120 commits, all laid out, holds a generous limit" 0 \
   "| 120 | 120 |" OCELLI_DESKTOP="$work/runs" OCELLI_MEMORY_LIMIT_MB=1000 &
 cases+=("$!")
@@ -167,6 +170,7 @@ defaults() {
 }
 defaults &
 cases+=("$!")
+set +m
 for pid in "${cases[@]}"; do
   if wait "$pid"; then
     passed=$((passed + 1))
@@ -174,6 +178,7 @@ for pid in "${cases[@]}"; do
     failed=$((failed + 1))
   fi
 done
+cases=()
 
 # verdict <name> <empty> <empty> <loaded> <loaded> <exit> <verdict> — the verdict alone, in kB,
 # at its boundaries, against a limit of 150 MB added (153600 kB).
