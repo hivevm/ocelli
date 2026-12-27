@@ -82,9 +82,8 @@ controls the action's repository can repoint it.
 [`.github/dependabot.yml`](.github/dependabot.yml) raises a pull request that moves the pin when an
 action publishes a new release, and
 `nuc sense action-refs --require sha`, a check of [`nuc.toml`](nuc.toml), fails on every other
-form. `.github/scripts/check-dependabot.sh`, another check of it, fails where that file keeps no
-`github-actions` entry that updates the default branch: one without an `open-pull-requests-limit`
-of 0 and without a `target-branch`.
+form. `.github/scripts/check-dependabot.sh`, another check of it, checks the `github-actions`
+entry of that file. The script's header states what it fails on.
 
 ## Vulnerable dependencies
 
@@ -100,8 +99,8 @@ GitHub's dependency graph does not read `bun.lock`, so a dependency that only `b
 no alert and no security update. `.github/workflows/audit.yml` runs `bun audit` on `bun.lock`
 every week and fails on an advisory of high or critical severity, and Dependabot moves `bun.lock`
 every month ([SEC-bun-lock-audited-weekly](docs/adr/SEC-bun-lock-audited-weekly.md)).
-`.github/scripts/check-dependabot.sh` fails where `.github/dependabot.yml` keeps no `bun` entry
-that updates the main branch.
+`.github/scripts/check-dependabot.sh` checks the `bun` entry of `.github/dependabot.yml`. The
+script's header states what it fails on.
 
 ## Supported versions
 

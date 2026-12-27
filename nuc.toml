@@ -111,9 +111,8 @@ run = ["bash", ".github/scripts/test-sensor-dependabot-settings.sh"]
 label = "Dependabot self-test (adapter)"
 run = ["bash", ".github/scripts/test-check-dependabot.sh"]
 
-# Verifies: SEC-actions-pinned-to-sha SEC-bun-lock-audited-weekly — it fails where
-# .github/dependabot.yml keeps no github-actions entry, which nuc sense action-refs does not read,
-# or no bun entry, which moves bun.lock.
+# Verifies: SEC-actions-pinned-to-sha SEC-bun-lock-audited-weekly — it checks the github-actions
+# and bun entries of .github/dependabot.yml. The script's header states what it fails on.
 [[check]]
 label = "Dependabot (adapter, SEC-actions-pinned-to-sha, SEC-bun-lock-audited-weekly)"
 run = ["bash", ".github/scripts/check-dependabot.sh"]
