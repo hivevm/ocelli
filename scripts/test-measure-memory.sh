@@ -44,7 +44,8 @@ trap 'exit 1' INT TERM
 # running sees this run's and no other session's.
 pause="301.${$}"
 
-# The stand-ins' own "$1" and "$(...)" are theirs, not this script's.
+# The stand-ins' own "$1" and "$(...)" are theirs, not this script's. They take their 128 MB
+# with printf -v, which takes a fifth of the time that reading it through head and tr took.
 # shellcheck disable=SC2016
 {
   printf '#!/usr/bin/env bash\nprintf -v held "%%*s" 128000000 ""\n'
