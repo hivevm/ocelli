@@ -6,9 +6,10 @@
 # a reader, while a goal or an ADR stays. An issue still open, such as one of the backlog, fails
 # too: it closes in its turn, and the check needs no host to tell which is open.
 #
-# It reads the comment lines of each file git lists outside docs/, tracked or new and not ignored,
-# but a file a blob list pins, which this project may not edit, as the rule comments/width of nuc
-# skips one: a hook .githooks/nuc.blobs names, and a file docs/adr/NUC.blobs names, AGENTS.md too:
+# It reads the comment lines of each file git lists outside docs/, tracked or new and not ignored.
+# It skips a file a blob list pins, which this project may not edit, as the rule comments/width
+# of nuc does: a hook .githooks/nuc.blobs names, and AGENTS.md, which docs/adr/NUC.blobs names.
+# The comment lines it reads:
 #   - '#' after the indentation in .sh, .bash, .yml, .yaml, .toml, Dockerfile, CODEOWNERS,
 #     .gitignore, .gitattributes, .editorconfig, and the files of .githooks/, a shebang on line 1
 #     excepted;
