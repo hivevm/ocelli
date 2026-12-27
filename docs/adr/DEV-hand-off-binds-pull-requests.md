@@ -1,6 +1,6 @@
 # DEV-hand-off-binds-pull-requests: A pull request into main fails its checks unless its head is a hand-off commit that binds it
 
-- **Status:** 🟡 proposed
+- **Status:** 🟢 accepted
 - **Date:** 2026-12-27
 - **Deciders:** Markus Brigl
 - **Applies to:** every pull request into `main`, `.github/scripts/check-hand-off.sh` and its self-test, their `[[check]]` tables in `nuc.toml`, and the gate step of `.github/workflows/checks.yml`

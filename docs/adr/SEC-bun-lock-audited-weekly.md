@@ -1,6 +1,6 @@
 # SEC-bun-lock-audited-weekly: bun.lock is audited weekly by bun audit, and Dependabot keeps it current
 
-- **Status:** 🟡 proposed
+- **Status:** 🟢 accepted
 - **Date:** 2026-12-26
 - **Deciders:** Markus Brigl
 - **Applies to:** `.github/workflows/audit.yml`, the `bun` entry of `.github/dependabot.yml`, `.github/scripts/check-bun-audit.sh` and its self-test, the `bun` part of `.github/scripts/check-dependabot.sh` and of its self-test, and their entries in `nuc.toml`
