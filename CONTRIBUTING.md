@@ -90,12 +90,12 @@ nuc.toml              # the minimum nuc the hooks need, the rules it runs: the h
                       # audits bun.lock weekly; release.yml releases on a tag; nuc.toml names
                       # the last four under not_gates
 .github/nuc/          # the installer of nuc's release and its checksums, for checks.yml
-.github/              # Dependabot, issue & pull request templates, code owners, and the
-                      # scripts of the adapter under .github/scripts/: the sensor of the
-                      # repository settings, the check that CI and the Dev Container install
-                      # one release of nuc, the check that Dependabot keeps the actions
-                      # and bun.lock current, the sensor of Dependabot's alerts and security updates, and
-                      # the check that bun.lock is audited weekly
+.github/              # Dependabot, issue & pull request templates, code owners, and the scripts of
+                      # the adapter under .github/scripts/: the sensor of the repository settings,
+                      # the check that CI and the Dev Container install one release of nuc, the
+                      # check that Dependabot keeps the actions and bun.lock current and the nuc
+                      # Feature out of the devcontainers group, the sensor of Dependabot's alerts
+                      # and security updates, and the check that bun.lock is audited weekly
 .devcontainer/        # Dev Container definition (Dockerfile + Features)
 .vscode/              # shared editor settings
 .editorconfig         # editor-neutral formatting baseline

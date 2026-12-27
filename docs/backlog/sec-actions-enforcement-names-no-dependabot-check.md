@@ -6,6 +6,6 @@ The *Enforcement* of the accepted SEC-actions-pinned-to-sha ends with "Not check
 `github-actions` entry of `.github/dependabot.yml`", and says that review reads every change to
 that file. Since `.github/scripts/check-dependabot.sh` became a `[[check]]` of `nuc.toml`, that
 entry is checked, and its header states what the check fails on. An accepted ADR is not edited,
-so the sentence stays until an ADR supersedes it. A proposal: the Dependabot ADR that is a
-candidate to supersede part of SEC-actions-pinned-to-sha names `check-dependabot.sh` in its
-*Enforcement*, and its acceptance deletes this entry.
+so the sentence stays until an ADR supersedes it. A proposal: an ADR that supersedes the Dependabot
+part of SEC-actions-pinned-to-sha names `.github/scripts/check-dependabot.sh` in its *Enforcement*,
+and its acceptance deletes this entry.
