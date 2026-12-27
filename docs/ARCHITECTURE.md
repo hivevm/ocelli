@@ -6,7 +6,7 @@
 > is updated in the same change as the structure it describes
 > ([NUC-documents-are-fixed](adr/NUC-documents-are-fixed.md)).
 >
-> **Last design revision:** 2026-12-19, due after 50 changes. The revision that took the count
+> **Last design revision:** 2026-12-27, due after 50 changes. The revision that took the count
 > moves the date; the number is this project's to set; a sensor counts the changes outside
 > `docs/` since the commit that set the date, leaves out those a closed spec covers, and says when
 > the next is due
@@ -284,6 +284,15 @@ golden path and the test pattern an agent copies from are named here.
   starts `release.yml`, which attaches the desktop application's installers for the three systems
   and a Flatpak bundle, from the manifest in `flatpak/`, to a draft release the maintainer
   publishes ([OPS-tag-builds-draft-release](adr/OPS-tag-builds-draft-release.md)).
+  `checks.yml` installs the `nuc` release that `.github/nuc/VERSION` names, through
+  `.github/nuc/install-nuc.sh` against its checksums. `audit.yml` runs `bun audit` on `bun.lock`
+  weekly, which GitHub's dependency graph does not read
+  ([SEC-bun-lock-audited-weekly](adr/SEC-bun-lock-audited-weekly.md)). `.github/dependabot.yml`
+  moves the pinned actions ([SEC-actions-pinned-to-sha](adr/SEC-actions-pinned-to-sha.md)), the
+  Dev Container's Features, and `bun.lock` monthly, the minor and patch updates of each in one
+  pull request, the nuc Feature's apart. `Cargo.lock` moves only by Dependabot's security updates,
+  a setting of the repository. The checks of these files stand in `.github/scripts/`, the
+  GitHub adapter's ([NUC-host-is-an-adapter](adr/NUC-host-is-an-adapter.md)).
 
 **The golden path** is the core's chunked layout and its `History` behind the git adapter's
 chunked load: `crates/core/src/graph.rs` and `crates/core/src/history.rs`, fed by `load_chunks`
