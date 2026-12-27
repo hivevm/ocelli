@@ -1078,8 +1078,9 @@ pub(crate) mod tests {
             vec![other.clone(), wip.clone(), commit("A", 100, &[])],
             vec![wip.clone(), stash.clone(), commit("A", 100, &[])],
         ] {
+            let order: Vec<String> = commits.iter().map(|c| c.sha.clone()).collect();
             let g = build_graph(commits);
-            assert_eq!(row_of(&g, "WORKING_DIRECTORY"), 0);
+            assert_eq!(row_of(&g, "WORKING_DIRECTORY"), 0, "listed as {order:?}");
         }
     }
 
