@@ -129,6 +129,17 @@ label = "nuc release (adapter)"
 run = ["bash", ".github/scripts/check-nuc-release.sh"]
 
 [[check]]
+label = "Hand-off self-test (adapter)"
+run = ["bash", ".github/scripts/test-check-hand-off.sh"]
+
+# Verifies: DEV-hand-off-binds-pull-requests — on a pull request into main it fails a head that is
+# no hand-off commit binding it, and it passes any other run. The script's header states what it
+# fails on and what it reads from the gate step of .github/workflows/checks.yml.
+[[check]]
+label = "Hand-off (adapter, DEV-hand-off-binds-pull-requests)"
+run = ["bash", ".github/scripts/check-hand-off.sh"]
+
+[[check]]
 label = "Accepted ADR text self-test"
 run = ["bash", "scripts/test-check-adr-text.sh"]
 
@@ -202,6 +213,7 @@ run = [
   ".github/scripts/sensor-dependabot-settings.sh",
   ".github/scripts/test-sensor-dependabot-settings.sh",
   ".github/scripts/check-nuc-release.sh", ".github/scripts/test-check-nuc-release.sh",
+  ".github/scripts/check-hand-off.sh", ".github/scripts/test-check-hand-off.sh",
   "scripts/check-adr-text.sh", "scripts/test-check-adr-text.sh",
   "scripts/check-build.sh", "scripts/test-check-build.sh",
   "scripts/check-comment-citations.sh", "scripts/test-check-comment-citations.sh",

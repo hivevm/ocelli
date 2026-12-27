@@ -29,7 +29,12 @@ name: Checks
 # On a pull request nuc gate gets its range with --ci: the branch it goes into, its base, and
 # its head. The tests-kept, binding ADRs, plain rules, and review binding sensors read it, and the
 # fixups check fails a pull request into main that carries a fixup commit. The review binding
-# sensor reads the hand-off commit at the head (AGENTS.md, section 5) and reports for the reviewer.
+# sensor reads the hand-off commit at the head (AGENTS.md, section 5) and reports for the reviewer;
+# .github/scripts/check-hand-off.sh, a check nuc gate runs, fails a pull request into main whose
+# head is no hand-off commit that binds it, but one dependabot[bot] opened
+# (DEV-hand-off-binds-pull-requests). It reads the pull request's base branch, its author, its own
+# head, and the tip of main nuc gate gets as BASE, from the HAND_OFF_ variables the gate step sets,
+# and passes a run that names no pull request into main.
 # A push to main, the weekly run, and a run started by hand name no pull request, and nuc gate
 # reads as it does locally, but for the accepted ADR text check, which a push hands the previous
 # tip in ADR_TEXT_BASE. The scripts that run on a human's instruction run here only as their
@@ -75,9 +80,10 @@ jobs:
       # working tree: a documentation link into a submodule would otherwise break in CI while
       # working locally. Their *contents* are never read — the docs rules enumerate via
       # `git ls-files`, which lists a submodule as one gitlink entry, not as its files. The whole
-      # history is fetched: the sensors and the fixups check read the commits of the range, the
-      # rule docs/adr-identifiers the identifiers of deleted ADRs, and the rule
-      # docs/template-release the release line at the merge base with main.
+      # history is fetched: the sensors, the fixups check, and the hand-off check read the commits
+      # of the range, the hand-off check its merge base with main, the rule docs/adr-identifiers
+      # the identifiers of deleted ADRs, and the rule docs/template-release the release line at
+      # the merge base with main.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -102,14 +108,20 @@ jobs:
       - name: Install the web interface's dependencies from the lockfile
         run: bun install --frozen-lockfile
       # The checkout of a pull request is the merge of its head into the target, which the
-      # sensors read as their head; the review binding sensor and the fixups check read the
-      # pull request's own head.
+      # sensors read as their head; the review binding sensor, the fixups check, and the hand-off
+      # check read the pull request's own head. Each value of the event reaches the step as a
+      # variable, never written into its run.
       - name: Run the checks, the sensors, and the self-tests
         run: nuc gate --verbose --ci "$INTO" "$BASE" "$HEAD_SHA"
         env:
           INTO: ${{ github.base_ref }}
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          # .github/scripts/check-hand-off.sh reads these; all are empty but on a pull request.
+          HAND_OFF_INTO: ${{ github.event.pull_request.base.ref }}
+          HAND_OFF_AUTHOR: ${{ github.event.pull_request.user.login }}
+          HAND_OFF_HEAD: ${{ github.event.pull_request.head.sha }}
+          HAND_OFF_BASE: ${{ github.event.pull_request.base.sha }}
           # On a push to main scripts/check-adr-text.sh reads the commits since the previous tip; a
           # force push leaves that tip unknown to the clone.
           ADR_TEXT_BASE: ${{ github.event_name == 'push' && !github.event.forced && github.event.before || '' }}
