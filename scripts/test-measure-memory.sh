@@ -44,7 +44,7 @@ pause="301.${$}"
 # The stand-ins' own "$1" and "$(...)" are theirs, not this script's.
 # shellcheck disable=SC2016
 {
-  printf '#!/usr/bin/env bash\nheld=$(head -c 128000000 /dev/zero | tr "\\0" a)\n'
+  printf '#!/usr/bin/env bash\nprintf -v held "%%*s" 128000000 ""\n'
   printf 'if [[ -n "${1:-}" ]]; then\n  [[ -d "$1" ]] || exit 3\n'
   printf '  big=$(head -c 20000000 /dev/zero | tr "\\0" a)\n'
   printf '  echo "$(git -C "$1" rev-list --count --all) commits" >&2\nfi\nsleep %s &\nwait\n' "$pause"
@@ -54,7 +54,7 @@ printf '#!/usr/bin/env bash\nexit 0\n' > "$work/exits"
 # others' do, and never reports a loaded graph.
 # shellcheck disable=SC2016
 {
-  printf '#!/usr/bin/env bash\nheld=$(head -c 128000000 /dev/zero | tr "\\0" a)\n'
+  printf '#!/usr/bin/env bash\nprintf -v held "%%*s" 128000000 ""\n'
   printf 'sleep %s &\nwait\n' "$pause"
 } > "$work/silent"
 # shellcheck disable=SC2016
@@ -65,23 +65,24 @@ printf '#!/usr/bin/env bash\nexit 0\n' > "$work/exits"
 } > "$work/grows"
 chmod +x "$work/runs" "$work/exits" "$work/silent" "$work/grows"
 
-export OCELLI_MEMORY_COMMITS=120 OCELLI_MEMORY_WRAPPER="" OCELLI_MEMORY_SETTLE=3
+export OCELLI_MEMORY_COMMITS=120 OCELLI_MEMORY_WRAPPER="" OCELLI_MEMORY_INTERVAL=0.1 OCELLI_MEMORY_SETTLE=3
 
 failed=0
 passed=0
 
+# expect <name> <exit> <needle> <variable=value>... — run the measurement and fail when its exit or
+# output is not the one wanted. Its cases run side by side, so it reports through its own exit.
 expect() {
   local name="$1" want_rc="$2" needle="$3"
   shift 3
   local out rc
   out="$(env "$@" bash "$SCRIPT" 2>&1)"; rc=$?
-  if [[ $rc -eq $want_rc && "$out" == *"$needle"* ]]; then
-    passed=$((passed + 1))
-    return
-  fi
-  failed=$((failed + 1))
-  echo "FAIL: $name (expected exit $want_rc with \"$needle\", exit $rc)" >&2
-  while IFS= read -r l; do printf '    %s\n' "$l"; done <<< "$out" >&2
+  [[ $rc -eq $want_rc && "$out" == *"$needle"* ]] && return 0
+  {
+    echo "FAIL: $name (expected exit $want_rc with \"$needle\", exit $rc)"
+    while IFS= read -r l; do printf '    %s\n' "$l"; done <<< "$out"
+  } >&2
+  return 1
 }
 
 # The stand-in's PSS lies between its private dirty pages, which no other process can come to
@@ -117,18 +118,33 @@ else
   echo "FAIL: the stand-in's memory that load can move, $((rss - fixed)) kB, is a ninth or more of the $fixed kB it holds alone" >&2
 fi
 
+# The cases that start a stand-in run side by side, each with its own work directory, so that the
+# self-test takes as long as its slowest case.
+cases=()
 expect "a generated repository of 120 commits, all laid out, holds a generous limit" 0 \
-  "| 120 | 120 |" OCELLI_DESKTOP="$work/runs" OCELLI_MEMORY_LIMIT_MB=1000
+  "| 120 | 120 |" OCELLI_DESKTOP="$work/runs" OCELLI_MEMORY_LIMIT_MB=1000 &
+cases+=("$!")
 expect "less than the stand-in adds is missed and fails the run" 1 \
-  "| 10 MB | missed |" OCELLI_DESKTOP="$work/runs" OCELLI_MEMORY_LIMIT_MB=10
+  "| 10 MB | missed |" OCELLI_DESKTOP="$work/runs" OCELLI_MEMORY_LIMIT_MB=10 &
+cases+=("$!")
 expect "an application that exits fails the run" 1 "the application exited" \
-  OCELLI_DESKTOP="$work/exits"
+  OCELLI_DESKTOP="$work/exits" &
+cases+=("$!")
 # The time limit holds the empty runs too, which settle within it first.
 expect "an application that never reports a loaded graph fails the run" 1 \
   "never reported a loaded graph" OCELLI_DESKTOP="$work/silent" OCELLI_MEMORY_COMMITS=10 \
-  OCELLI_MEMORY_TIMEOUT=12
+  OCELLI_MEMORY_TIMEOUT=5 &
+cases+=("$!")
 expect "two runs far apart give no verdict and fail the run" 1 "no verdict" \
-  OCELLI_DESKTOP="$work/grows" OCELLI_MEMORY_LIMIT_MB=1000
+  OCELLI_DESKTOP="$work/grows" OCELLI_MEMORY_LIMIT_MB=1000 &
+cases+=("$!")
+for pid in "${cases[@]}"; do
+  if wait "$pid"; then
+    passed=$((passed + 1))
+  else
+    failed=$((failed + 1))
+  fi
+done
 
 # verdict <name> <empty> <empty> <loaded> <loaded> <exit> <verdict> — the verdict alone, in kB,
 # at its boundaries, against a limit of 150 MB added (153600 kB).
