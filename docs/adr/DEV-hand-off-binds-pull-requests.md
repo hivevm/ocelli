@@ -20,7 +20,8 @@ branch". On 2026-12-27 three pull requests reached `main` without a hand-off tha
 head:
 
 - #72 and #73 lost their hand-off commits. GitHub's update with rebase drops a commit with an
-  empty diff, so the commit `CONTRIBUTING.md` calls the linear way removed the hand-off too.
+  empty diff. `CONTRIBUTING.md` calls it the linear way for a pull request into a `feat/` branch,
+  and on #72 and #73 it removed the hand-off.
 - #71 gained a merge of `main` above its hand-off.
 
 The design revision of that day found it, after the merges. The ruleset of `main` asks for a
@@ -28,25 +29,31 @@ branch up to date with `main`, so every merge into `main` sends each other open 
 behind it, and the button that updates it is one click away.
 
 A Dependabot pull request has no hand-off: no session reviews it, and the maintainer reads its
-update and its checks at the merge.
+update and its checks at the merge. DEV-agent-implements-session-reviews has every change reviewed
+in a fresh session and names no exception, so this ADR records the one that practice already
+makes.
 
 ## Decision
 
 We will fail the checks of a pull request into `main` unless its head is a hand-off commit that
 binds it.
 
-A hand-off commit binds the head when its diff is empty and both trailers match. Its
-`Reviewed-tree:` names what `git rev-parse HEAD^{tree}` prints at the head, and its
-`Reviewed-base:` the merge base of the head with `main`. A pull request whose head branch starts
-with `dependabot/` passes.
+A hand-off commit binds the head when its diff is empty and both trailers match:
+
+- its `Reviewed-base:` names the merge base of the head with the tip of `main` the run reads;
+- its `Reviewed-tree:` names what `git rev-parse <commit>^{tree}` prints for a commit of the
+  branch, the head or an earlier one. The hand-off names each commit after that one as a fix
+  NUC-main-only-via-pr §8 exempts.
+
+A pull request that `dependabot[bot]` opened passes.
 
 **Out of scope:**
 
 - what the review reads and how it reports, which
   [`AGENTS.md` §5](../../AGENTS.md#5-quality-bar--definition-of-done) and the `review` skill
   decide;
-- the two cases of NUC-main-only-via-pr §8 in which a fix needs no further review: the check
-  holds the trailers, and the review holds the cases;
+- whether each fix the hand-off names is one of the two cases of NUC-main-only-via-pr §8 that need
+  no further review. The check holds that each is named, and the review holds the case;
 - pushes to `main` and pull requests into a `feat/` branch.
 
 ## Latitude
@@ -61,8 +68,8 @@ None.
   old review. NUC-main-only-via-pr §8 asks for a review of the whole branch after a change of the
   base, and this ADR extends that clause; it does not narrow it.
 - **The ruleset's own rules** — GitHub's rulesets can require a linear history or signed commits,
-  but none reads a commit's trailers, and none of the rules the ruleset of `main` lists blocks the
-  "Update branch" button.
+  but none reads a commit's trailers, and a rule on the head branches can refuse at most the update
+  by merge, not the update by rebase that dropped the hand-offs.
 - **No up-to-date requirement on `main`** — it would leave fewer branches behind, and fewer
   updates. It is a setting of the template's catalogue, and the checks would no longer see what
   the merge produces.
@@ -87,6 +94,8 @@ None.
   the whole branch, and a new hand-off commit before it merges. Parallel branches pay that once
   per merge before them.
 - Negative / trade-offs: a pull request a human writes by hand needs a hand-off commit too.
+- Follow-ups: `CONTRIBUTING.md` recommends GitHub's update with rebase for a pull request into a
+  `feat/` branch, which drops the hand-off there too.
 - Follow-ups: the up-to-date requirement of `main` and the cost it puts on parallel branches are a
   finding about the template's settings.
 
@@ -97,11 +106,13 @@ None.
 
 - a head with a changed diff fails;
 - a head without either trailer fails;
-- a head whose content or base differs from its trailer fails;
+- a base that differs from its trailer fails;
+- a `Reviewed-tree:` that matches no commit of the branch fails, and so does one with a commit
+  after it the hand-off does not name;
 - a merge commit above the hand-off fails;
 - a binding hand-off passes;
-- a head branch under `dependabot/` passes;
+- a pull request that `dependabot[bot]` opened passes;
 - a run that names no pull request into `main` passes.
 
 The gate step of `.github/workflows/checks.yml` hands the check the pull request's base branch,
-its head branch, and its head. The rule `checks/declared` holds that the step runs the check.
+its author, and its head. The rule `checks/declared` holds that the step runs the check.
