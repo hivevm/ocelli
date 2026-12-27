@@ -1198,6 +1198,41 @@ async fn a_tab_closed_or_dropped_during_a_load_has_its_session_dropped() {
     }
 }
 
+/// The browser's answer with its working-directory node dated as in the desktop's answer. Each load
+/// dates that node at the moment it reads the working tree (GRAPH-synthetic-nodes-first-chunk), to
+/// the minute, so two loads either side of a minute's end date it differently, though they read
+/// the same repository. Every other field of the node, and every other node, stays as answered.
+fn dated_as_desktop(mut browser: Value, desktop: &Value) -> Value {
+    fn dates(v: &Value) -> Option<(Value, Value)> {
+        match v {
+            Value::Object(o) if o.get("sha") == Some(&json!(ocelli_core::model::WORKDIR_SHA)) => {
+                Some((o.get("date")?.clone(), o.get("authorDate")?.clone()))
+            }
+            Value::Object(o) => o.values().find_map(dates),
+            Value::Array(a) => a.iter().find_map(dates),
+            _ => None,
+        }
+    }
+    fn set(v: &mut Value, dated: &(Value, Value)) {
+        match v {
+            Value::Object(o) => {
+                if o.get("sha") == Some(&json!(ocelli_core::model::WORKDIR_SHA)) {
+                    // Only a field the browser answered is replaced: one it left out still fails.
+                    o.entry("date").and_modify(|d| *d = dated.0.clone());
+                    o.entry("authorDate").and_modify(|d| *d = dated.1.clone());
+                }
+                o.values_mut().for_each(|v| set(v, dated));
+            }
+            Value::Array(a) => a.iter_mut().for_each(|v| set(v, dated)),
+            _ => {}
+        }
+    }
+    if let Some(d) = dates(desktop) {
+        set(&mut browser, &d);
+    }
+    browser
+}
+
 #[tokio::test]
 // Verifies: API-websocket-per-tab, API-host-answers-core-decisions, GRAPH-core-serves-row-windows, G-18
 async fn each_read_the_browser_asks_is_answered_as_the_desktop_host_answers_it() {
@@ -1242,12 +1277,19 @@ async fn each_read_the_browser_asks_is_answered_as_the_desktop_host_answers_it()
     worktree["path"] = json!(".");
     assert_eq!(refs["refs"]["worktrees"], json!([worktree]));
 
-    // The windows, with the working-directory and stash nodes among their rows.
+    // The windows, with the working-directory and stash nodes among their rows. Each answer that
+    // holds nodes is compared with the working-directory node dated as the desktop dated it
+    // (`dated_as_desktop`): the browser's load and the desktop's read the working tree at
+    // different moments.
     let window = tab
         .invoke("read_window", json!({ "top": 0, "rows": 50 }))
         .await
         .unwrap();
-    assert_eq!(window, to_value(desktop.host.read_window(0, 50)));
+    let desktop_window = to_value(desktop.host.read_window(0, 50));
+    assert_eq!(
+        dated_as_desktop(window.clone(), &desktop_window),
+        desktop_window
+    );
     let shas: Vec<&str> = window["nodes"]
         .as_array()
         .unwrap()
@@ -1257,20 +1299,23 @@ async fn each_read_the_browser_asks_is_answered_as_the_desktop_host_answers_it()
     for sha in [workdir, stash.as_str(), head.as_str(), first.as_str()] {
         assert!(shas.contains(&sha), "{sha} in {shas:?}");
     }
-    assert_eq!(
-        tab.invoke("read_window", json!({ "top": 2, "rows": 2 }))
-            .await
-            .unwrap(),
-        to_value(desktop.host.read_window(2, 2))
-    );
+    let answer = tab
+        .invoke("read_window", json!({ "top": 2, "rows": 2 }))
+        .await
+        .unwrap();
+    let desktop_answer = to_value(desktop.host.read_window(2, 2));
+    assert_eq!(dated_as_desktop(answer, &desktop_answer), desktop_answer);
 
     // Search, and the rows of SHAs.
     for query in ["commit 2", "kept", "Ada", "no such text"] {
+        let answer = tab
+            .invoke("search_history", json!({ "query": query }))
+            .await
+            .unwrap();
+        let desktop_answer = to_value(desktop.host.search_history(query));
         assert_eq!(
-            tab.invoke("search_history", json!({ "query": query }))
-                .await
-                .unwrap(),
-            to_value(desktop.host.search_history(query)),
+            dated_as_desktop(answer, &desktop_answer),
+            desktop_answer,
             "{query}"
         );
     }
@@ -1284,33 +1329,43 @@ async fn each_read_the_browser_asks_is_answered_as_the_desktop_host_answers_it()
 
     // Selecting each row: the selection with its operations, and the lineage in the window.
     for row in 0..shas.len() {
+        let answer = tab
+            .invoke("select_row", json!({ "row": row }))
+            .await
+            .unwrap();
+        let desktop_answer = to_value(desktop.host.select_row(row));
         assert_eq!(
-            tab.invoke("select_row", json!({ "row": row }))
-                .await
-                .unwrap(),
-            to_value(desktop.host.select_row(row)),
+            dated_as_desktop(answer, &desktop_answer),
+            desktop_answer,
             "row {row}"
         );
+        let answer = tab.invoke("selection", json!({})).await.unwrap();
+        let desktop_answer = to_value(desktop.host.selection());
         assert_eq!(
-            tab.invoke("selection", json!({})).await.unwrap(),
-            to_value(desktop.host.selection())
+            dated_as_desktop(answer, &desktop_answer),
+            desktop_answer,
+            "row {row}"
         );
+        let answer = tab
+            .invoke("read_window", json!({ "top": 0, "rows": 50 }))
+            .await
+            .unwrap();
+        let desktop_answer = to_value(desktop.host.read_window(0, 50));
         assert_eq!(
-            tab.invoke("read_window", json!({ "top": 0, "rows": 50 }))
-                .await
-                .unwrap(),
-            to_value(desktop.host.read_window(0, 50))
+            dated_as_desktop(answer, &desktop_answer),
+            desktop_answer,
+            "row {row}"
         );
     }
     tab.invoke("deselect", json!({})).await.unwrap();
     desktop.host.deselect();
     assert_eq!(tab.invoke("selection", json!({})).await, Ok(Value::Null));
-    assert_eq!(
-        tab.invoke("read_window", json!({ "top": 0, "rows": 50 }))
-            .await
-            .unwrap(),
-        to_value(desktop.host.read_window(0, 50))
-    );
+    let answer = tab
+        .invoke("read_window", json!({ "top": 0, "rows": 50 }))
+        .await
+        .unwrap();
+    let desktop_window = to_value(desktop.host.read_window(0, 50));
+    assert_eq!(dated_as_desktop(answer, &desktop_window), desktop_window);
 
     // The changed files of a commit, the stash, and the working directory, and each file's diff.
     for sha in [head.as_str(), first.as_str(), stash.as_str(), workdir] {
