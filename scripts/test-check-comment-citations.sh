@@ -3,8 +3,9 @@
 # Self-test of scripts/check-comment-citations.sh.
 #
 # Each case of the table below builds a throwaway git repository under a temporary directory with
-# one file, added to the index, runs the check against it, and asserts the exit code and, for a
-# failing case, the file and line the check names. A row reads
+# one file and the two blob lists, which pin .githooks/pre-push and AGENTS.md, added to the index,
+# runs the check against it, and asserts the exit code and, for a failing case, the file and line
+# the check names. A row reads
 #     <pass or fail> | <path> | <the file's text, its lines joined by \n> | <file:line or ->
 # The table writes a '#' and a number as '#{n}', which the case writes with a number, so that the
 # check run on this repository reads no citation in this file. Beside the table: a file new and
@@ -40,12 +41,12 @@ fail | src-web/src/A.svelte | <!--\n  the layout of #{9}\n--> | src-web/src/A.sv
 fail | .github/workflows/m.yml | jobs:\n  m:\n    # tried on two repositories (#{11}) | .github/workflows/m.yml:3
 fail | nuc.toml | # see #{12}\nminimum = "0.15.0" | nuc.toml:1
 fail | .devcontainer/Dockerfile | FROM debian\n# see #{12} | .devcontainer/Dockerfile:2
-fail | .githooks/pre-push | #!/bin/sh\n# see #{12} | .githooks/pre-push:2
+fail | .githooks/m | #!/bin/sh\n# see #{12} | .githooks/m:2
 fail | scripts/m.sh | # see #{1}. | scripts/m.sh:1
 fail | scripts/m.sh | # the pull request PR#{12} | scripts/m.sh:1
 fail | scripts/m.sh | # as nuc#{78} decides | scripts/m.sh:1
 fail | scripts/m.sh | # an open backlog issue, #{70} | scripts/m.sh:1
-fail | AGENTS.md | Prose.\n<!-- Clause 9, from #{40}. --> | AGENTS.md:2
+fail | README.md | Prose.\n<!-- Clause 9, from #{40}. --> | README.md:2
 pass | scripts/m.sh | # Measures Q-3 of docs/SPECIFICATION.md. | -
 pass | crates/a/src/lib.rs | // as hivevm/nuc#{78} decides | -
 pass | crates/a/src/lib.rs | #[test]\nfn t() {} | -
@@ -61,9 +62,11 @@ pass | scripts/m.sh | # see CONTRIBUTING.md (#{7}-take-up) | -
 pass | scripts/m.sh | # the entity &#{35}; | -
 pass | scripts/m.sh | #!/bin/sh #{1}\ntrue | -
 pass | docs/m.sh | # see #{11} | -
-pass | AGENTS.md | See [the take-up](#{7}-take-up), as #{73} did. | -
-pass | AGENTS.md | ```\n<!-- see #{40} -->\n``` | -
+pass | README.md | See [the take-up](#{7}-take-up), as #{73} did. | -
+pass | README.md | ```\n<!-- see #{40} -->\n``` | -
 pass | LICENSE | Copyright #{1} | -
+pass | .githooks/pre-push | #!/bin/sh\n# see #{12} | -
+pass | AGENTS.md | Prose.\n<!-- Clause 9, from #{40}. --> | -
 TABLE
 
 # repo <name> — a fresh fixture repository under $work, printed as its path.
@@ -72,6 +75,15 @@ repo() {
   mkdir -p "$dir"
   git -C "$dir" init -q -b main
   echo "$dir"
+}
+
+# pins <dir> — the two blob lists of a fixture: .githooks/nuc.blobs pins the hook pre-push, and
+# docs/adr/NUC.blobs pins AGENTS.md, each by a blob the check does not compare.
+pins() {
+  mkdir -p "$1/.githooks" "$1/docs/adr"
+  printf 'release v0.15.0\n%s pre-push\nrule hook/push-checks\n' "$(printf '0%.0s' {1..40})" \
+    > "$1/.githooks/nuc.blobs"
+  printf '%s AGENTS.md\n' "$(printf '1%.0s' {1..40})" > "$1/docs/adr/NUC.blobs"
 }
 
 # run_check <dir> [args...] — the check against the fixture; sets out and rc.
@@ -105,13 +117,14 @@ while IFS= read -r line; do
   text="$(sed -E 's/#\{([0-9]+)\}/#\1/g' <<< "$text")"
   d="$(repo "case-$n")"
   fixture "$d"
+  pins "$d"
   mkdir -p "$d/$(dirname "$path")"
   printf '%b\n' "$text" > "$d/$path"
   git -C "$d" add -A
   run_check "$d"
   expect "row $n: $verdict $path: $text" "$verdict" "$at"
 done <<< "$cases"
-check "the table holds its cases" test "$n" -ge 39
+check "the table holds its cases" test "$n" -ge 41
 
 d="$(repo untracked)"
 printf '# see #%s\n' 12 > "$d/new.sh"

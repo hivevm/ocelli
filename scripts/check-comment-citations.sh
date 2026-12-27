@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 #
 # Check: no comment cites a feature spec, an issue, or a pull request of this repository by a bare
-# '#<n>' (docs/CONVENTIONS.md, "A comment says why"). A spec closes, and so do an issue and a pull
-# request, and then the number stops meaning anything to a reader, while a goal or an ADR stays.
-# An issue still open, such as one of the backlog, fails too: it closes in its turn, and the check
-# needs no host to tell which is open.
+# '#<n>' (the rule is this header; docs/CONVENTIONS.md, "A comment says why", gives the reason). A
+# spec closes, and so do an issue and a pull request, and then the number stops meaning anything to
+# a reader, while a goal or an ADR stays. An issue still open, such as one of the backlog, fails
+# too: it closes in its turn, and the check needs no host to tell which is open.
 #
-# It reads the comment lines of each file git lists outside docs/, tracked or new and not ignored:
+# It reads the comment lines of each file git lists outside docs/, tracked or new and not ignored,
+# but a file a blob list pins, which this project may not edit, as the rule comments/width of nuc
+# skips one: a hook .githooks/nuc.blobs names, and a file docs/adr/NUC.blobs names, AGENTS.md too:
 #   - '#' after the indentation in .sh, .bash, .yml, .yaml, .toml, Dockerfile, CODEOWNERS,
 #     .gitignore, .gitattributes, .editorconfig, and the files of .githooks/, a shebang on line 1
 #     excepted;
@@ -15,14 +17,19 @@
 #   - both of those, and a block from a line that starts with '<!--' to its '-->', in .svelte and
 #     .html;
 #   - such a '<!--' block in .md, outside fenced code. Markdown prose is no comment.
-# A comment after code on its line is not read, as the rule comments/width of nuc reads none: a
-# '#' or a '//' in a string would read as one.
+# A file whose name matches none of these, such as crates/git/tests/git2_unwraps.txt and
+# crates/git/tests/developer-config/git/config, is not read. A line of a heredoc body or of a YAML
+# block scalar that starts with '#' after its indentation is read as a comment, since the check
+# parses no file. A comment after code on its line is not read, as the rule comments/width of nuc
+# reads none: a '#' or a '//' in a string would read as one.
 #
 # A bare '#<n>' is a '#' and a number not starting with 0, with no letter, digit, '_', or '-' after
 # it, alone or in brackets. These pass: a citation of another repository, 'owner/repo#<n>'; a '#'
-# after a word with a slash, such as a link's fragment; a colour, such as '#1e1e2e' or one of
-# digits from 0; a Markdown anchor, '#<n>-<slug>'; an HTML entity, '&#<n>;'. A repository named
-# without its owner, 'repo#<n>', fails, since a reader cannot tell which one it is.
+# after a word with a slash, such as a link's fragment; a colour with a letter in it, such as
+# '#1e1e2e', or one of digits that starts with 0; a Markdown anchor, '#<n>-<slug>'; an HTML entity,
+# '&#<n>;'. A colour of digits alone that starts with 1 to 9 fails, as it is a bare '#<n>' to the
+# check, and so does a repository named without its owner, 'repo#<n>', since a reader cannot tell
+# which one it is.
 #
 # Usage:
 #     scripts/check-comment-citations.sh [--root <dir>]   (the root defaults to the repository)
@@ -42,10 +49,22 @@ rest_args "${BASH_SOURCE[0]}" "$usage" 0 "${ARGS[@]}"
 git rev-parse --is-inside-work-tree >/dev/null 2>&1 \
   || { echo "Comment citations: '$ROOT' is no git repository." >&2; exit 2; }
 
+# The files the blob lists pin, which this project may not edit: a hook of .githooks/nuc.blobs, and
+# a file of docs/adr/NUC.blobs, AGENTS.md at the root and each other one under docs/adr/. A line of
+# a list that is no '<blob> <name>' pins nothing.
+declare -A pinned=()
+while read -r blob name _; do
+  [[ "$blob" =~ ^[0-9a-f]{40}$ && -n "$name" ]] && pinned[".githooks/$name"]=1
+done < <(cat .githooks/nuc.blobs 2>/dev/null)
+while read -r blob name _; do
+  [[ "$blob" =~ ^[0-9a-f]{40}$ && -n "$name" ]] || continue
+  if [[ "$name" == AGENTS.md ]]; then pinned[AGENTS.md]=1; else pinned["docs/adr/$name"]=1; fi
+done < <(cat docs/adr/NUC.blobs 2>/dev/null)
+
 # The files of each kind of comment: hash, slash, markup (slash and '<!--'), markdown ('<!--').
 hash=() slash=() markup=() markdown=()
 while IFS= read -r -d '' f; do
-  [[ "$f" == docs/* || -L "$f" || ! -f "$f" ]] && continue
+  [[ "$f" == docs/* || -n "${pinned[$f]-}" || -L "$f" || ! -f "$f" ]] && continue
   case "$f" in
     *.sh | *.bash | *.yml | *.yaml | *.toml | Dockerfile | */Dockerfile | CODEOWNERS | */CODEOWNERS \
       | .gitignore | */.gitignore | .gitattributes | */.gitattributes | .editorconfig | .githooks/*)
@@ -122,7 +141,7 @@ findings="$(
 if [[ -n "$findings" ]]; then
   echo "Comment citations: a comment cites a feature spec, an issue, or a pull request of this" \
     "repository by a bare '#<n>', which means nothing once it closes; cite the goal or the ADR" \
-    "instead, or another repository as 'owner/repo#<n>' (docs/CONVENTIONS.md):" >&2
+    "instead, or another repository as 'owner/repo#<n>':" >&2
   while IFS= read -r l; do printf '  - %s\n' "$l"; done <<< "$findings" >&2
   exit 1
 fi
