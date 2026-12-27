@@ -46,6 +46,7 @@ fail | scripts/m.sh | # see #{1}. | scripts/m.sh:1
 fail | scripts/m.sh | # the pull request PR#{12} | scripts/m.sh:1
 fail | scripts/m.sh | # as nuc#{78} decides | scripts/m.sh:1
 fail | scripts/m.sh | # an open backlog issue, #{70} | scripts/m.sh:1
+fail | src-web/src/a.css | /* the grey #{333} */ | src-web/src/a.css:1
 fail | README.md | Prose.\n<!-- Clause 9, from #{40}. --> | README.md:2
 pass | scripts/m.sh | # Measures Q-3 of docs/SPECIFICATION.md. | -
 pass | crates/a/src/lib.rs | // as hivevm/nuc#{78} decides | -
@@ -124,7 +125,7 @@ while IFS= read -r line; do
   run_check "$d"
   expect "row $n: $verdict $path: $text" "$verdict" "$at"
 done <<< "$cases"
-check "the table holds its cases" test "$n" -ge 41
+check "the table holds its cases" test "$n" -ge 42
 
 d="$(repo untracked)"
 printf '# see #%s\n' 12 > "$d/new.sh"
