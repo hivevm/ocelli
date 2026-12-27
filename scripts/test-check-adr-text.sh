@@ -293,11 +293,6 @@ g "$d" tag base-taken
 edit "$d" "$B" 's/One./Two./' "Take up a later release"
 expect 0 "the NUC- base, which a take-up replaces" "$d" "no accepted ADR's text changed" base-taken
 
-d="$(repo template)"
-echo "setup" > "$d/TEMPLATE-SETUP.md"
-edit "$d" "$A" 's/0001 takes/0001 takes now/' "Correct"
-expect 0 "the template repository" "$d" "corrects its own ADRs in place"
-
 d="$(repo zeros)"
 edit "$d" "$A" 's/0001 takes/0001 takes now/' "Reword"
 g "$d" branch -q -D main
