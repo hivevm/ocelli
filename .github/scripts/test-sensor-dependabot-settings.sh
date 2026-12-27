@@ -9,7 +9,7 @@
 # other case is one setting that differs. What the --jq expression makes of GitHub's JSON is not
 # run here, since it needs gh; that is review.
 #
-# Verifies: NUC-checks-are-bash
+# Verifies: NUC-checks-run-by-nuc
 # Inputs: .github/scripts/sensor-dependabot-settings.sh .agents/lib/
 #
 # Usage:

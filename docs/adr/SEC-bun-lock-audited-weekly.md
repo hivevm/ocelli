@@ -19,7 +19,7 @@ dependency graph reads them, and Dependabot reports and moves them.
 needs no install. With `--audit-level=high` it exits 1 on an advisory of high or critical
 severity, and 0 otherwise. It needs the network. A check of `nuc gate` that needs the network
 would refuse work for a reason the work does not have
-([NUC-checks-are-bash §7](NUC-checks-are-bash.md)). A workflow that is no gate runs on its own
+([NUC-checks-run-by-nuc §5](NUC-checks-run-by-nuc.md)). A workflow that is no gate runs on its own
 schedule, as `measure.yml` does.
 
 No goal of the specification names the advisories of a dependency. The decision closes a gap
