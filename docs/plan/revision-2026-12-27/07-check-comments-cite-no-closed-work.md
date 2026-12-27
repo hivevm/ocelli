@@ -3,7 +3,7 @@
 ## What to build
 
 #73 found comments in `scripts/`, the workflows, `crates/measure`, and a self-test that cited
-feature specs #11 and #27, which had closed: `0073590` answered the review of #73, which found
+feature specs #11 and #27, which had closed. `0073590` answered the review of #73, which found
 the citations `98793ce` had missed. A spec closes, so its number stops meaning anything to a
 reader, while a goal or an ADR stays. No check would have caught it.
 

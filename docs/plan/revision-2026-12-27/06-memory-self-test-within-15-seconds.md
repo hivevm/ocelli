@@ -2,12 +2,12 @@
 
 ## What to build
 
-`nuc gate` runs its checks side by side, and `scripts/test-measure-memory.sh` is among the
-slowest of them: with the build cached, as before most pushes, the self-test took 61 to 71 s
-against the build's 51 s on 2026-12-27. No commit in scope changed what the measurement samples
-or when it settles. The self-test runs stand-ins of the desktop application through
-`scripts/measure-memory.sh`, which samples once a second and needs `OCELLI_MEMORY_SETTLE`
-samples, 10 by default, before a sum counts as settled.
+`nuc gate` runs its checks side by side, and `scripts/test-measure-memory.sh` is among the slowest
+of them: with the build cached, as before most pushes, the self-test took 61 to 63 s against the
+build's 51 s on 2026-12-27, and 71 s beside an uncached build of 86 s. No commit in scope changed
+what the measurement samples or when it settles. The self-test runs stand-ins of the desktop
+application through `scripts/measure-memory.sh`, which samples once a second and needs
+`OCELLI_MEMORY_SETTLE` samples, 10 by default, before a sum counts as settled.
 
 The self-test takes its time from a shorter settle and a shorter sampling interval that the
 measurement reads from its environment, so that it decides the same cases in a fraction of the
