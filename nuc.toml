@@ -75,10 +75,12 @@ not_gates = [
 # The lanes of a change by its paths (NUC-changes-take-three-lanes §1): a change of routine paths
 # alone gets no review, and one that touches a risky path gets a review of its design note first.
 # The risky paths are the security core: the server's authentication, TLS, and root
-# (SEC-localhost-tls-session-cookie, SEC-server-root-confinement), the git adapter's confinement
-# (SEC-server-root-confinement), the guard before every write (GIT-writes-what-git-writes), and its
-# remotes (GIT-remotes-through-libgit2-transports), the webview's configuration
-# (SEC-no-egress-hardened-webview), and the release workflow (OPS-tag-builds-draft-release).
+# (SEC-localhost-tls-session-cookie, SEC-server-root-confinement), and what its socket lets leave it
+# (SEC-server-root-confinement), the git adapter's confinement (SEC-server-root-confinement), the
+# guard before every write (GIT-writes-what-git-writes), and its remotes
+# (GIT-remotes-through-libgit2-transports), the webview's configuration
+# (SEC-no-egress-hardened-webview), and the release workflow with the Flatpak manifest and its
+# sandbox permissions (OPS-tag-builds-draft-release).
 [lanes]
 routine = [".devcontainer/devcontainer-lock.json"]
 risky = [
@@ -88,7 +90,10 @@ risky = [
   "crates/git/src/remote.rs",
   "crates/server/src/auth.rs",
   "crates/server/src/root.rs",
+  "crates/server/src/socket.rs",
+  "crates/server/src/socket/**",
   "crates/server/src/tls.rs",
+  "flatpak/**",
   "src-tauri/tauri.conf.json",
 ]
 
