@@ -1,7 +1,7 @@
 #!/bin/sh
 #
 # Installs the nuc of one release, verified against the checksums the caller carries (copied from
-# release/ of hivevm/nuc-tools v0.15.0, this citation aside). The GitHub Action runs it with the
+# release/ of hivevm/nuc-tools v0.16.2, this citation aside). The GitHub Action runs it with the
 # SHA256SUMS and the VERSION its release commit holds, and hivevm/features carries a copy for its
 # Feature; a binary whose checksum differs is deleted and the installation fails.
 #

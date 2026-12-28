@@ -12,7 +12,7 @@ name: Checks
 #
 # ShellCheck, which a check of nuc.toml needs, ships preinstalled on the GitHub-hosted runner image.
 # The git hooks hand their work to nuc, and nuc gate runs the checks, so the job installs nuc first,
-# verified against the checksums of its release (NUC-hooks-run-nuc §4).
+# verified against the checksums of its release (NUC-hooks-and-index-run-nuc §4).
 #
 # The job sets up Ocelli's toolchain first, the desktop host's Linux libraries, the pinned Rust
 # toolchain, and Bun, since nuc gate runs scripts/check-build.sh, the build, test, and lint gate
@@ -21,7 +21,8 @@ name: Checks
 # Every action is pinned to a full commit SHA with its version as a comment, and Dependabot keeps
 # the pins current (SEC-actions-pinned-to-sha). So nuc comes by the installer of its release, with
 # the checksums committed under .github/nuc/, and not by the Action of hivevm/nuc-tools: a pin of
-# that Action moves to a source commit, which installs nothing (NUC-hooks-run-nuc, Latitude).
+# that Action moves to a source commit, which installs nothing
+# (NUC-hooks-and-index-run-nuc, Latitude).
 # Dependabot does not move .github/nuc/: its pull request for the nuc Feature of the Dev Container
 # fails .github/scripts/check-nuc-release.sh until it carries that release's VERSION and
 # SHA256SUMS too.
@@ -67,7 +68,9 @@ permissions:
 # commit there keeps a result of its own, and the event name keeps a scheduled run out of the group
 # of the pushes.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  group: >-
+    ${{ github.workflow }}-${{ github.event_name }}-${{
+    github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -91,7 +94,8 @@ jobs:
           fetch-depth: 0
       - name: Install nuc, which the git hooks hand their work to
         run: |
-          sh .github/nuc/install-nuc.sh .github/nuc/SHA256SUMS .github/nuc/VERSION "$RUNNER_TEMP/nuc-bin"
+          sh .github/nuc/install-nuc.sh \
+            .github/nuc/SHA256SUMS .github/nuc/VERSION "$RUNNER_TEMP/nuc-bin"
           echo "$RUNNER_TEMP/nuc-bin" >> "$GITHUB_PATH"
       # The desktop host links against WebKitGTK on Linux; the workspace does not compile
       # without these libraries (ARCH-tauri-desktop-host). A test of the git adapter starts sshd.
@@ -124,4 +128,6 @@ jobs:
           HAND_OFF_BASE: ${{ github.event.pull_request.base.sha }}
           # On a push to main scripts/check-adr-text.sh reads the commits since the previous tip; a
           # force push leaves that tip unknown to the clone.
-          ADR_TEXT_BASE: ${{ github.event_name == 'push' && !github.event.forced && github.event.before || '' }}
+          ADR_TEXT_BASE: >-
+            ${{ github.event_name == 'push' && !github.event.forced
+            && github.event.before || '' }}

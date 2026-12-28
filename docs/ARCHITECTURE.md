@@ -6,7 +6,7 @@
 > is updated in the same change as the structure it describes
 > ([NUC-documents-are-fixed](adr/NUC-documents-are-fixed.md)).
 >
-> **Last design revision:** 2026-12-27, due after 50 changes. The revision that took the count
+> **Last design revision:** 2026-12-27, due after 150 changes. The revision that took the count
 > moves the date; the number is this project's to set; a sensor counts the changes outside
 > `docs/` since the commit that set the date, leaves out those a closed spec covers, and says when
 > the next is due
@@ -52,9 +52,10 @@ The host crosses the boundary through its adapter alone: what the host reads and
 that call it, on GitHub under `.github/`. The core of the template, the git hooks and the scripts
 of the skills with their library, and in a project its own scripts under `scripts/`, needs git
 and bash alone ([NUC-host-is-an-adapter](adr/NUC-host-is-an-adapter.md)). Its hooks hand their
-work to `nuc` where it is installed ([NUC-hooks-run-nuc](adr/NUC-hooks-run-nuc.md)). `nuc` runs
-the checks and sensors of the list it carries for the template release the tree names, and
-beside them the checks `nuc.toml` declares as `[[check]]` tables
+work to `nuc` where it is installed
+([NUC-hooks-and-index-run-nuc](adr/NUC-hooks-and-index-run-nuc.md)). `nuc` runs the checks and
+sensors of the list it carries for the template release the tree names, and beside them the
+checks `nuc.toml` declares as `[[check]]` tables
 ([NUC-checks-run-by-nuc](adr/NUC-checks-run-by-nuc.md)).
 
 ## Building blocks

@@ -7,7 +7,7 @@
 # Feature with a version of its own on either side of nuc's, so a check that reads another entry is
 # seen. 0.10.0 beside 0.9.0 shows that releases compare by number.
 #
-# Verifies: NUC-hooks-run-nuc
+# Verifies: NUC-hooks-and-index-run-nuc
 # Inputs: .github/scripts/check-nuc-release.sh .agents/lib/
 #
 # Usage:

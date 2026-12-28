@@ -4,8 +4,9 @@
 # an older one.
 #
 # Three files name a release: .devcontainer/devcontainer-lock.json for the Dev Container,
-# .github/nuc/VERSION for CI, and .githooks/nuc.blobs for the hooks (NUC-hooks-run-nuc §2, §4).
-# Dependabot moves the first alone, and the local hooks and CI would then run different binaries.
+# .github/nuc/VERSION for CI, and .githooks/nuc.blobs for the hooks
+# (NUC-hooks-and-index-run-nuc §2, §4). Dependabot moves the first alone, and the local hooks and
+# CI would then run different binaries.
 # The check also fails where one of the three names no release X.Y.Z. It stands in the host's
 # adapter since it reads the host's files (NUC-host-is-an-adapter §2).
 #

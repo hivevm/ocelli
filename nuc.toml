@@ -1,13 +1,15 @@
-# The nuc the git hooks hand their work to (NUC-hooks-run-nuc §3): the minimum release, at least
-# the one the shims under .githooks/ come from, and the rules it runs: every hook/ rule of it, none
-# of which a project removes, each rule of the list nuc carries for the template release, and
-# comments/width, which this project turns on to hold comment lines to 100 columns.
-minimum = "0.15.0"
+# The nuc the git hooks hand their work to (NUC-hooks-and-index-run-nuc §3): the minimum release,
+# at least the one the shims under .githooks/ come from, and the rules it runs: every hook/ rule of
+# it, none of which a project removes, and each rule of the list nuc carries for the template
+# release.
+minimum = "0.16.2"
 rules = [
   "boundary/core",
   "budget/list",
   "budget/size",
   "checks/declared",
+  "comments/proto",
+  "comments/python",
   "comments/width",
   "devcontainer/definition",
   "devcontainer/git-settings",
@@ -23,7 +25,6 @@ rules = [
   "docs/adr-refs",
   "docs/adr-supersessions",
   "docs/base-blobs",
-  "docs/check-lists",
   "docs/check-tables",
   "docs/links",
   "docs/opens-no-issue",
@@ -49,11 +50,14 @@ rules = [
   "hook/push-to-main",
   "hooks/pin",
   "hooks/toml",
+  "shell/grep-q-pipefail",
   "shell/mode",
+  "shell/sed-in-place",
   "traceability/citations",
   "traceability/coverage",
   "traceability/criteria",
   "traceability/sensor-tests",
+  "workflows/width",
 ]
 
 # The workflows that are no gate (nuc 0.13.0): release.yml builds and publishes the installers on
@@ -68,14 +72,30 @@ not_gates = [
   ".github/workflows/release.yml",
 ]
 
+# The lanes of a change by its paths (NUC-changes-take-three-lanes §1): a change of routine paths
+# alone gets no review, and one that touches a risky path gets a review of its design note first.
+# The risky paths are the security core: the server's authentication, TLS, and root
+# (SEC-localhost-tls-session-cookie, SEC-server-root-confinement), the git adapter's confinement
+# (SEC-server-root-confinement), the guard before every write (GIT-writes-what-git-writes), and its
+# remotes (GIT-remotes-through-libgit2-transports), the webview's configuration
+# (SEC-no-egress-hardened-webview), and the release workflow (OPS-tag-builds-draft-release).
+[lanes]
+routine = [".devcontainer/devcontainer-lock.json"]
+risky = [
+  ".github/workflows/release.yml",
+  "crates/git/src/confine.rs",
+  "crates/git/src/guard.rs",
+  "crates/git/src/remote.rs",
+  "crates/server/src/auth.rs",
+  "crates/server/src/root.rs",
+  "crates/server/src/tls.rs",
+  "src-tauri/tauri.conf.json",
+]
+
 # The checks the list does not carry, which nuc gate runs beside it: the self-tests of the scripts
 # under .agents/ and .github/scripts/, and ShellCheck on those scripts; then the project's own:
 # the checks, self-tests, and measurements under scripts/ and .github/scripts/, and ShellCheck on
 # them.
-
-[[check]]
-label = "Normalize map self-test (skill)"
-run = ["bash", ".agents/skills/normalize/test-remap.sh"]
 
 [[check]]
 label = "Repository settings sensor self-test (adapter)"
@@ -85,8 +105,7 @@ run = ["bash", ".github/scripts/test-sensor-repo-settings.sh"]
 label = "ShellCheck"
 run = [
   "shellcheck", "-x",
-  ".agents/lib/bash.sh", ".agents/lib/pin.sh", ".agents/lib/root.sh", ".agents/lib/selftest.sh",
-  ".agents/skills/normalize/remap.sh", ".agents/skills/normalize/test-remap.sh",
+  ".agents/lib/bash.sh", ".agents/lib/root.sh", ".agents/lib/selftest.sh",
   ".github/scripts/sensor-repo-settings.sh", ".github/scripts/test-sensor-repo-settings.sh",
 ]
 
