@@ -264,8 +264,8 @@ rule of the list `nuc` carries for the template release, which `nuc gate` runs i
 `.agents/`, `.github/`, and `scripts/`, their self-tests, and the project's own checks. The Dev
 Container installs `nuc` by its Feature, and CI by the Action of `hivevm/nuc-tools`, pinned by
 commit SHA as the project pins every action, as the ADR's latitude says. Dependabot moves the lock
-of the Feature and the pin of the Action in pull requests of their own, so the two may name
-different releases for a while. Each must be no older than the `minimum`: the rule
+of the Feature and the pin of the Action in separate pull requests, so the two may name different
+releases for a while. Each must be no older than the `minimum`: the rule
 `devcontainer/nuc` holds the lock to it, and a `nuc` older than it refuses `nuc.toml` in CI.
 Outside the Dev Container, install it from the
 [releases](https://github.com/hivevm/nuc-tools/releases).
@@ -273,7 +273,8 @@ With one too old, every hook that asks it refuses in a key, such as `[config/tom
 `nuc`, the hooks guard `main`, as in `[shim/pre-commit:absent-main]`. They pass the rest with a
 warning, as in `[shim/pre-commit:absent]`, and leave the checks to CI on the pull request
 ([NUC-hooks-and-index-run-nuc §7](docs/adr/NUC-hooks-and-index-run-nuc.md)). A newer release
-replaces the hooks and the blob list from its `shims/` in one change, and the `minimum` with them.
+replaces the hooks and the blob list from its `shims/` in one change, and the `minimum` and the
+pin of the Action in `checks.yml` with them.
 
 A running Dev Container takes up such a change before its next rebuild without a restart. The
 Dockerfile puts `~/.local/bin` first on the `PATH`, so a release installed there wins over the
