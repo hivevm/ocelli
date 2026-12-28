@@ -277,6 +277,17 @@ warning, as in `[shim/pre-commit:absent]`, and leave the checks to CI on the pul
 ([NUC-hooks-and-index-run-nuc §7](docs/adr/NUC-hooks-and-index-run-nuc.md)). A newer release
 replaces the hooks and the blob list from its `shims/` in one change, and the `minimum` with them.
 
+A running Dev Container takes up such a change before its next rebuild without a restart. The
+Feature installs `nuc` into `/usr/local/bin`, and the Dockerfile puts `~/.local/bin` before it on
+the `PATH`, so a release installed there wins until a rebuild starts without it. The installer
+verifies it against the checksums under `.github/nuc/`, and the second command sets the merge
+driver that `postStartCommand` sets only on the next start:
+
+```sh
+sh .github/nuc/install-nuc.sh .github/nuc/SHA256SUMS .github/nuc/VERSION ~/.local/bin
+git config merge.adr-index.driver 'nuc hook merge-adr-index %O %A %B %S %X %Y'
+```
+
 `merge.ff false` makes every merge a merge commit, so that any merge on `main` is a merge commit
 the `pre-merge-commit` hook refuses, and any other merge one it gates; a fast-forward would make
 no commit and run no hook. A `feat/` branch carries no merge commit
