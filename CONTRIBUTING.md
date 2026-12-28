@@ -89,13 +89,11 @@ nuc.toml              # the minimum nuc the hooks need, the rules it runs: the h
                       # builds on macOS and Windows; measure.yml measures weekly; audit.yml
                       # audits bun.lock weekly; release.yml releases on a tag; nuc.toml names
                       # the last four under not_gates
-.github/nuc/          # the installer of nuc's release and its checksums, for checks.yml
 .github/              # Dependabot, issue & pull request templates, code owners, and the scripts of
                       # the adapter under .github/scripts/: the sensor of the repository settings,
-                      # the check that CI and the Dev Container install one release of nuc, the
-                      # check that Dependabot keeps the actions and bun.lock current and the nuc
-                      # Feature out of the devcontainers group, the sensor of Dependabot's alerts
-                      # and security updates, and the check that bun.lock is audited weekly
+                      # the check that Dependabot keeps the actions and bun.lock current, the
+                      # sensor of Dependabot's alerts and security updates, and the check that
+                      # bun.lock is audited weekly
 .devcontainer/        # Dev Container definition (Dockerfile + Features)
 .vscode/              # shared editor settings
 .editorconfig         # editor-neutral formatting baseline
@@ -264,27 +262,33 @@ Its `rules` turn on every `hook/` rule, none of which a project removes. They al
 rule of the list `nuc` carries for the template release, which `nuc gate` runs itself. Its
 `[[check]]` tables declare the checks the list does not carry: ShellCheck on the scripts under
 `.agents/`, `.github/`, and `scripts/`, their self-tests, and the project's own checks. The Dev
-Container installs `nuc` by its Feature, and CI by the installer and checksums of its release
-under [`.github/nuc/`](.github/nuc/), since the project pins actions by commit SHA, as the ADR's
-latitude says.
-[`.github/scripts/check-nuc-release.sh`](.github/scripts/check-nuc-release.sh) fails where the two
-name different releases, or the hooks a newer one. Dependabot moves the Feature alone, so its pull
-request is red until it carries the release's `VERSION` and `SHA256SUMS` too. Outside
-the Dev Container, install it from the [releases](https://github.com/hivevm/nuc-tools/releases).
+Container installs `nuc` by its Feature, and CI by the Action of `hivevm/nuc-tools`, pinned by
+commit SHA as the project pins every action, as the ADR's latitude says. Dependabot moves the lock
+of the Feature and the pin of the Action in separate pull requests, so the two may name different
+releases for a while. Each must be no older than the `minimum`: the rule
+`devcontainer/nuc` holds the lock to it, and a `nuc` older than it refuses `nuc.toml` in CI.
+Outside the Dev Container, install it from the
+[releases](https://github.com/hivevm/nuc-tools/releases).
 With one too old, every hook that asks it refuses in a key, such as `[config/toml:old]`. Without
 `nuc`, the hooks guard `main`, as in `[shim/pre-commit:absent-main]`. They pass the rest with a
 warning, as in `[shim/pre-commit:absent]`, and leave the checks to CI on the pull request
 ([NUC-hooks-and-index-run-nuc §7](docs/adr/NUC-hooks-and-index-run-nuc.md)). A newer release
-replaces the hooks and the blob list from its `shims/` in one change, and the `minimum` with them.
+replaces the hooks and the blob list from its `shims/` in one change, and the `minimum` and the
+pin of the Action in `checks.yml` with them.
 
 A running Dev Container takes up such a change before its next rebuild without a restart. The
 Dockerfile puts `~/.local/bin` first on the `PATH`, so a release installed there wins over the
-Feature's until a rebuild starts without it. The installer verifies it against the checksums
-under `.github/nuc/`, and the second command sets the merge driver that `postStartCommand` sets
-only on the next start:
+Feature's until a rebuild starts without it. The commands fetch the release the `minimum` of
+`nuc.toml` names, verify it against its checksums and its build attestation, and install it there.
+The last one sets the merge driver that `postStartCommand` sets only on the next start:
 
 ```sh
-sh .github/nuc/install-nuc.sh .github/nuc/SHA256SUMS .github/nuc/VERSION ~/.local/bin
+v="$(sed -n 's/^minimum = "\(.*\)"$/\1/p' nuc.toml)" && a="nuc-$(uname -m)-unknown-linux-musl"
+d="$(mktemp -d)" && gh release download "v$v" -R hivevm/nuc-tools -D "$d" -p SHA256SUMS -p "$a"
+(cd "$d" && sha256sum -c --ignore-missing SHA256SUMS) \
+  && gh attestation verify "$d/$a" --repo hivevm/nuc-tools \
+    --signer-workflow hivevm/nuc-tools/.github/workflows/release.yml \
+  && install -m 755 "$d/$a" ~/.local/bin/nuc
 git config merge.adr-index.driver 'nuc hook merge-adr-index %O %A %B %S %X %Y'
 ```
 

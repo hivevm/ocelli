@@ -288,9 +288,8 @@ golden path and the test pattern an agent copies from are named here.
   starts `release.yml`, which attaches the desktop application's installers for the three systems
   and a Flatpak bundle, from the manifest in `flatpak/`, to a draft release the maintainer
   publishes ([OPS-tag-builds-draft-release](adr/OPS-tag-builds-draft-release.md)).
-  `checks.yml` installs the `nuc` release that `.github/nuc/VERSION` names, through
-  `.github/nuc/install-nuc.sh` against its checksums. `audit.yml` runs `bun audit` weekly on
-  `bun.lock`, a file GitHub's dependency graph does not read
+  `checks.yml` installs `nuc` by the Action of `hivevm/nuc-tools`, pinned by commit SHA.
+  `audit.yml` runs `bun audit` weekly on `bun.lock`, a file GitHub's dependency graph does not read
   ([SEC-bun-lock-audited-weekly](adr/SEC-bun-lock-audited-weekly.md)). `.github/dependabot.yml`
   moves the pinned actions ([SEC-actions-pinned-to-sha](adr/SEC-actions-pinned-to-sha.md)), the
   Dev Container's Features, and `bun.lock` monthly, the minor and patch updates of each in one

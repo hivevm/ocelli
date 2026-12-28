@@ -19,13 +19,10 @@ name: Checks
 # (ARCH-rust-typescript-by-nuc-gate). macOS and Windows build in platforms.yml beside it.
 #
 # Every action is pinned to a full commit SHA with its version as a comment, and Dependabot keeps
-# the pins current (SEC-actions-pinned-to-sha). So nuc comes by the installer of its release, with
-# the checksums committed under .github/nuc/, and not by the Action of hivevm/nuc-tools: a pin of
-# that Action moves to a source commit, which installs nothing
-# (NUC-hooks-and-index-run-nuc, Latitude).
-# Dependabot does not move .github/nuc/: its pull request for the nuc Feature of the Dev Container
-# fails .github/scripts/check-nuc-release.sh until it carries that release's VERSION and
-# SHA256SUMS too.
+# the pins current (SEC-actions-pinned-to-sha). The Action of hivevm/nuc-tools is pinned so too:
+# from nuc 0.16.1 on, the commit of a release tag carries that release's checksums, and the Action
+# installs nuc from it and puts it on the PATH (NUC-hooks-and-index-run-nuc, Latitude). It runs
+# 'nuc --version' to install; the gate step below runs nuc with the variables it sets.
 #
 # On a pull request nuc gate gets its range with --ci: the branch it goes into, its base, and
 # its head. The tests-kept, binding ADRs, plain rules, and review binding sensors read it, and the
@@ -93,10 +90,9 @@ jobs:
           submodules: recursive
           fetch-depth: 0
       - name: Install nuc, which the git hooks hand their work to
-        run: |
-          sh .github/nuc/install-nuc.sh \
-            .github/nuc/SHA256SUMS .github/nuc/VERSION "$RUNNER_TEMP/nuc-bin"
-          echo "$RUNNER_TEMP/nuc-bin" >> "$GITHUB_PATH"
+        uses: hivevm/nuc-tools@e3c12747b5b2f7e9775787af8679eb63033794ee # v0.16.2
+        with:
+          args: --version
       # The desktop host links against WebKitGTK on Linux; the workspace does not compile
       # without these libraries (ARCH-tauri-desktop-host). A test of the git adapter starts sshd.
       - name: Install the desktop host's Linux libraries and an SSH server

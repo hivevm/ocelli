@@ -75,10 +75,12 @@ not_gates = [
 # The lanes of a change by its paths (NUC-changes-take-three-lanes §1): a change of routine paths
 # alone gets no review, and one that touches a risky path gets a review of its design note first.
 # The risky paths are the security core: the server's authentication, TLS, and root
-# (SEC-localhost-tls-session-cookie, SEC-server-root-confinement), the git adapter's confinement
-# (SEC-server-root-confinement), the guard before every write (GIT-writes-what-git-writes), and its
-# remotes (GIT-remotes-through-libgit2-transports), the webview's configuration
-# (SEC-no-egress-hardened-webview), and the release workflow (OPS-tag-builds-draft-release).
+# (SEC-localhost-tls-session-cookie, SEC-server-root-confinement), and what its socket lets leave it
+# (SEC-server-root-confinement), the git adapter's confinement (SEC-server-root-confinement), the
+# guard before every write (GIT-writes-what-git-writes), and its remotes
+# (GIT-remotes-through-libgit2-transports), the webview's configuration
+# (SEC-no-egress-hardened-webview), and the release workflow with the Flatpak manifest and its
+# sandbox permissions (OPS-tag-builds-draft-release).
 [lanes]
 routine = [".devcontainer/devcontainer-lock.json"]
 risky = [
@@ -88,7 +90,10 @@ risky = [
   "crates/git/src/remote.rs",
   "crates/server/src/auth.rs",
   "crates/server/src/root.rs",
+  "crates/server/src/socket.rs",
+  "crates/server/src/socket/**",
   "crates/server/src/tls.rs",
+  "flatpak/**",
   "src-tauri/tauri.conf.json",
 ]
 
@@ -133,19 +138,10 @@ label = "Dependabot self-test (adapter)"
 run = ["bash", ".github/scripts/test-check-dependabot.sh"]
 
 # Verifies: SEC-actions-pinned-to-sha SEC-bun-lock-audited-weekly — it checks the github-actions
-# and bun entries of .github/dependabot.yml, and the groups of its devcontainers entry. The
-# script's header states what it fails on.
+# and bun entries of .github/dependabot.yml. The script's header states what it fails on.
 [[check]]
 label = "Dependabot (adapter, SEC-actions-pinned-to-sha, SEC-bun-lock-audited-weekly)"
 run = ["bash", ".github/scripts/check-dependabot.sh"]
-
-[[check]]
-label = "nuc release self-test (adapter)"
-run = ["bash", ".github/scripts/test-check-nuc-release.sh"]
-
-[[check]]
-label = "nuc release (adapter)"
-run = ["bash", ".github/scripts/check-nuc-release.sh"]
 
 [[check]]
 label = "Hand-off self-test (adapter)"
@@ -226,12 +222,10 @@ run = ["bash", "scripts/measure-mutants.sh"]
 label = "ShellCheck (project)"
 run = [
   "shellcheck", "-x",
-  ".github/nuc/install-nuc.sh",
   ".github/scripts/check-dependabot.sh", ".github/scripts/test-check-dependabot.sh",
   ".github/scripts/check-bun-audit.sh", ".github/scripts/test-check-bun-audit.sh",
   ".github/scripts/sensor-dependabot-settings.sh",
   ".github/scripts/test-sensor-dependabot-settings.sh",
-  ".github/scripts/check-nuc-release.sh", ".github/scripts/test-check-nuc-release.sh",
   ".github/scripts/check-hand-off.sh", ".github/scripts/test-check-hand-off.sh",
   "scripts/check-adr-text.sh", "scripts/test-check-adr-text.sh",
   "scripts/check-build.sh", "scripts/test-check-build.sh",
