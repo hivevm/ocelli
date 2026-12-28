@@ -278,10 +278,10 @@ warning, as in `[shim/pre-commit:absent]`, and leave the checks to CI on the pul
 replaces the hooks and the blob list from its `shims/` in one change, and the `minimum` with them.
 
 A running Dev Container takes up such a change before its next rebuild without a restart. The
-Feature installs `nuc` into `/usr/local/bin`, and the Dockerfile puts `~/.local/bin` before it on
-the `PATH`, so a release installed there wins until a rebuild starts without it. The installer
-verifies it against the checksums under `.github/nuc/`, and the second command sets the merge
-driver that `postStartCommand` sets only on the next start:
+Dockerfile puts `~/.local/bin` first on the `PATH`, so a release installed there wins over the
+Feature's until a rebuild starts without it. The installer verifies it against the checksums
+under `.github/nuc/`, and the second command sets the merge driver that `postStartCommand` sets
+only on the next start:
 
 ```sh
 sh .github/nuc/install-nuc.sh .github/nuc/SHA256SUMS .github/nuc/VERSION ~/.local/bin
