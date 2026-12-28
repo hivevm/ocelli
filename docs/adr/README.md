@@ -30,7 +30,7 @@ the rules `docs/adr-` hold them.
   ([NUC-decisions-are-proposed-then-accepted §6](NUC-decisions-are-proposed-then-accepted.md)).
 - **Normalization.** The rules are
   [NUC-decisions-are-proposed-then-accepted §8](NUC-decisions-are-proposed-then-accepted.md), and
-  the order of work is the `normalize` skill. Its map script moves the references.
+  the order of work is the `normalize` skill, and `nuc remap` moves the references.
   Each commit of a normalization that changes an accepted ADR carries its map under a line that
   reads `ADR map:` alone, kept through any later rewrite of the branch: it is the one mark by
   which `scripts/check-adr-text.sh` lets a commit rewrite an accepted ADR.
