@@ -92,7 +92,7 @@ jobs:
           submodules: recursive
           fetch-depth: 0
       - name: Install nuc, which the git hooks hand their work to
-        uses: hivevm/nuc-tools@e3c12747b5b2f7e9775787af8679eb63033794ee # v0.16.2
+        uses: hivevm/nuc-tools@d38cf509ba44d7663d5254f62e9c867022a15cc0 # v0.16.12
         with:
           args: --version
       # The desktop host links against WebKitGTK on Linux; the workspace does not compile
