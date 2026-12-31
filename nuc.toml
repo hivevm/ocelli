@@ -2,7 +2,7 @@
 # at least the one the shims under .githooks/ come from, and the rules it runs: every hook/ rule of
 # it, none of which a project removes, and each rule of the list nuc carries for the template
 # release.
-minimum = "0.16.2"
+minimum = "0.16.12"
 rules = [
   "boundary/core",
   "budget/list",
