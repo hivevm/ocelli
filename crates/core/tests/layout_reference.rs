@@ -1,4 +1,4 @@
-//! Verifies: ARCH-rust-typescript-by-nuc-gate, GRAPH-layout-pure-functions-by-chunk
+//! Verifies: ARCH-rust-typescript-gated-by-nuc, GRAPH-layout-pure-functions-by-chunk
 //! Verifies: GRAPH-edges-take-own-tracks, G-2, G-4, G-5, G-8
 //!
 //! The layout matches the reference implementation: for 500 generated histories, with merges,

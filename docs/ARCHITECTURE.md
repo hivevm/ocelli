@@ -176,7 +176,7 @@ golden path and the test pattern an agent copies from are named here.
   `refs.rs`, one mutant at a time and lists each one the suites of the git adapter and the remote
   server let through or do not end on in time. All four run weekly and on demand in
   `.github/workflows/measure.yml`, not in the checks
-  ([ARCH-rust-typescript-by-nuc-gate](adr/ARCH-rust-typescript-by-nuc-gate.md)); the checks run
+  ([ARCH-rust-typescript-gated-by-nuc](adr/ARCH-rust-typescript-gated-by-nuc.md)); the checks run
   only their self-tests.
 - **Host commands** (`crates/commands`, `ocelli-commands`) — the commands and events of a host of
   the web interface, once for the desktop host and the remote server, free of any transport
@@ -284,7 +284,7 @@ golden path and the test pattern an agent copies from are named here.
 - **Build and release** (`.github/workflows`) — `checks.yml` builds, tests, and lints on Linux in
   the one job that runs `nuc gate`, and `platforms.yml` does the same through
   `scripts/check-build.sh` on macOS and Windows
-  ([ARCH-rust-typescript-by-nuc-gate](adr/ARCH-rust-typescript-by-nuc-gate.md)). A `v*` tag
+  ([ARCH-rust-typescript-gated-by-nuc](adr/ARCH-rust-typescript-gated-by-nuc.md)). A `v*` tag
   starts `release.yml`, which attaches the desktop application's installers for the three systems
   and a Flatpak bundle, from the manifest in `flatpak/`, to a draft release the maintainer
   publishes ([OPS-tag-builds-draft-release](adr/OPS-tag-builds-draft-release.md)).

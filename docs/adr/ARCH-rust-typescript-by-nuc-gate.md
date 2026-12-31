@@ -1,7 +1,7 @@
 # ARCH-rust-typescript-by-nuc-gate: Rust for the core, the terminal application, and the servers, TypeScript on Bun for the one web interface, built on Linux by nuc gate in the one check job and on macOS and Windows beside it
 
-- **Status:** 🟢 accepted
-- **Date:** 2026-12-25
+- **Status:** ⚪ superseded by ARCH-rust-typescript-gated-by-nuc
+- **Date:** 2026-12-31
 - **Deciders:** Markus Brigl
 - **Applies to:** the workspace manifests, `rust-toolchain.toml`, `package.json` and `bun.lock`, `scripts/check-build.sh`, its `[[check]]` in `nuc.toml`, the job of `.github/workflows/checks.yml`, `.github/workflows/platforms.yml`, and the Build, Test & Run section of `README.md`
 - **Narrows:** NUC-host-is-an-adapter §4

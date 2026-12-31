@@ -16,7 +16,7 @@ name: Checks
 #
 # The job sets up Ocelli's toolchain first, the desktop host's Linux libraries, the pinned Rust
 # toolchain, and Bun, since nuc gate runs scripts/check-build.sh, the build, test, and lint gate
-# (ARCH-rust-typescript-by-nuc-gate). macOS and Windows build in platforms.yml beside it.
+# (ARCH-rust-typescript-gated-by-nuc). macOS and Windows build in platforms.yml beside it.
 #
 # Every action is pinned to a full commit SHA with its version as a comment, and Dependabot keeps
 # the pins current (SEC-actions-pinned-to-sha). The Action of hivevm/nuc-tools is pinned so too:
