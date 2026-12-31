@@ -1,4 +1,4 @@
-//! Verifies: ARCH-rust-typescript-by-nuc-gate, GIT-git2-reads-repositories
+//! Verifies: ARCH-rust-typescript-gated-by-nuc, GIT-git2-reads-repositories
 //! Verifies: GRAPH-synthetic-nodes-first-chunk, VIEW-repository-sidebar, G-6, G-9
 //!
 //! Loading matches the reference: a repository built the same way each time, with a merge,

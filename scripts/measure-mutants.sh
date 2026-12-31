@@ -7,7 +7,7 @@
 # refs_digest in crates/git/src/refs.rs), which the remote server's tests decide too, so the web
 # interface must be built first: each mutant changes one guard, and the suites of the git adapter
 # and the server must fail on it. A mutant the suite lets through is a guard no test decides
-# (ARCH-rust-typescript-by-nuc-gate). The surviving mutants are listed, and so are those whose
+# (ARCH-rust-typescript-gated-by-nuc). The surviving mutants are listed, and so are those whose
 # suite ran into its time limit, which decides nothing. Both lists are appended to the job summary
 # when GITHUB_STEP_SUMMARY is set.
 #

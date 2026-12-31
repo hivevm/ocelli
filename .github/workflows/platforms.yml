@@ -1,7 +1,7 @@
 name: Platforms
 
 # Builds, tests, and lints Ocelli on macOS and Windows, so that code gated to one platform is
-# compiled where it runs (ARCH-rust-typescript-by-nuc-gate). Linux is built by the one job of
+# compiled where it runs (ARCH-rust-typescript-gated-by-nuc). Linux is built by the one job of
 # checks.yml, which runs nuc gate. The gate needs a POSIX shell, ShellCheck, and nuc, so this
 # workflow calls only the build's scripts. nuc gate runs each of them too, as a [[check]] of
 # nuc.toml, which names this workflow under not_gates and so exempts it from github/check-lists.

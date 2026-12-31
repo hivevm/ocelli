@@ -58,11 +58,11 @@ docs/ARCHITECTURE.md  # the system as it currently stands
 docs/adr/             # Architecture Decision Records (+ template): the template's NUC- base,
                       # held by its blob list NUC.blobs, and the project's own
 docs/plan/            # open work: feature specs and their tickets, deleted as they land
-Cargo.toml            # the Cargo workspace of the crates and the desktop host (ARCH-rust-typescript-by-nuc-gate)
+Cargo.toml            # the Cargo workspace of the crates and the desktop host (ARCH-rust-typescript-gated-by-nuc)
 Cargo.lock            # the locked Rust dependencies
-rust-toolchain.toml   # the pinned Rust toolchain and its components (ARCH-rust-typescript-by-nuc-gate)
+rust-toolchain.toml   # the pinned Rust toolchain and its components (ARCH-rust-typescript-gated-by-nuc)
 .cargo/               # Cargo's build configuration: linkers and the development profile
-package.json          # the web interface's dependencies and scripts, run by Bun (ARCH-rust-typescript-by-nuc-gate)
+package.json          # the web interface's dependencies and scripts, run by Bun (ARCH-rust-typescript-gated-by-nuc)
 bun.lock              # the locked JavaScript dependencies
 crates/commands/      # the commands both hosts of the web interface answer (API-websocket-per-tab)
 crates/core/          # the core: commit graph, layout, and the repository port (ARCH-ports-and-adapters)
@@ -434,7 +434,7 @@ for the settings of its own host:
   `build (windows-latest)`, which no check compares with it: the list between the markers is
   `checks.yml`'s alone, so the settings sensor reports both as not among the names here, and
   that finding is expected
-  ([ARCH-rust-typescript-by-nuc-gate](docs/adr/ARCH-rust-typescript-by-nuc-gate.md));
+  ([ARCH-rust-typescript-gated-by-nuc](docs/adr/ARCH-rust-typescript-gated-by-nuc.md));
 - enable **require a review from Code Owners** on that ruleset, so the two artifacts only a human
   decides, [`docs/SPECIFICATION.md`](docs/SPECIFICATION.md) and everything under
   [`docs/adr/`](docs/adr/)
