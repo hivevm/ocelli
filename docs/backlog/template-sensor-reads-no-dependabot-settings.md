@@ -2,7 +2,9 @@
 
 A finding about the template
 ([NUC-template-learns-from-projects §1](../adr/NUC-template-learns-from-projects.md)), observed on
-2026-12-26 in `.github/scripts/sensor-repo-settings.sh`, which the project carries from NUC v0.15.0.
+2026-12-26 in `.github/scripts/sensor-repo-settings.sh`, which the project carried from NUC v0.15.0.
+Template release v0.19.0 replaced the script by `nuc sense repo-settings`, which keeps its points,
+so the finding holds for the command.
 
 The sensor reads the ruleset on `main`, push protection, and private vulnerability reporting. It
 does not read Dependabot alerts or Dependabot security updates, though a derived project that

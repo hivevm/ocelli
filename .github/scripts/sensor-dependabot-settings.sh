@@ -6,11 +6,11 @@
 # holds: Dependabot alerts, which report a dependency with a known vulnerability, and Dependabot
 # security updates, which raise a pull request that moves it to a fixed release. This sensor reads
 # both through the GitHub CLI and reports each one that is off, paused, or that it cannot read
-# (NUC-checks-run-by-nuc §5). The template's sensor-repo-settings.sh beside it reads the other
-# settings of that list; this one is the project's own, so that a take-up of a template release,
-# which can replace that file, leaves it in place.
+# (NUC-checks-run-by-nuc §5). The template's sensor, 'nuc sense repo-settings' since template
+# release v0.19.0, reads the other settings of that list; this one is the project's own, so that
+# a take-up of a template release leaves it in place.
 #
-# On instruction, as sensor-repo-settings.sh is: it needs the network and a token that may read
+# On instruction, as 'nuc sense repo-settings' is: it needs the network and a token that may read
 # the settings, so neither nuc gate nor CI runs it. It reports and never fails. Its self-test,
 # test-sensor-dependabot-settings.sh beside it, runs it on fixture answers: GH names the command
 # that stands in for gh.
