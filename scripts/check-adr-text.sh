@@ -23,8 +23,8 @@
 # human who reads the run. The normalize skill tells an agent to write the line. The template's
 # skill asks for it in its sections 6 and 7 only, and a take-up replaces the skill, so the check
 # also fails where step 5 of section 2, whose commit can move a criterion in an accepted ADR, does
-# not name the line. The 'NUC-' base is not read: the template corrects it in place
-# (NUC-decisions-are-proposed-then-accepted §6), a take-up replaces it, and the rule
+# not name the line. The 'NUC-' base is not read: the template corrects it in place, by an ADR of
+# hivevm/nuc-tools since template release v0.19.0, a take-up replaces it, and the rule
 # docs/base-blobs of nuc check holds it.
 #
 # Pure bash + git (2.36 or later, for --remerge-diff). Usage:

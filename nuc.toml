@@ -1,7 +1,8 @@
 # The nuc the git hooks hand their work to (NUC-hooks-and-index-run-nuc §3): the minimum release,
 # at least the one the shims under .githooks/ come from, and the rules it runs: every hook/ rule of
-# it, none of which a project removes, and each rule of the list nuc carries for the template
-# release.
+# it, none of which a project removes, each rule of the list nuc carries for the template release,
+# and the rules shell/grep-q-pipefail and shell/sed-in-place, which that list leaves off until
+# nuc.toml names them.
 minimum = "0.16.12"
 rules = [
   "boundary/core",
@@ -97,22 +98,10 @@ risky = [
   "src-tauri/tauri.conf.json",
 ]
 
-# The checks the list does not carry, which nuc gate runs beside it: the self-tests of the scripts
-# under .agents/ and .github/scripts/, and ShellCheck on those scripts; then the project's own:
-# the checks, self-tests, and measurements under scripts/ and .github/scripts/, and ShellCheck on
-# them.
-
-[[check]]
-label = "Repository settings sensor self-test (adapter)"
-run = ["bash", ".github/scripts/test-sensor-repo-settings.sh"]
-
-[[check]]
-label = "ShellCheck"
-run = [
-  "shellcheck", "-x",
-  ".agents/lib/bash.sh", ".agents/lib/root.sh", ".agents/lib/selftest.sh",
-  ".github/scripts/sensor-repo-settings.sh", ".github/scripts/test-sensor-repo-settings.sh",
-]
+# The checks the list does not carry, which nuc gate runs beside it. The template declares none,
+# since nuc carries each of its former scripts as a command. These are the project's own: the
+# checks, self-tests, and measurements under scripts/ and .github/scripts/, and ShellCheck on them
+# and on the library under .agents/lib/ they source, kept from the template.
 
 # Verifies: SEC-actions-pinned-to-sha — it fails on an action not pinned to a full commit SHA.
 [[check]]
@@ -222,6 +211,7 @@ run = ["bash", "scripts/measure-mutants.sh"]
 label = "ShellCheck (project)"
 run = [
   "shellcheck", "-x",
+  ".agents/lib/bash.sh", ".agents/lib/root.sh", ".agents/lib/selftest.sh",
   ".github/scripts/check-dependabot.sh", ".github/scripts/test-check-dependabot.sh",
   ".github/scripts/check-bun-audit.sh", ".github/scripts/test-check-bun-audit.sh",
   ".github/scripts/sensor-dependabot-settings.sh",

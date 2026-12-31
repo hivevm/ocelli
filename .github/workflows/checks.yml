@@ -6,7 +6,7 @@ name: Checks
 # checks its [[check]] tables declare. The rule github/check-lists holds that each job of a
 # workflow runs the gate and runs no check itself, and that the required checks named in
 # CONTRIBUTING.md name this job; the rule checks/declared holds that this job runs each declared
-# check. nuc gate runs every declared check, the self-tests among them, on every run
+# check. nuc gate runs every declared check, the project's self-tests among them, on every run
 # (NUC-checks-run-by-nuc §2). With --verbose, nuc gate shows all each check and sensor printed,
 # for the reviewer. Each rule's 'nuc explain' text, or each script's header, says what it checks.
 #
@@ -35,8 +35,10 @@ name: Checks
 # and passes a run that names no pull request into main.
 # A push to main, the weekly run, and a run started by hand name no pull request, and nuc gate
 # reads as it does locally, but for the accepted ADR text check, which a push hands the previous
-# tip in ADR_TEXT_BASE. The scripts that run on a human's instruction run here only as their
-# self-tests (NUC-checks-run-by-nuc §5).
+# tip in ADR_TEXT_BASE. The commands that run on a human's instruction, 'nuc sense repo-settings'
+# and 'nuc setup', do not run here, and the project's script that does,
+# .github/scripts/sensor-dependabot-settings.sh, runs here only as its self-test
+# (NUC-checks-run-by-nuc §5).
 #
 # The job is bounded by a timeout — a hung step would otherwise occupy a runner until the
 # platform's own six-hour limit — and the checkout runs with 'persist-credentials: false': the
