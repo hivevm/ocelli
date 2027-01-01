@@ -77,7 +77,8 @@ the built-in patterns miss.
 ## Actions in the workflows
 
 The workflows reference every action by its full commit SHA, with its version as a comment
-([SEC-actions-pinned-to-sha](docs/adr/SEC-actions-pinned-to-sha.md)). A tag is mutable: whoever
+([SEC-actions-pinned-and-kept-current](docs/adr/SEC-actions-pinned-and-kept-current.md)). A tag is
+mutable: whoever
 controls the action's repository can repoint it.
 [`.github/dependabot.yml`](.github/dependabot.yml) raises a pull request that moves the pin when an
 action publishes a new release, and

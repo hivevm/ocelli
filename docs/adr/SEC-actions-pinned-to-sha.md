@@ -1,7 +1,7 @@
 # SEC-actions-pinned-to-sha: GitHub Actions are pinned to a full commit SHA and kept current by Dependabot
 
-- **Status:** 🟢 accepted
-- **Date:** 2026-10-04
+- **Status:** ⚪ superseded by SEC-actions-pinned-and-kept-current
+- **Date:** 2027-01-01
 - **Deciders:** Markus Brigl
 - **Applies to:** every `uses:` reference in `.github/workflows/`, and `.github/dependabot.yml`
 

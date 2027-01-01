@@ -1,6 +1,6 @@
 # SEC-actions-pinned-and-kept-current: GitHub Actions are pinned to a full commit SHA and kept current by Dependabot
 
-- **Status:** 🟡 proposed
+- **Status:** 🟢 accepted
 - **Date:** 2027-01-01
 - **Deciders:** Markus Brigl
 - **Applies to:** every `uses:` reference in `.github/workflows/`, `.github/dependabot.yml`, and `.github/scripts/check-dependabot.sh` with its `[[check]]` in `nuc.toml`

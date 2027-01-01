@@ -8,7 +8,7 @@
 # comments around them. Each github-actions case carries a bun entry that passes, and each bun
 # case a github-actions entry that passes, so that a case drops or bends one entry only.
 #
-# Verifies: SEC-actions-pinned-to-sha SEC-bun-lock-audited-weekly
+# Verifies: SEC-actions-pinned-and-kept-current SEC-bun-lock-audited-weekly
 # Inputs: .github/scripts/check-dependabot.sh .agents/lib/
 #
 # Usage:

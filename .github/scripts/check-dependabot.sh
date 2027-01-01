@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Check: .github/dependabot.yml keeps the actions current (SEC-actions-pinned-to-sha), and
+# Check: .github/dependabot.yml keeps the actions current (SEC-actions-pinned-and-kept-current), and
 # bun.lock (SEC-bun-lock-audited-weekly).
 #
 # The actions are pinned to a full commit SHA, and Dependabot's github-actions ecosystem moves
