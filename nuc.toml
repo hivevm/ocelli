@@ -205,7 +205,8 @@ run = ["bash", "scripts/measure-memory.sh"]
 label = "Mutants of the git adapter's guards"
 run = ["bash", "scripts/measure-mutants.sh"]
 
-# Every script git lists, appended by nuc gate through files, so a new script needs no line here.
+# Every *.sh git lists, tracked or untracked but not ignored, appended by nuc gate through files,
+# so a new script needs no line here.
 [[check]]
 label = "ShellCheck (project)"
 run = ["shellcheck", "-x", "--"]
