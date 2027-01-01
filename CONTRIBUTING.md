@@ -92,8 +92,8 @@ nuc.toml              # the minimum nuc the hooks need, the rules it runs: the h
                       # the last four under not_gates
 .github/              # Dependabot, issue & pull request templates, code owners, and the scripts of
                       # the adapter under .github/scripts/: the check that Dependabot keeps the
-                      # actions and bun.lock current, the sensor of Dependabot's alerts and
-                      # security updates, and the check that bun.lock is audited weekly
+                      # actions and bun.lock current, and the check that bun.lock is audited
+                      # weekly
 .devcontainer/        # Dev Container definition (Dockerfile + Features)
 .vscode/              # shared editor settings
 .editorconfig         # editor-neutral formatting baseline
@@ -259,10 +259,9 @@ It runs the list `nuc` carries for the template release and the checks `nuc.toml
 Where `nuc` is installed, a hook needs one no older than the `minimum` of [`nuc.toml`](nuc.toml).
 Its `rules` turn on every `hook/` rule, none of which a project removes. They also turn on each
 rule of the list `nuc` carries for the template release, which `nuc gate` runs itself. Its
-`[[check]]` tables declare the checks the list does not carry: ShellCheck on the project's scripts
-under `scripts/lib/`, `.github/scripts/`, and `scripts/`, their self-tests, and the project's own
-checks. The Dev
-Container installs `nuc` by its Feature, and CI by the Action of `hivevm/nuc-tools`, pinned by
+`[[check]]` tables declare the checks the list does not carry: ShellCheck on every script
+`git ls-files` lists, the self-tests of the project's scripts, and the project's own checks. The
+Dev Container installs `nuc` by its Feature, and CI by the Action of `hivevm/nuc-tools`, pinned by
 commit SHA as the project pins every action, as the ADR's latitude says. Dependabot moves the lock
 of the Feature and the pin of the Action in separate pull requests, so the two may name different
 releases for a while. Each must be no older than the `minimum`: the rule
@@ -452,8 +451,7 @@ for the settings of its own host:
 `nuc sense repo-settings`
 reads these settings through `gh` and reports each one that differs from this list. It runs on a
 human's instruction ([NUC-checks-run-by-nuc §5](docs/adr/NUC-checks-run-by-nuc.md)). It does not
-read the two Dependabot settings: `.github/scripts/sensor-dependabot-settings.sh`, the project's
-own, reads them, on a human's instruction too.
+read the two Dependabot settings, which a maintainer checks by hand.
 
 ## Reporting security issues
 

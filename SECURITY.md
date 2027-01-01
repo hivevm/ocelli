@@ -92,9 +92,8 @@ Dependabot alerts report each dependency of `Cargo.lock`, of the two `package.js
 the workflows that has a known vulnerability, and Dependabot security updates raise a pull request
 that moves it to a fixed release. A pull request of Dependabot security updates passes the same
 required checks as any other, and a maintainer merges it. Both are settings of the GitHub
-repository, not files ([Repository settings](CONTRIBUTING.md#repository-settings)).
-`.github/scripts/sensor-dependabot-settings.sh` reports either one that is off or paused, on a
-human's instruction; no check fails on it.
+repository, not files ([Repository settings](CONTRIBUTING.md#repository-settings)), and no
+check reads them.
 
 GitHub's dependency graph does not read `bun.lock`, so a dependency that only `bun.lock` locks gets
 no alert and no security update. `.github/workflows/audit.yml` runs `bun audit` on `bun.lock`
