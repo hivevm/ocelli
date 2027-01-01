@@ -24,10 +24,10 @@ set -uo pipefail
 
 # A corpus file named relative is read from where the script was started.
 here="$PWD"
-# shellcheck source-path=SCRIPTDIR source=../.agents/lib/bash.sh
-source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/bash.sh"
-# shellcheck source-path=SCRIPTDIR source=../.agents/lib/root.sh
-source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/root.sh"
+# shellcheck source-path=SCRIPTDIR source=lib/bash.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib/bash.sh"
+# shellcheck source-path=SCRIPTDIR source=lib/root.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib/root.sh"
 usage="scripts/measure-crossings.sh [--root <dir>] [<corpus>]"
 enter_root "${BASH_SOURCE[0]}" "$usage" "$@"
 set -- "${ARGS[@]}"

@@ -50,7 +50,7 @@ of public repositories, in the Measure workflow.
 
 The host crosses the boundary through its adapter alone: what the host reads and the scripts
 that call it, on GitHub under `.github/`. The core of the template, the git hooks and the skills,
-and in a project its own scripts under `scripts/` with the library under `.agents/lib/` that they
+and in a project its own scripts under `scripts/` with the library under `scripts/lib/` that they
 and its adapter scripts source, needs git and bash alone
 ([NUC-host-is-an-adapter](adr/NUC-host-is-an-adapter.md)). Its hooks hand their work to `nuc`
 where it is installed ([NUC-hooks-and-index-run-nuc](adr/NUC-hooks-and-index-run-nuc.md)).

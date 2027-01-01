@@ -14,7 +14,7 @@
 # dependabot[bot] opened, and a run that names no pull request into main.
 #
 # Verifies: DEV-hand-off-binds-pull-requests NUC-checks-run-by-nuc
-# Inputs: .github/scripts/check-hand-off.sh .agents/lib/
+# Inputs: .github/scripts/check-hand-off.sh scripts/lib/
 #
 # Usage:
 #     .github/scripts/test-check-hand-off.sh
@@ -22,8 +22,8 @@
 
 set -uo pipefail
 
-# shellcheck source-path=SCRIPTDIR source=../../.agents/lib/selftest.sh
-source "$(dirname "${BASH_SOURCE[0]}")/../../.agents/lib/selftest.sh"
+# shellcheck source-path=SCRIPTDIR source=../../scripts/lib/selftest.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../../scripts/lib/selftest.sh"
 CHECK="$ROOT/.github/scripts/check-hand-off.sh"
 # CI sets them for the pull request it checks; a fixture knows none of its commits.
 unset HAND_OFF_INTO HAND_OFF_AUTHOR HAND_OFF_HEAD HAND_OFF_BASE

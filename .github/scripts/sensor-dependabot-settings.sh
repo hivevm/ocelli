@@ -23,10 +23,10 @@
 
 set -uo pipefail
 
-# shellcheck source-path=SCRIPTDIR source=../../.agents/lib/bash.sh
-source "$(dirname "${BASH_SOURCE[0]}")/../../.agents/lib/bash.sh"
-# shellcheck source-path=SCRIPTDIR source=../../.agents/lib/root.sh
-source "$(dirname "${BASH_SOURCE[0]}")/../../.agents/lib/root.sh"
+# shellcheck source-path=SCRIPTDIR source=../../scripts/lib/bash.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../../scripts/lib/bash.sh"
+# shellcheck source-path=SCRIPTDIR source=../../scripts/lib/root.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../../scripts/lib/root.sh"
 usage=".github/scripts/sensor-dependabot-settings.sh [--root <dir>]"
 enter_root "${BASH_SOURCE[0]}" "$usage" "$@"
 rest_args "${BASH_SOURCE[0]}" "$usage" 0 "${ARGS[@]}"
