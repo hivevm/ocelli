@@ -7,7 +7,7 @@
 # baseline passes.
 #
 # Verifies: SEC-bun-lock-audited-weekly
-# Inputs: .github/scripts/check-bun-audit.sh .agents/lib/
+# Inputs: .github/scripts/check-bun-audit.sh scripts/lib/
 #
 # Usage:
 #     .github/scripts/test-check-bun-audit.sh
@@ -15,8 +15,8 @@
 
 set -uo pipefail
 
-# shellcheck source-path=SCRIPTDIR source=../../.agents/lib/selftest.sh
-source "$(dirname "${BASH_SOURCE[0]}")/../../.agents/lib/selftest.sh"
+# shellcheck source-path=SCRIPTDIR source=../../scripts/lib/selftest.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../../scripts/lib/selftest.sh"
 
 WORKFLOW=.github/workflows/audit.yml
 

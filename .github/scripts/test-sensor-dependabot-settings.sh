@@ -10,7 +10,7 @@
 # run here, since it needs gh; that is review.
 #
 # Verifies: NUC-checks-run-by-nuc
-# Inputs: .github/scripts/sensor-dependabot-settings.sh .agents/lib/
+# Inputs: .github/scripts/sensor-dependabot-settings.sh scripts/lib/
 #
 # Usage:
 #     .github/scripts/test-sensor-dependabot-settings.sh
@@ -18,8 +18,8 @@
 
 set -uo pipefail
 
-# shellcheck source-path=SCRIPTDIR source=../../.agents/lib/selftest.sh
-source "$(dirname "${BASH_SOURCE[0]}")/../../.agents/lib/selftest.sh"
+# shellcheck source-path=SCRIPTDIR source=../../scripts/lib/selftest.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../../scripts/lib/selftest.sh"
 SENSOR="$ROOT/.github/scripts/sensor-dependabot-settings.sh"
 
 # The stand-in for gh: 'repo view' prints the repository, 'api <path>' the fixture file of that

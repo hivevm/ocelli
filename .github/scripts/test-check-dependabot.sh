@@ -9,7 +9,7 @@
 # case a github-actions entry that passes, so that a case drops or bends one entry only.
 #
 # Verifies: SEC-actions-pinned-and-kept-current SEC-bun-lock-audited-weekly
-# Inputs: .github/scripts/check-dependabot.sh .agents/lib/
+# Inputs: .github/scripts/check-dependabot.sh scripts/lib/
 #
 # Usage:
 #     .github/scripts/test-check-dependabot.sh
@@ -17,8 +17,8 @@
 
 set -uo pipefail
 
-# shellcheck source-path=SCRIPTDIR source=../../.agents/lib/selftest.sh
-source "$(dirname "${BASH_SOURCE[0]}")/../../.agents/lib/selftest.sh"
+# shellcheck source-path=SCRIPTDIR source=../../scripts/lib/selftest.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../../scripts/lib/selftest.sh"
 
 CONFIG=.github/dependabot.yml
 

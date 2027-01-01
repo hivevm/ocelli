@@ -79,6 +79,9 @@ scripts/              # the project's own checks, their self-tests, and the meas
                       # [[check]] of nuc.toml; lib/adr-text.sh keeps what check-adr-text.sh took
                       # of NUC v0.14.5's library; measure/generate-history.sh writes the
                       # histories the measurements read
+scripts/lib/          # the project's own library, kept from the template: the floor, the
+                      # root, and the self-test helper the scripts here and under
+                      # .github/scripts/ source
 .githooks/            # git hooks, the pinned shims of nuc: nothing lands on main locally; checks
                       # before a commit, a merge, and a push; their blob list nuc.blobs
 nuc.toml              # the minimum nuc the hooks need, the rules it runs: the hook/ rules and
@@ -98,8 +101,6 @@ nuc.toml              # the minimum nuc the hooks need, the rules it runs: the h
 .gitignore            # what git leaves out, .scratch/ for session artifacts among it
 .agents/skills/       # the procedures of AGENTS.md as Agent Skills, one directory each,
                       # with their templates (ticket.md)
-.agents/lib/          # the project's own library, kept from the template: the floor, the
-                      # root, and the self-test helper its scripts source
 .claude/CLAUDE.md     # pointer for Claude Code to read AGENTS.md
 .claude/skills/       # pointers (one symlink per skill) for Claude Code to read .agents/skills/
 .claude/settings.json # Claude Code permissions: deny reading .env files (see SECURITY.md)
@@ -120,7 +121,7 @@ The template ships no script of a skill, `.agents/skills/<name>/*.sh`, or of the
 `nuc sense repo-settings`, and the template adds none
 (`OPS-template-bash-moves-into-nuc §4` of hivevm/nuc-tools). A project's own script there does
 what [NUC-checks-run-by-nuc §6](docs/adr/NUC-checks-run-by-nuc.md) asks, with a library of its
-own for the floor, and the review holds the rest; this project keeps `.agents/lib/` from the
+own for the floor, and the review holds the rest; this project keeps `scripts/lib/` from the
 template as that library, and `ShellCheck (project)` lints it. The rule `shell/mode` fails
 on a tracked script `scripts/*.sh`, `.agents/skills/<name>/*.sh`, or `.github/scripts/*.sh` whose
 mode in the index is not 100755. A project's own scripts outside the paths of the clause are not
@@ -259,7 +260,7 @@ Where `nuc` is installed, a hook needs one no older than the `minimum` of [`nuc.
 Its `rules` turn on every `hook/` rule, none of which a project removes. They also turn on each
 rule of the list `nuc` carries for the template release, which `nuc gate` runs itself. Its
 `[[check]]` tables declare the checks the list does not carry: ShellCheck on the project's scripts
-under `.agents/lib/`, `.github/scripts/`, and `scripts/`, their self-tests, and the project's own
+under `scripts/lib/`, `.github/scripts/`, and `scripts/`, their self-tests, and the project's own
 checks. The Dev
 Container installs `nuc` by its Feature, and CI by the Action of `hivevm/nuc-tools`, pinned by
 commit SHA as the project pins every action, as the ADR's latitude says. Dependabot moves the lock

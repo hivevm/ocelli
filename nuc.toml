@@ -101,7 +101,7 @@ risky = [
 # The checks the list does not carry, which nuc gate runs beside it. The template declares none,
 # since nuc carries each of its former scripts as a command. These are the project's own: the
 # checks, self-tests, and measurements under scripts/ and .github/scripts/, and ShellCheck on them
-# and on the library under .agents/lib/ they source, kept from the template.
+# and on the library under scripts/lib/ they source, kept from the template.
 
 # Verifies: SEC-actions-pinned-and-kept-current — it fails on an action not pinned to a full commit
 # SHA.
@@ -213,7 +213,7 @@ run = ["bash", "scripts/measure-mutants.sh"]
 label = "ShellCheck (project)"
 run = [
   "shellcheck", "-x",
-  ".agents/lib/bash.sh", ".agents/lib/root.sh", ".agents/lib/selftest.sh",
+  "scripts/lib/bash.sh", "scripts/lib/root.sh", "scripts/lib/selftest.sh",
   ".github/scripts/check-dependabot.sh", ".github/scripts/test-check-dependabot.sh",
   ".github/scripts/check-bun-audit.sh", ".github/scripts/test-check-bun-audit.sh",
   ".github/scripts/sensor-dependabot-settings.sh",

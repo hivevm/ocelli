@@ -12,7 +12,7 @@
 # not ignored is read, an ignored one is not, a root that is no git repository and an argument the
 # check does not read exit 2.
 #
-# Inputs: scripts/check-comment-citations.sh .agents/lib/bash.sh .agents/lib/root.sh
+# Inputs: scripts/check-comment-citations.sh scripts/lib/bash.sh scripts/lib/root.sh
 #
 # Usage:
 #     scripts/test-check-comment-citations.sh
@@ -20,8 +20,8 @@
 
 set -uo pipefail
 
-# shellcheck source-path=SCRIPTDIR source=../.agents/lib/selftest.sh
-source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/selftest.sh"
+# shellcheck source-path=SCRIPTDIR source=lib/selftest.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib/selftest.sh"
 CHECK="$ROOT/scripts/check-comment-citations.sh"
 TABLE="$ROOT/scripts/test-check-comment-citations.sh"
 
