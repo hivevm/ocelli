@@ -9,7 +9,7 @@ name: Platforms
 # (CONTRIBUTING.md, Repository settings).
 #
 # Every action is pinned to a full commit SHA with its version as a comment, and Dependabot keeps
-# the pins current (SEC-actions-pinned-to-sha).
+# the pins current (SEC-actions-pinned-and-kept-current).
 
 on:
   pull_request:

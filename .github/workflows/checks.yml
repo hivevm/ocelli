@@ -19,7 +19,8 @@ name: Checks
 # (ARCH-rust-typescript-gated-by-nuc). macOS and Windows build in platforms.yml beside it.
 #
 # Every action is pinned to a full commit SHA with its version as a comment, and Dependabot keeps
-# the pins current (SEC-actions-pinned-to-sha). The Action of hivevm/nuc-tools is pinned so too:
+# the pins current (SEC-actions-pinned-and-kept-current). The Action of hivevm/nuc-tools is pinned
+# so too:
 # from nuc 0.16.1 on, the commit of a release tag carries that release's checksums, and the Action
 # installs nuc from it and puts it on the PATH (NUC-hooks-and-index-run-nuc, Latitude). It runs
 # 'nuc --version' to install; the gate step below runs nuc with the variables it sets.

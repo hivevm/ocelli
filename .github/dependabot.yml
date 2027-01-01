@@ -1,5 +1,6 @@
 # Keeps the GitHub Actions under .github/workflows/ current: every action is pinned to a full
-# commit SHA with its version as a comment (SEC-actions-pinned-to-sha), and Dependabot raises a pull
+# commit SHA with its version as a comment (SEC-actions-pinned-and-kept-current), and Dependabot
+# raises a pull
 # request that moves the pin and the comment together when an action publishes a new release.
 #
 # Keeps the Features of the Dev Container current as well: a Feature is referenced by its major

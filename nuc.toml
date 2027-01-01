@@ -103,9 +103,10 @@ risky = [
 # checks, self-tests, and measurements under scripts/ and .github/scripts/, and ShellCheck on them
 # and on the library under .agents/lib/ they source, kept from the template.
 
-# Verifies: SEC-actions-pinned-to-sha — it fails on an action not pinned to a full commit SHA.
+# Verifies: SEC-actions-pinned-and-kept-current — it fails on an action not pinned to a full commit
+# SHA.
 [[check]]
-label = "Action references (SEC-actions-pinned-to-sha)"
+label = "Action references (SEC-actions-pinned-and-kept-current)"
 run = ["nuc", "sense", "action-refs", "--require", "sha"]
 
 [[check]]
@@ -126,10 +127,11 @@ run = ["bash", ".github/scripts/test-sensor-dependabot-settings.sh"]
 label = "Dependabot self-test (adapter)"
 run = ["bash", ".github/scripts/test-check-dependabot.sh"]
 
-# Verifies: SEC-actions-pinned-to-sha SEC-bun-lock-audited-weekly — it checks the github-actions
+# Verifies: SEC-actions-pinned-and-kept-current SEC-bun-lock-audited-weekly — it checks the
+# github-actions
 # and bun entries of .github/dependabot.yml. The script's header states what it fails on.
 [[check]]
-label = "Dependabot (adapter, SEC-actions-pinned-to-sha, SEC-bun-lock-audited-weekly)"
+label = "Dependabot (adapter, SEC-actions-pinned-and-kept-current, SEC-bun-lock-audited-weekly)"
 run = ["bash", ".github/scripts/check-dependabot.sh"]
 
 [[check]]
