@@ -452,8 +452,7 @@ for the settings of its own host:
 `nuc sense repo-settings`
 reads these settings through `gh` and reports each one that differs from this list. It runs on a
 human's instruction ([NUC-checks-run-by-nuc §5](docs/adr/NUC-checks-run-by-nuc.md)). It does not
-read the two Dependabot settings: `.github/scripts/sensor-dependabot-settings.sh`, the project's
-own, reads them, on a human's instruction too.
+read the two Dependabot settings, which a maintainer checks by hand.
 
 ## Reporting security issues
 

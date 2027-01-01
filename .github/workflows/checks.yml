@@ -37,9 +37,7 @@ name: Checks
 # A push to main, the weekly run, and a run started by hand name no pull request, and nuc gate
 # reads as it does locally, but for the accepted ADR text check, which a push hands the previous
 # tip in ADR_TEXT_BASE. The commands that run on a human's instruction, 'nuc sense repo-settings'
-# and 'nuc setup', do not run here, and the project's script that does,
-# .github/scripts/sensor-dependabot-settings.sh, runs here only as its self-test
-# (NUC-checks-run-by-nuc §5).
+# and 'nuc setup', do not run here (NUC-checks-run-by-nuc §5).
 #
 # The job is bounded by a timeout — a hung step would otherwise occupy a runner until the
 # platform's own six-hour limit — and the checkout runs with 'persist-credentials: false': the

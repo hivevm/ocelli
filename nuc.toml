@@ -120,10 +120,6 @@ label = "bun audit (adapter, SEC-bun-lock-audited-weekly)"
 run = ["bash", ".github/scripts/check-bun-audit.sh"]
 
 [[check]]
-label = "Dependabot settings sensor self-test (adapter)"
-run = ["bash", ".github/scripts/test-sensor-dependabot-settings.sh"]
-
-[[check]]
 label = "Dependabot self-test (adapter)"
 run = ["bash", ".github/scripts/test-check-dependabot.sh"]
 
@@ -209,23 +205,8 @@ run = ["bash", "scripts/measure-memory.sh"]
 label = "Mutants of the git adapter's guards"
 run = ["bash", "scripts/measure-mutants.sh"]
 
+# Every script git lists, appended by nuc gate through files, so a new script needs no line here.
 [[check]]
 label = "ShellCheck (project)"
-run = [
-  "shellcheck", "-x",
-  "scripts/lib/bash.sh", "scripts/lib/root.sh", "scripts/lib/selftest.sh",
-  ".github/scripts/check-dependabot.sh", ".github/scripts/test-check-dependabot.sh",
-  ".github/scripts/check-bun-audit.sh", ".github/scripts/test-check-bun-audit.sh",
-  ".github/scripts/sensor-dependabot-settings.sh",
-  ".github/scripts/test-sensor-dependabot-settings.sh",
-  ".github/scripts/check-hand-off.sh", ".github/scripts/test-check-hand-off.sh",
-  "scripts/check-adr-text.sh", "scripts/test-check-adr-text.sh",
-  "scripts/check-build.sh", "scripts/test-check-build.sh",
-  "scripts/check-comment-citations.sh", "scripts/test-check-comment-citations.sh",
-  "scripts/check-devcontainer-toolchain.sh", "scripts/test-check-devcontainer-toolchain.sh",
-  "scripts/measure-crossings.sh", "scripts/test-measure-crossings.sh",
-  "scripts/measure-memory.sh", "scripts/test-measure-memory.sh",
-  "scripts/measure-mutants.sh", "scripts/test-measure-mutants.sh",
-  "scripts/measure-windows.sh", "scripts/test-measure-windows.sh",
-  "scripts/measure/generate-history.sh", "scripts/lib/adr-text.sh",
-]
+run = ["shellcheck", "-x", "--"]
+files = ["*.sh"]
