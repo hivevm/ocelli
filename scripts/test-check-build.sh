@@ -38,7 +38,7 @@ done
 # fixture <name> — a repository whose dependencies are not installed.
 fixture() {
   local dir="$work/$1"
-  mkdir -p "$dir/scripts" "$dir/scripts/lib" "$dir/src-web" "$dir/crates/git/tests/developer-config/git"
+  mkdir -p "$dir/scripts/lib" "$dir/src-web" "$dir/crates/git/tests/developer-config/git"
   cp "$ROOT/scripts/check-build.sh" "$dir/scripts/"
   cp "$ROOT/scripts/lib/bash.sh" "$ROOT/scripts/lib/root.sh" "$dir/scripts/lib/"
   : > "$dir/crates/git/tests/developer-config/git/config"

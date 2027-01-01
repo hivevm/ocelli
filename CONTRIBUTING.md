@@ -76,12 +76,12 @@ src-tauri/            # the desktop host (ARCH-tauri-desktop-host)
 src-web/              # the web interface the desktop host and the remote server show (ARCH-svelte-web-interface)
 flatpak/              # the Flatpak manifest of the release pipeline (OPS-tag-builds-draft-release)
 scripts/              # the project's own checks, their self-tests, and the measurements, each a
-                      # [[check]] of nuc.toml; lib/adr-text.sh keeps what check-adr-text.sh took
-                      # of NUC v0.14.5's library; measure/generate-history.sh writes the
+                      # [[check]] of nuc.toml; measure/generate-history.sh writes the
                       # histories the measurements read
-scripts/lib/          # the project's own library, kept from the template: the floor, the
-                      # root, and the self-test helper the scripts here and under
-                      # .github/scripts/ source
+scripts/lib/          # the project's own library: the floor, the root, and the self-test helper
+                      # kept from the template, and adr-text.sh, which keeps what
+                      # check-adr-text.sh took of NUC v0.14.5's library; scripts/ and
+                      # .github/scripts/ source it
 .githooks/            # git hooks, the pinned shims of nuc: nothing lands on main locally; checks
                       # before a commit, a merge, and a push; their blob list nuc.blobs
 nuc.toml              # the minimum nuc the hooks need, the rules it runs: the hook/ rules and
